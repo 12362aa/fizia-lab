@@ -61,6 +61,19 @@ function currentFromOhms(voltageV, resistanceOhm) {
   return voltageV / resistanceOhm;
 }
 
+/** Ideal source, ammeter and voltmeter with one ohmic load and a switch. */
+function measureOhmCircuit({ sourceVoltageV, resistanceOhm, closed, probe }) {
+  nonNegative(sourceVoltageV, 'sourceVoltageV');
+  const currentA = currentFromOhms(closed ? sourceVoltageV : 0, resistanceOhm);
+  const loadVoltageV = closed ? sourceVoltageV : 0;
+  const probeVoltages = new Map([
+    ['load', loadVoltageV], ['source', sourceVoltageV],
+    ['switch', closed ? 0 : sourceVoltageV], ['disconnected', null],
+  ]);
+  if (!probeVoltages.has(probe)) throw new RangeError('Unknown voltmeter connection');
+  return { currentA, loadVoltageV, meterVoltageV: probeVoltages.get(probe) };
+}
+
 /** R = V/I for a passive resistor with a non-zero, like-signed V and I. */
 function resistanceFromOhms(voltageV, currentA) {
   finiteNumber(voltageV, 'voltageV');
@@ -234,6 +247,7 @@ export {
   currentFromCharge,
   currentFromOhms,
   loopVoltageResidual,
+  measureOhmCircuit,
   nodeCurrentResidual,
   parallelResistance,
   resistivity,

@@ -1,0 +1,100 @@
+.ohm-instructions { margin: 1rem 0; }
+.ohm-console {
+  background: #172729;
+  color: #e9f7f5;
+  border: 1px solid #425d5e;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ohm-view-controls, .ohm-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+  padding: .75rem;
+}
+.ohm-console .small-button {
+  min-height: 44px;
+  border-color: #628082;
+  color: #effcf9;
+  background: #273d3f;
+}
+.ohm-console .small-button[aria-pressed="true"] {
+  border-color: #b8eed5;
+  color: #132e27;
+  background: #b8eed5;
+}
+.ohm-switch-row { justify-content: space-between; border-top: 1px solid #425d5e; }
+.ohm-circuit-state { font-size: .88rem; color: #d1e4df; }
+.ohm-instruments { direction: ltr; }
+.ohm-instruments svg { display: block; width: 100%; }
+.ohm-bench-svg text { fill: #f1f8ef; font-size: 18px; font-weight: 700; }
+.ohm-bench-svg .ohm-digital {
+  fill: #c3f8a6;
+  font-family: Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 29px;
+}
+.ohm-instrument-case { fill: url(#ohm-case); stroke: #839698; stroke-width: 1.1; }
+.ohm-display { fill: #101c1b; stroke: #6d8b83; }
+[data-ohm-hotspot] { cursor: pointer; }
+[data-ohm-hotspot]:hover .ohm-instrument-case { stroke: #d4e3df; }
+.ohm-cable, .ohm-probe-leads { fill: none; stroke-linecap: round; }
+.ohm-probe-leads { stroke-width: 4; stroke-dasharray: 8 4; }
+.ohm-current.ohm-cable { stroke-dasharray: 4 22; animation: ohm-flow var(--ohm-flow-period, 1s) linear infinite; }
+.ohm-paused .ohm-current.ohm-cable { animation-play-state: paused; }
+@keyframes ohm-flow { to { stroke-dashoffset: -52; } }
+.ohm-meter-ticks path { stroke: #343831; stroke-width: 1.6; }
+.ohm-meter-ticks text, .ohm-bench-svg .ohm-dial-unit { fill: #303128; font: 700 12px Arial, sans-serif; }
+.ohm-needle { stroke: #ac3528; stroke-width: 2.8; stroke-linecap: round; }
+.ohm-schematic { color: #e6f3ec; background: #263b3d; }
+.ohm-schematic text { fill: currentColor; font: 700 23px Arial, sans-serif; }
+.ohm-diagram-wire { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ohm-diagram-wire text { stroke: none; }
+.ohm-diagram-branch { stroke: #fcb375; }
+.ohm-schematic .ohm-direction { color: #fbe681; }
+.ohm-controls, .ohm-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.ohm-controls label {
+  display: block;
+  padding: .7rem;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.ohm-controls output { float: left; }
+.ohm-controls input, .ohm-controls select { margin-block-start: .35rem; }
+.ohm-readings div {
+  display: grid;
+  gap: .2rem;
+  padding: .55rem .75rem;
+  background: var(--accent-soft);
+  border-radius: 10px;
+}
+.ohm-readings span { color: var(--ink-soft); font-size: .82rem; }
+.ohm-readings strong { width: max-content; color: var(--accent-strong); font-size: 1.33rem; }
+.ohm-notebook { border-top: 1px solid var(--line); margin-block-start: 1rem; }
+.ohm-notebook h3 { margin-block: 1rem .25rem; }
+.ohm-notebook-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.ohm-notebook-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ohm-notebook-actions button { min-height: 44px; }
+.ohm-notebook-actions button[aria-disabled="true"] { opacity: .62; }
+.ohm-log-message { min-height: 1.65em; margin-block: .4rem; font-size: .88rem; color: var(--accent-strong); }
+.ohm-measurements { width: 100%; border-collapse: collapse; text-align: center; font-size: .88rem; }
+.ohm-measurements caption { font-weight: 700; text-align: start; }
+.ohm-measurements th, .ohm-measurements td { border-bottom: 1px solid var(--line); padding: .35rem; }
+.ohm-plot { margin: 0; min-width: 0; padding: .55rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
+.ohm-plot svg { width: 100%; display: block; direction: ltr; }
+.ohm-plot text { fill: var(--ink-soft); font: 600 13px Arial, sans-serif; }
+.ohm-plot figcaption, .ohm-slope { color: var(--ink-soft); font-size: .85rem; display: block; padding: .15rem .35rem; }
+.ohm-slope { color: var(--accent-strong); font-weight: 700; }
+.ohm-graph-grid { stroke: var(--line); stroke-width: 1.2; }
+.ohm-graph-axis { stroke: var(--ink-soft); fill: none; stroke-width: 2; }
+.ohm-graph-line { stroke: var(--accent); fill: none; stroke-width: 2; }
+.ohm-graph-point { fill: var(--accent-strong); }
+.ohm-graph-live { fill: none; stroke: var(--ink); stroke-width: 1.7; }

@@ -4,8 +4,11 @@ import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { fileURLToPath } from 'node:url';
 import { CURRICULUM } from '../src/data/curriculum.js';
+import { EXAM_PAPERS } from '../src/data/exam-papers.js';
+import { detailedRevision } from '../src/chapter-revision.js';
+import { examFigures } from '../src/exam-figures.js';
 
-let lessons=0, questions=0, formulas=0;
+let lessons=0, questions=0, formulas=0, paperQuestions=0;
 const errors=[];
 const localAssets=new Set();
 function checkContent(content,label){
@@ -36,9 +39,29 @@ for(let i=0;i<CURRICULUM.length;i++){
     assert.ok(ch.lessons?.length,`chapter ${i+1}: lessons missing`);
     checkContent(ch,`chapter ${i+1}`);
     for(const [n,l] of ch.lessons.entries()){checkContent(l,`chapter ${i+1}, lesson ${n+1}`);lessons++;}
+    for(const topic of detailedRevision(ch.id)){
+      assert.ok(ch.lessons[topic.lesson-1],`Revision points to a missing lesson in ${ch.id}`);
+      katex.renderToString(topic.formula,{throwOnError:true,strict:'error'});formulas++;
+    }
     const simulation=await import(`../src/simulations/chapter${ch.number}.js`);
     assert.equal(typeof simulation[`mountChapter${ch.number}Simulation`],'function');
   }catch(e){errors.push(e.message);}
+}
+for(const paper of EXAM_PAPERS){
+  try{
+    assert.equal(paper.choices.length,paper.problems.length,`${paper.id}: balanced paper`);
+    for(const question of paper.choices){
+      assert.ok(question.prompt&&question.solution&&question.options.length===4,`${paper.id}: choice content`);
+      assert.ok(Number.isInteger(question.answer)&&question.options[question.answer],`${paper.id}: answer key`);
+      paperQuestions++;
+    }
+    for(const problem of paper.problems){
+      assert.ok(problem.prompt&&problem.parts.length>=2,`${paper.id}: multipart question`);
+      assert.ok(problem.parts.every(part=>part.prompt&&part.criteria.length>0),`${paper.id}: marking criteria`);
+      if(problem.figure)assert.ok(examFigures[problem.figure],`${paper.id}: missing figure`);
+      paperQuestions++;
+    }
+  }catch(error){errors.push(error.message);}
 }
 for(const dir of ['src','src/data','src/physics','src/simulations','scripts']){
   for(const file of await readdir(new URL(`../${dir}/`,import.meta.url))){
@@ -52,7 +75,7 @@ for(const file of ['index.html','styles.css',...((await readdir(new URL('../src/
   const text=await readFile(new URL('../'+file,import.meta.url),'utf8');
   if(/(?:src|href)=["']https?:\/\//.test(text))errors.push(`External asset in ${file}`);
 }
-for(const file of ['index.html','styles.css','src/review.css','vendor/katex/katex.min.css']){
+for(const file of ['index.html','styles.css','src/review.css','src/study.css','src/simulations/ohm-bench.css','vendor/katex/katex.min.css']){
   const url=new URL('../'+file,import.meta.url);
   const source=await readFile(url,'utf8');
   const pattern=file.endsWith('.html')?/(?:src|href)=["']([^"']+)["']/g:/url\(\s*["']?([^\s"')]+)["']?\s*\)/g;
@@ -68,5 +91,5 @@ for(const file of ['index.html','styles.css','src/review.css','vendor/katex/kate
     try{await access(asset);localAssets.add(asset.href);}catch{errors.push(`Missing asset in ${file}: ${relative}`);}
   }
 }
-console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,formulas,localAssets:localAssets.size,errors},null,2));
+console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,paperQuestions,formulas,localAssets:localAssets.size,errors},null,2));
 if(errors.length)process.exitCode=1;

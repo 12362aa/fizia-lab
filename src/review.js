@@ -1,4 +1,7 @@
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+import { detailedRevision, renderRevisionTopic } from './chapter-revision.js';
+import { installExamPapers } from './exam-papers.js';
+
 const digits=value=>new Intl.NumberFormat('ar-EG').format(value);
 const normalized=value=>String(value??'').replace(/\s+/g,' ').trim();
 const TRAINING_NOTE='أسئلة أصلية للتعلّم: نصفها اختيار من متعدد ونصفها مقالي، ولا تمثل مواصفة رسمية لامتحان ٢٠٢٧.';
@@ -92,17 +95,31 @@ export function installReview(chapters) {
   let selectedIds=Array.isArray(config.chapterIds)?config.chapterIds.filter(id=>banks.some(bank=>bank.id===id&&bank.pairCount>0)):banks.filter(bank=>bank.pairCount>0).map(bank=>bank.id);
   if(selectedIds.length===0)selectedIds=banks.filter(bank=>bank.pairCount>0).map(bank=>bank.id);
   let model=['A','B','C'].includes(config.model)?config.model:'A',pairs=[1,2].includes(config.pairs)?config.pairs:1;
-  let exam=null,attempt=null;
+  let exam=null,attempt=null,disposePapers=null;
   function header(title,intro){return `<header class="review-hero"><p class="breadcrumb"><a href="#home">الرئيسية</a><span aria-hidden="true">/</span><span>${title}</span></p><p class="eyebrow">فيزيا لاب · اربط وراجع</p><h1 class="chapter-heading" tabindex="-1">${title}</h1><p>${intro}</p><nav class="review-tabs" aria-label="المراجعة والتدريب"><a href="#review"${page==='review'?' aria-current="page"':''}>المراجعة العامة</a><a href="#exam"${page==='exam'?' aria-current="page"':''}>الامتحانات التدريبية</a></nav></header>`;}
   function chapterCard(chapter,index) {
     const lessons=Array.isArray(chapter.lessons)?chapter.lessons:[];
     const summaries=Array.isArray(chapter.summary)?chapter.summary:[],mistakes=Array.isArray(chapter.commonMistakes)?chapter.commonMistakes:[];
     const formula=chapter.explanation?.formula||chapter.formula;
+    const topics=detailedRevision(chapter.id);
+    if(topics.length) {
+      return `<article class="review-chapter-card has-detailed-revision">
+        <header><span class="review-chapter-number">${digits(index+1)}</span><div><h2>${escapeHtml(chapter.title)}</h2><a class="review-text-link" href="#${escapeHtml(chapter.id)}">افتح الفصل وتجربته ←</a></div></header>
+        <div class="review-topics"><h3>العلاقات والمسائل المحلولة</h3>${topics.map(topic=>renderRevisionTopic(topic,formulaMarkup,escapeHtml)).join('')}</div>
+        <details class="review-details"><summary>أخطاء شائعة</summary><ul>${mistakes.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></details>
+      </article>`;
+    }
     return `<article class="review-chapter-card"><header><span class="review-chapter-number">${digits(index+1)}</span><div><h2>${escapeHtml(chapter.title)}</h2><a class="review-text-link" href="#${escapeHtml(chapter.id)}">افتح الفصل وتجربته ←</a></div></header>${formulaMarkup(formula)}${summaries.length?`<ul class="review-summary">${summaries.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul>`:'<p>ملخص هذا الفصل قيد الإعداد.</p>'}${mistakes.length?`<details class="review-details"><summary>قبل الحل: أخطاء شائعة</summary><ul>${mistakes.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></details>`:''}${lessons.length?`<details class="review-details"><summary>راجع الدروس والقوانين <span>(${digits(lessons.length)})</span></summary><div class="review-lessons">${lessons.map((lesson,lessonIndex)=>`<section><h3><a href="#lesson-${escapeHtml(chapter.id)}-${lessonIndex+1}">${escapeHtml(lesson.title)} ←</a></h3>${formulaMarkup(lesson.explanation?.formula||lesson.formula)}${Array.isArray(lesson.summary)?`<ul>${lesson.summary.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul>`:''}</section>`).join('')}</div></details>`:''}</article>`;
   }
   function reviewCards() {
     const term=reviewQuery.trim().toLocaleLowerCase('ar');
-    const matches=chapters.map((chapter,index)=>({chapter,index})).filter(({chapter})=>(reviewChapter==='all'||chapter.id===reviewChapter)&&(!term||`${chapter.title} ${(chapter.summary||[]).join(' ')} ${(chapter.commonMistakes||[]).join(' ')} ${(chapter.lessons||[]).map(lesson=>`${lesson.title} ${(lesson.summary||[]).join(' ')}`).join(' ')}`.toLocaleLowerCase('ar').includes(term)));
+    const matches=chapters.map((chapter,index)=>({chapter,index})).filter(({chapter})=>{
+      if(reviewChapter!=='all'&&chapter.id!==reviewChapter)return false;
+      if(!term)return true;
+      const lessonText=(chapter.lessons||[]).flatMap(lesson=>[lesson.title,...(lesson.summary||[])]);
+      const topicText=detailedRevision(chapter.id).flatMap(topic=>[topic.title,...topic.relationships,topic.example]);
+      return [chapter.title,...(chapter.summary||[]),...(chapter.commonMistakes||[]),...lessonText,...topicText].join(' ').toLocaleLowerCase('ar').includes(term);
+    });
     container.querySelector('#review-result-count').textContent=`${digits(matches.length)} من ${digits(chapters.length)} فصول`;
     container.querySelector('#review-cards').innerHTML=matches.length?matches.map(({chapter,index})=>chapterCard(chapter,index)).join(''):'<div class="review-empty"><strong>لا توجد نتيجة بهذه الكلمة</strong><p>جرّب كلمة من اسم درس أو قانون، أو اختر كل الفصول.</p></div>';
   }
@@ -147,7 +164,9 @@ export function installReview(chapters) {
     container.querySelector('#exam-paper-title').setAttribute('tabindex','-1');container.querySelector('#exam-paper-title').focus({preventScroll:true});
   }
   function renderExam() {
-    container.innerHTML=header('امتحانات تدريبية','اختَر الفصول وحجم النموذج، ثم حاول قبل فتح الحل. النماذج تجمع أسئلة الدروس الأصلية وإجاباتها المشروحة.')+setupMarkup()+'<div id="exam-workspace"></div>';
+    disposePapers?.();
+    container.innerHTML=header('امتحانات تدريبية','حل ورقة امتحان مستقلة، أو كوّن تدريبًا قصيرًا من أسئلة الدروس التي تختارها.')+'<div id="exam-paper-root"></div>'+setupMarkup()+'<div id="exam-workspace"></div>';
+    disposePapers=installExamPapers(container.querySelector('#exam-paper-root'));
     if(exam&&attempt)renderAttempt();
   }
   function updateAnswered() {
@@ -183,7 +202,7 @@ export function installReview(chapters) {
       document.querySelectorAll('.course-extra-link').forEach(link=>{if(link.getAttribute('href')===`#${page}`)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});
       container.hidden=false;page==='exam'?renderExam():renderReview();window.scrollTo({top:0});container.querySelector('h1')?.focus({preventScroll:true});
     },
-    hide(){container.hidden=true;document.querySelectorAll('.course-extra-link').forEach(link=>link.removeAttribute('aria-current'));},
-    dispose(){controller.abort();container.remove();},
+    hide(){disposePapers?.();disposePapers=null;container.hidden=true;document.querySelectorAll('.course-extra-link').forEach(link=>link.removeAttribute('aria-current'));},
+    dispose(){disposePapers?.();controller.abort();container.remove();},
   };
 }

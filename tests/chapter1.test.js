@@ -29,6 +29,22 @@ test('Ohm calculations use signed V and I and positive resistance', () => {
   assert.throws(() => physics.resistanceFromOhms(-1, 1), RangeError);
 });
 
+test('the Ohm bench meters read the book operating point and both switch states', () => {
+  const circuit = { sourceVoltageV: 6.25, resistanceOhm: 25, closed: true };
+  assert.deepEqual(physics.measureOhmCircuit({ ...circuit, probe: 'load' }), {
+    currentA: 0.25, loadVoltageV: 6.25, meterVoltageV: 6.25,
+  });
+  for (const [probe, expected] of Object.entries({ load: 0, source: 6.25, switch: 6.25, disconnected: null })) {
+    assert.deepEqual(physics.measureOhmCircuit({ ...circuit, closed: false, probe }), {
+      currentA: 0, loadVoltageV: 0, meterVoltageV: expected,
+    });
+  }
+  assert.equal(physics.measureOhmCircuit({ ...circuit, probe: 'switch' }).meterVoltageV, 0);
+  assert.equal(physics.measureOhmCircuit({ ...circuit, sourceVoltageV: 0, probe: 'load' }).currentA, 0);
+  assert.equal(physics.measureOhmCircuit({ ...circuit, sourceVoltageV: 12, resistanceOhm: 4, probe: 'load' }).currentA, 3);
+  assert.throws(() => physics.measureOhmCircuit({ ...circuit, resistanceOhm: 0, probe: 'load' }), RangeError);
+});
+
 test('series resistance and drops match the ministry-book example', () => {
   const resistances = [25, 70, 85];
   const equivalent = physics.seriesResistance(resistances);
