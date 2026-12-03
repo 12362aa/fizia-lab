@@ -51,7 +51,7 @@ function gauge(fraction,label,{bipolar=false,ohms=false}={}){
     ticks+=`<path d="M${x} ${y}L${210+Math.sin(a)*110} ${195-Math.cos(a)*110}" stroke="currentColor" stroke-width="2"/>`;
     if(ohms)ticks+=text(210+Math.sin(a)*133,195-Math.cos(a)*133,tick.label,'currentColor',12);
   }
-  return `<path d="M110 152A110 110 0 0 1 310 152" stroke="${blue}" stroke-width="3" fill="none"/>${ticks}${arrow(210,195,210+Math.sin(angle)*100,195-Math.cos(angle)*100,green)}<circle cx="210" cy="195" r="6" fill="currentColor"/>${text(92,162,bipolar?'−':ohms?'∞':'0')}${text(328,162,bipolar?'+':ohms?'0':'نهاية')}${text(210,58,label)}${bipolar?text(210,78,'0'):''}`;
+  return `<path d="M110 152A110 110 0 0 1 310 152" stroke="${blue}" stroke-width="3" fill="none"/>${ticks}${arrow(210,195,210+Math.sin(angle)*100,195-Math.cos(angle)*100,green)}<circle cx="210" cy="195" r="6" fill="currentColor"/>${text(92,162,bipolar?'−':ohms?'∞':'0')}${text(328,162,bipolar?'+':ohms?'0':'نهاية')}${text(210,ohms?28:58,label)}${bipolar?text(210,78,'0'):''}`;
 }
 function actualAngle(current,field,alpha){return current===0||field===0?null:(current*field>0?alpha:180-alpha);}
 

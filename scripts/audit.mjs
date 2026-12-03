@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,7 @@ import { CURRICULUM } from '../src/data/curriculum.js';
 
 let lessons=0, questions=0, formulas=0;
 const errors=[];
+const localAssets=new Set();
 function checkContent(content,label){
   for(const field of ['title','hook','application']) assert.ok(content[field],`${label}: ${field}`);
   assert.ok(content.simulation?.mode,`${label}: simulation mode`);
@@ -51,5 +52,21 @@ for(const file of ['index.html','styles.css',...((await readdir(new URL('../src/
   const text=await readFile(new URL('../'+file,import.meta.url),'utf8');
   if(/(?:src|href)=["']https?:\/\//.test(text))errors.push(`External asset in ${file}`);
 }
-console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,formulas,errors},null,2));
+for(const file of ['index.html','styles.css','src/review.css','vendor/katex/katex.min.css']){
+  const url=new URL('../'+file,import.meta.url);
+  const source=await readFile(url,'utf8');
+  const pattern=file.endsWith('.html')?/(?:src|href)=["']([^"']+)["']/g:/url\(\s*["']?([^\s"')]+)["']?\s*\)/g;
+  for(const match of source.matchAll(pattern)){
+    const relative=match[1];
+    if(relative.startsWith('#')||relative.startsWith('data:'))continue;
+    if(/^(?:[a-z]+:|\/)/i.test(relative)){
+      errors.push(`Asset must use a relative local path in ${file}: ${relative}`);
+      continue;
+    }
+    const asset=new URL(relative,url);
+    asset.search='';asset.hash='';
+    try{await access(asset);localAssets.add(asset.href);}catch{errors.push(`Missing asset in ${file}: ${relative}`);}
+  }
+}
+console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,formulas,localAssets:localAssets.size,errors},null,2));
 if(errors.length)process.exitCode=1;
