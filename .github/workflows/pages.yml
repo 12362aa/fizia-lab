@@ -32,6 +32,8 @@ jobs:
         run: npm ci
       - name: اختبار الحسابات الفيزيائية
         run: npm test
+      - name: تدقيق المحتوى والمعادلات والمسارات
+        run: npm run check
       - name: تجهيز ملفات الموقع العامة
         run: |
           mkdir _site

@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node scripts/audit.mjs"
   },
   "dependencies": {
     "katex": "0.16.22"

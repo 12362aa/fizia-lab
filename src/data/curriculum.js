@@ -1,76 +1,19 @@
+import { CHAPTER1 } from './chapter1.js';
+import { CHAPTER2 } from './chapter2.js';
+import { CHAPTER3 } from './chapter3.js';
+import { CHAPTER4 } from './chapter4.js';
+import { CHAPTER5 } from './chapter5.js';
+import { CHAPTER6 } from './chapter6.js';
+import { CHAPTER7 } from './chapter7.js';
+import { CHAPTER8 } from './chapter8.js';
 export const CURRICULUM = [
-  {
-    id: 'chapter-1',
-    number: 1,
-    title: 'التيار الكهربي وقانون أوم وقانونا كيرتشوف',
-    unit: 'الكهربية التيارية والكهرومغناطيسية',
-    status: 'متاح للتجربة',
-    startPage: 2,
-    lessons: [
-      'المقادير الكهربية الأساسية',
-      'قانون أوم والمقاومة النوعية',
-      'توصيل المقاومات على التوالي والتوازي',
-      'القوة الدافعة الكهربية والمقاومة الداخلية',
-      'قانونا كيرتشوف',
-    ],
-    formula: 'V = IR',
-  },
-  {
-    id: 'chapter-2',
-    number: 2,
-    title: 'التأثير المغناطيسي للتيار الكهربي',
-    unit: 'الكهربية التيارية والكهرومغناطيسية',
-    status: 'قيد التوثيق',
-    startPage: 25,
-  },
-  {
-    id: 'chapter-3',
-    number: 3,
-    title: 'الحث الكهرومغناطيسي',
-    unit: 'الكهربية التيارية والكهرومغناطيسية',
-    status: 'قيد التوثيق',
-    startPage: 54,
-  },
-  {
-    id: 'chapter-4',
-    number: 4,
-    title: 'دوائر التيار المتردد',
-    unit: 'الكهربية التيارية والكهرومغناطيسية',
-    status: 'قيد التوثيق',
-    startPage: 90,
-  },
-  {
-    id: 'chapter-5',
-    number: 5,
-    title: 'ازدواجية الموجة والجسيم',
-    unit: 'مقدمة في الفيزياء الحديثة',
-    status: 'قيد التوثيق',
-    startPage: 107,
-  },
-  {
-    id: 'chapter-6',
-    number: 6,
-    title: 'الأطياف الذرية',
-    unit: 'مقدمة في الفيزياء الحديثة',
-    status: 'قيد التوثيق',
-    startPage: 121,
-  },
-  {
-    id: 'chapter-7',
-    number: 7,
-    title: 'الليزر',
-    unit: 'مقدمة في الفيزياء الحديثة',
-    status: 'قيد التوثيق',
-    startPage: 134,
-  },
-  {
-    id: 'chapter-8',
-    number: 8,
-    title: 'الإلكترونيات الحديثة',
-    unit: 'مقدمة في الفيزياء الحديثة',
-    status: 'قيد التوثيق',
-    startPage: 154,
-  },
+ CHAPTER1,
+ CHAPTER2,
+ CHAPTER3,
+ CHAPTER4,
+ CHAPTER5,
+ CHAPTER6,
+ CHAPTER7,
+ CHAPTER8,
 ];
-
-window.FIZIA_DATA = { chapters: CURRICULUM };
+if(typeof window!=='undefined')window.FIZIA_DATA={chapters:CURRICULUM};

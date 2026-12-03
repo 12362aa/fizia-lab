@@ -1,3 +1,5 @@
+import { installReview } from './review.js';
+
 const DEFAULT_CHAPTERS = [
   { id: 'chapter-1', title: 'التيار الكهربي وقانون أوم وقانونا كيرتشوف', unit: 1, status: 'under-review' },
   { id: 'chapter-2', title: 'التأثير المغناطيسي للتيار الكهربي', unit: 1, status: 'under-review' },
@@ -31,6 +33,8 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
 let chapterData = DEFAULT_CHAPTERS;
 let currentChapterId = null;
 let searchTerm = '';
+let disposeSimulation = null;
+let reviewUI = null;
 const storage = {
   read(key, fallback) {
     try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
@@ -146,16 +150,24 @@ function renderSimulation(chapter) {
   const sim = chapter.simulation;
   const description = typeof sim === 'string' ? sim : sim?.description;
   const mountId = escId(typeof sim === 'object' ? sim?.mountId : '');
-  if (chapter.id === 'chapter-1') {
-    const targetId = mountId || 'simulation-chapter-1';
+  const number = Number(chapter.number || chapter.id.replace('chapter-', ''));
+  if (chapter.simulation && number >= 1 && number <= 8) {
+    const targetId = mountId || `simulation-chapter-${number}`;
     queueMicrotask(async () => {
       const mount = document.getElementById(targetId);
       if (!mount?.isConnected) return;
       try {
-        const { mountChapter1Simulation } = await import('./simulations/chapter1.js');
-        if (mount.isConnected) mountChapter1Simulation(mount);
+        const module = await import(`./simulations/chapter${number}.js`);
+        if (mount.isConnected) {
+          disposeSimulation = module[`mountChapter${number}Simulation`](mount, { mode: sim?.mode, lesson: chapter });
+          mount.addEventListener('change', (event) => {
+            if (!event.target.matches('select[data-mode], select.lab-mode, #c3-mode, #c6-mode')) return;
+            const index = chapter.lessons.findIndex((entry) => entry.simulation?.mode === event.target.value);
+            if (index >= 0) window.location.hash = `lesson-${chapter.id}-${index + 1}`;
+          });
+        }
       } catch (error) {
-        console.error('Chapter 1 simulation could not be mounted.', error);
+        console.error(`Chapter ${number} simulation could not be mounted.`, error);
         if (mount.isConnected) mount.innerHTML = '<div class="sim-placeholder"><strong>المحاكاة غير متاحة حاليًا</strong><p>جرّب تحديث الصفحة بعد اكتمال ملف المحاكاة.</p></div>';
       }
     });
@@ -203,6 +215,9 @@ function renderSources(sources) {
 }
 
 function renderChapter(chapter, lesson = null) {
+  reviewUI?.hide();
+  disposeSimulation?.();
+  disposeSimulation = null;
   currentChapterId = chapter.id;
   const chapterIndex = chapterData.findIndex((item) => item.id === chapter.id);
   const content = lesson ? { ...chapter, ...lesson, lessons: chapter.lessons, title: lesson.title || chapter.title, unit: chapter.unit } : chapter;
@@ -221,9 +236,9 @@ function renderChapter(chapter, lesson = null) {
     sectionCard('section-simulation', 'المحاكاة الحية', renderSimulation(content), 2),
     sectionCard('section-explanation', 'اللي بيحصل ده معناه إيه؟', `${htmlParagraph(explanation) || '<p>الشرح المختصر قيد المراجعة.</p>'}${renderFormula(formula)}`, 3),
     sectionCard('section-application', 'تطبيق من الواقع', htmlParagraph(application) || '<p>لم يُوثّق المثال التطبيقي بعد.</p>', 4),
-    chapter.commonMistakes.length ? sectionCard('section-mistakes', 'أخطاء شائعة', `<ul class="mistake-list">${chapter.commonMistakes.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`, 5) : sectionCard('section-mistakes', 'أخطاء شائعة', '<p>قائمة الأخطاء الشائعة قيد الإعداد.</p>', 5),
-    chapter.quiz.length ? sectionCard('section-quiz', 'اختبر نفسك', renderQuiz(chapter.quiz), 6) : sectionCard('section-quiz', 'اختبر نفسك', '<p>الأسئلة لن تظهر قبل تحديد مواصفة الامتحان ومراجعة الإجابات.</p>', 6),
-    chapter.summary.length ? sectionCard('section-summary', 'ملخص الفصل', `<ul class="summary-list">${chapter.summary.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`, 7) : sectionCard('section-summary', 'ملخص الفصل', '<p>بطاقة القوانين ستُضاف بعد تدقيق الرموز والوحدات.</p>', 7),
+    content.commonMistakes.length ? sectionCard('section-mistakes', 'أخطاء شائعة', `<ul class="mistake-list">${content.commonMistakes.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`, 5) : sectionCard('section-mistakes', 'أخطاء شائعة', '<p>قائمة الأخطاء الشائعة قيد الإعداد.</p>', 5),
+    content.quiz.length ? sectionCard('section-quiz', 'اختبر نفسك', '<p class="training-note">تدريب أصلي متوازن بين الاختيار والإجابة المكتوبة؛ لا يمثل مواصفة رسمية لامتحان ٢٠٢٧.</p>'+renderQuiz(content.quiz), 6) : sectionCard('section-quiz', 'اختبر نفسك', '<p>الأسئلة قيد الإعداد والمراجعة.</p>', 6),
+    content.summary.length ? sectionCard('section-summary', 'ملخص الفصل', `<ul class="summary-list">${content.summary.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`, 7) : sectionCard('section-summary', 'ملخص الفصل', '<p>بطاقة القوانين ستُضاف بعد تدقيق الرموز والوحدات.</p>', 7),
   ].join('');
 
   $('#chapter-view').innerHTML = `
@@ -234,6 +249,7 @@ function renderChapter(chapter, lesson = null) {
       ${content.intro && content.hook ? `<p class="chapter-intro">${escapeHtml(content.intro)}</p>` : ''}
       <span class="chapter-status"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(status)}</span>
     </header>
+    ${chapter.lessons.length?`<nav class="lesson-tabs" aria-label="دروس الفصل"><a href="#${chapter.id}" ${!lesson?'aria-current="page"':''}>نظرة عامة</a>${chapter.lessons.map((entry,index)=>`<a href="#lesson-${chapter.id}-${index+1}" ${entry===lesson?'aria-current="page"':''}>${escapeHtml(entry.title)}</a>`).join('')}</nav>`:''}
     <div class="chapter-layout">
       <div class="lesson-content">${sections}</div>
       <aside class="lesson-aside" aria-label="معلومات الفصل">
@@ -282,14 +298,18 @@ function bindQuiz() {
 
 function getSearchItems() {
   return chapterData.flatMap((chapter) => {
-    const items = [{ chapter, title: chapter.title, text: chapter.intro || '' }];
-    chapter.lessons.forEach((lesson) => items.push({ chapter, title: lesson.title || 'درس', text: lesson.intro || lesson.summary || '' }));
+    const asText = (value) => Array.isArray(value) ? value.join(' ') : (typeof value === 'string' ? value : '');
+    const items = [{ chapter, title: chapter.title, text: asText(chapter.intro) || asText(chapter.summary), href: `#${chapter.id}` }];
+    chapter.lessons.forEach((lesson, index) => items.push({ chapter, title: lesson.title || 'درس', text: asText(lesson.intro) || asText(lesson.summary), href: `#lesson-${chapter.id}-${index + 1}` }));
     return items;
   });
 }
 
 function renderSearch(query) {
+  reviewUI?.hide();
+  disposeSimulation?.(); disposeSimulation = null;
   searchTerm = query.trim();
+  if (searchTerm && window.location.hash !== '#search') history.replaceState(null, '', '#search');
   $('#home-view').hidden = true;
   $('#chapter-view').hidden = true;
   $('#search-view').hidden = false;
@@ -301,7 +321,7 @@ function renderSearch(query) {
   }
   const term = searchTerm.toLocaleLowerCase('ar');
   const results = getSearchItems().filter((item) => `${item.title} ${item.text}`.toLocaleLowerCase('ar').includes(term));
-  target.innerHTML = `<div class="search-heading"><p class="eyebrow">نتائج البحث</p><h1>بحث عن «${escapeHtml(searchTerm)}»</h1><p>${new Intl.NumberFormat('ar-EG').format(results.length)} نتيجة</p></div><div class="search-results">${results.length ? results.map((item) => `<a class="search-result" href="#${item.chapter.id}"><small>${escapeHtml(item.chapter.title)}</small><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></a>`).join('') : '<div class="empty-state"><strong>ملقيناش نتيجة</strong><p>جرّب كلمة تانية أو افتح قائمة الفصول.</p></div>'}</div>`;
+  target.innerHTML = `<div class="search-heading"><p class="eyebrow">نتائج البحث</p><h1>بحث عن «${escapeHtml(searchTerm)}»</h1><p>${new Intl.NumberFormat('ar-EG').format(results.length)} نتيجة</p></div><div class="search-results">${results.length ? results.map((item) => `<a class="search-result" href="${escapeHtml(item.href)}"><small>${escapeHtml(item.chapter.title)}</small><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></a>`).join('') : '<div class="empty-state"><strong>ملقيناش نتيجة</strong><p>جرّب كلمة تانية أو افتح قائمة الفصول.</p></div>'}</div>`;
   closeMenu();
 }
 
@@ -317,7 +337,17 @@ function openMenu() {
 
 function route() {
   const hash = decodeURIComponent(window.location.hash.slice(1));
+  reviewUI?.hide();
+  if (hash === 'review' || hash === 'exam') {
+    disposeSimulation?.(); disposeSimulation = null;
+    currentChapterId = null;
+    $('#site-search').value = '';
+    reviewUI?.show(hash);
+    closeMenu();
+    return;
+  }
   if (!hash || hash === 'home') {
+    disposeSimulation?.(); disposeSimulation = null;
     currentChapterId = null;
     $('#home-view').hidden = false;
     $('#chapter-view').hidden = true;
@@ -375,6 +405,7 @@ function bindControls() {
     searchTimer = setTimeout(() => {
       if (search.value.trim()) renderSearch(search.value);
       else if (window.location.hash.startsWith('#search')) window.location.hash = '#home';
+      else if (['#review', '#exam'].includes(window.location.hash)) route();
       else if (currentChapterId) {
         const activeChapter = chapterData.find((chapter) => chapter.id === currentChapterId);
         if (activeChapter) renderChapter(activeChapter);
@@ -398,5 +429,6 @@ function bindControls() {
 
 await loadCurriculum();
 renderNavigation();
+reviewUI = installReview(chapterData);
 bindControls();
 route();
