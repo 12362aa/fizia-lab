@@ -1,0 +1,133 @@
+.circuit-intro { margin: .85rem 0; }
+.circuit-console {
+  overflow: hidden;
+  border: 1px solid #486463;
+  border-radius: 15px;
+  background: #162829;
+  color: #ecf8f5;
+}
+.circuit-view-options {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: .65rem;
+}
+.circuit-view-options .small-button {
+  min-height: 44px;
+  color: #ecf8f5;
+  border-color: #6d8a88;
+  background: #293f3f;
+}
+.circuit-view-options .small-button[aria-pressed="true"] { color: #142d24; border-color: #b8eed5; background: #b8eed5; }
+.circuit-switch-options { border-top: 1px solid #486463; justify-content: space-between; }
+.circuit-switch-status { color: #dae9e5; font-size: .9rem; }
+.circuit-stage { scroll-margin-top: 115px; }
+.circuit-board-svg { display: block; width: 100%; }
+.circuit-board-svg text { fill: #f0f9f4; pointer-events: none; }
+.circuit-case, .circuit-rheostat-base, .circuit-switch-base { fill: var(--circuit-case); stroke: #879b98; }
+.cell-model-box { fill: #203332; stroke: #b5ccc6; stroke-width: 1.4px; stroke-dasharray: 6 5; }
+.circuit-glass { fill: #14211f; stroke: #7c9791; }
+.circuit-board-svg .circuit-digits { fill: #c9f9a9; font: 700 26px Consolas, monospace; }
+.circuit-board-svg .circuit-source-digits { font-size: 19px; }
+.circuit-label, .circuit-annotation { font-weight: 700; font-size: 17px; }
+.circuit-annotation { direction: ltr; paint-order: stroke; stroke: #223335; stroke-width: 2.5px; stroke-linejoin: round; }
+.circuit-terminal { fill: #141e20; stroke-width: 2.6px; }
+.circuit-wire {
+  fill: none;
+  stroke: #8aa6a2;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.is-schematic .circuit-wire { stroke: #d2e7e3; stroke-width: 3px; }
+.circuit-flow {
+  fill: none;
+  stroke: #f9db73;
+  opacity: .95;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-dasharray: 3 14;
+  animation: circuit-flow var(--circuit-period, 1.5s) linear infinite;
+  pointer-events: none;
+}
+.circuit-flow.is-reversed { animation-direction: reverse; }
+.circuit-paused .circuit-flow { animation-play-state: paused; }
+@keyframes circuit-flow { to { stroke-dashoffset: -34; } }
+.circuit-arrow { fill: #f9db73; pointer-events: none; }
+.circuit-lever { fill: none; stroke: #e1bf8a; stroke-width: 6px; stroke-linecap: round; }
+.circuit-symbol { fill: #213331; stroke: #dfece8; stroke-width: 2px; }
+.circuit-ammeter { fill: #2c4143; stroke: #c2e3e0; stroke-width: 2px; }
+.circuit-board-svg .circuit-unit { font: 700 16px Arial, sans-serif; fill: #f0f9f4; }
+.circuit-board-svg .circuit-resistor-name { font: 700 17px Arial, sans-serif; fill: #2b2214; }
+.circuit-resistor { fill: var(--circuit-load); stroke: #745429; stroke-width: 2px; }
+.circuit-load-hit { fill: transparent; }
+.circuit-load.is-selected .circuit-load-hit, .circuit-load:hover .circuit-load-hit { stroke: #ffcb8d; stroke-width: 1.6px; }
+.circuit-load, [data-circuit-switch], [data-cell-probe] { cursor: pointer; }
+[data-circuit-switch]:hover .circuit-switch-base { stroke: #ecf8f5; }
+[data-circuit-slide] { touch-action: none; cursor: ew-resize; }
+.circuit-winding { fill: none; stroke: #d6bc87; stroke-width: 2px; }
+.circuit-rheostat-track { stroke: #ffb266; stroke-width: 2px; }
+.circuit-rheostat-contact { stroke: #eeeee3; stroke-width: 3px; }
+.circuit-rheostat-lead { fill: none; stroke: #89b5ad; stroke-width: 2.4px; stroke-linecap: round; }
+.circuit-slider-knob { fill: #88bfb2; stroke: #d6f1e8; }
+.circuit-probe {
+  fill: none;
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.circuit-selectors, .circuit-controls, .circuit-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  gap: .65rem;
+  margin-block: .85rem;
+}
+.circuit-selectors { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+.circuit-field {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  font-size: .87rem;
+  font-weight: 700;
+}
+.circuit-field > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; }
+.circuit-field output { color: var(--accent-strong); }
+.circuit-field select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  padding: .35rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.circuit-field input[type="range"] { direction: ltr; width: 100%; min-height: 35px; accent-color: var(--accent); cursor: pointer; }
+.circuit-readings div { display: grid; gap: .25rem; background: var(--accent-soft); border-radius: 9px; padding: .55rem .7rem; }
+.circuit-readings span { font-size: .83rem; color: var(--ink-soft); }
+.circuit-readings strong { font-size: 1.21rem; width: max-content; color: var(--accent-strong); }
+.circuit-bridge-control { min-height: 44px; display: flex; gap: .55rem; align-items: center; }
+.circuit-bridge-control input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+.circuit-insight { padding: .65rem .8rem; border-inline-start: 3px solid var(--accent); background: var(--surface-soft); border-radius: 8px; }
+.circuit-table { width: 100%; border-collapse: collapse; text-align: center; }
+.circuit-table caption { text-align: start; font-weight: 700; padding-block: .45rem; }
+.circuit-table :is(td, th) { padding: .35rem; border-bottom: 1px solid var(--line); }
+.circuit-table td { font-variant-numeric: tabular-nums; }
+.cell-notebook { margin-block-start: 1rem; border-top: 1px solid var(--line); }
+.cell-notebook h3 { margin-block: .75rem .35rem; }
+.cell-notebook-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: .75rem; }
+.cell-chart { margin: 0; padding: .45rem; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+.cell-chart svg { width: 100%; display: block; direction: ltr; }
+.cell-chart text { fill: var(--ink); font: 600 13px Arial, sans-serif; }
+.cell-chart figcaption, .cell-chart output { display: block; padding: .1rem .35rem; color: var(--ink-soft); font-size: .83rem; }
+.cell-chart output { color: var(--accent-strong); font-weight: 700; }
+.cell-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.cell-actions button[aria-disabled="true"] { opacity: .65; }
+.cell-message { min-height: 1.65em; color: var(--accent-strong); margin-block: .4rem; font-size: .85rem; }

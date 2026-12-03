@@ -75,7 +75,7 @@ for(const file of ['index.html','styles.css',...((await readdir(new URL('../src/
   const text=await readFile(new URL('../'+file,import.meta.url),'utf8');
   if(/(?:src|href)=["']https?:\/\//.test(text))errors.push(`External asset in ${file}`);
 }
-for(const file of ['index.html','styles.css','src/review.css','src/study.css','src/simulations/ohm-bench.css','vendor/katex/katex.min.css']){
+for(const file of ['index.html','styles.css','src/review.css','src/study.css','src/simulations/ohm-bench.css','src/simulations/circuit-board.css','vendor/katex/katex.min.css']){
   const url=new URL('../'+file,import.meta.url);
   const source=await readFile(url,'utf8');
   const pattern=file.endsWith('.html')?/(?:src|href)=["']([^"']+)["']/g:/url\(\s*["']?([^\s"')]+)["']?\s*\)/g;
