@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f3">
+    <meta name="description" content="فيزيا لاب: مساحة تفاعلية لفهم فيزياء الصف الثالث الثانوي. تعلّم من التجربة، خطوة خطوة.">
+    <title>فيزيا لاب | الفيزياء كما تراها</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+    <script defer src="./vendor/katex/katex.min.js"></script>
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">تخطَّ إلى المحتوى</a>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="فيزيا لاب — الرئيسية">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>فيزيا لاب</strong><small>الفيزياء كما تراها</small></span>
+      </a>
+      <div class="header-tools">
+        <label class="search-box" for="site-search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="site-search" type="search" placeholder="ابحث في الفصول والدروس" autocomplete="off" aria-label="ابحث في الفصول والدروس">
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false">
+          <span aria-hidden="true" class="theme-icon">◐</span><span class="theme-label">الوضع الداكن</span>
+        </button>
+        <button id="menu-toggle" class="icon-button menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">
+          <span aria-hidden="true">☰</span><span class="sr-only">فتح قائمة الفصول</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-frame">
+      <aside id="course-sidebar" class="sidebar" aria-label="التنقل في المنهج">
+        <div class="sidebar-top">
+          <p class="eyebrow">مسار التعلّم</p>
+          <h2>الفصول</h2>
+          <div class="progress-card">
+            <div class="progress-heading"><span>مراجعتك الذاتية</span><strong id="progress-value">٠ / ٨</strong></div>
+            <div class="progress-track" role="progressbar" aria-label="الفصول التي سجلت مراجعتها" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="progress-fill"></span></div>
+            <p>فصول علّمتها كمراجَعة</p>
+          </div>
+        </div>
+        <nav id="chapter-nav" class="chapter-nav" aria-label="فصول المقرر"></nav>
+        <div class="sidebar-foot"><span class="status-dot"></span><span id="source-status">نراجع المحتوى على مصادره</span></div>
+      </aside>
+      <button class="sidebar-scrim" id="sidebar-scrim" tabindex="-1" aria-hidden="true"></button>
+
+      <main id="main-content" tabindex="-1">
+        <section id="home-view" class="home-view" aria-labelledby="hero-title">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow hero-eyebrow"><span class="pulse-dot"></span> الصف الثالث الثانوي · ٢٠٢٦ / ٢٠٢٧</p>
+              <h1 id="hero-title">الفيزياء مش<br><span>حفظ معادلات.</span></h1>
+              <p class="hero-lede">خلّي الفكرة تتحرك قدامك. جرّب، لاحظ، وبعدها اربط اللي شفته بالقانون.</p>
+              <a class="primary-button" id="start-learning" href="#chapter-1">ابدأ من الفصل الأول <span aria-hidden="true">←</span></a>
+              <p class="hero-note"><span aria-hidden="true">✳</span> كل درس يبني فهمه على تجربة ومصدر موثوق.</p>
+            </div>
+            <div class="hero-visual" aria-label="رسم موجة فيزيائية متحركة" role="img">
+              <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+              <div class="visual-core"><span>ف</span></div>
+              <svg class="wave-art" viewBox="0 0 560 220" aria-hidden="true" focusable="false">
+                <defs><linearGradient id="waveGradient" x1="0" x2="1"><stop offset="0" stop-color="#a6d866"/><stop offset=".5" stop-color="#45c6aa"/><stop offset="1" stop-color="#60c5db"/></linearGradient></defs>
+                <path d="M0 110 C45 110 48 43 94 43 S142 177 190 177 238 65 282 65s49 90 94 90 48-67 94-67h90" fill="none" stroke="url(#waveGradient)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M0 110 C45 110 48 43 94 43 S142 177 190 177 238 65 282 65s49 90 94 90 48-67 94-67h90" fill="none" stroke="#6bd0bd" stroke-width="14" stroke-linecap="round" opacity=".09"/>
+                <circle cx="94" cy="43" r="6" fill="#c5ef7d"/><circle cx="282" cy="65" r="6" fill="#53d0b5"/><circle cx="470" cy="83" r="6" fill="#67c7df"/>
+              </svg>
+              <span class="visual-label label-a">طاقة</span><span class="visual-label label-b">حركة</span><span class="visual-label label-c">تغيّر</span>
+              <div class="visual-caption"><span class="caption-line"></span><span>شوف الفكرة وهي بتحصل</span></div>
+            </div>
+            <span class="hero-coordinate" aria-hidden="true">V = ΔE / q</span>
+          </div>
+
+          <div class="home-bottom">
+            <div class="section-intro"><div><p class="eyebrow">ابدأ رحلتك</p><h2>اختار فصلًا واستكشفه</h2></div><span class="chapter-count" id="chapter-count">٨ فصول</span></div>
+            <div id="home-chapters" class="chapter-grid" aria-live="polite"></div>
+            <div class="source-notice" role="note"><span class="notice-symbol" aria-hidden="true">i</span><p><strong>الدقة قبل السرعة.</strong> تظهر حالة التوثيق بوضوح، ولا يُعرض محتوى درسي قبل مطابقته للمراجع المحددة.</p></div>
+          </div>
+        </section>
+
+        <section id="chapter-view" class="chapter-view" aria-live="polite" hidden></section>
+        <section id="search-view" class="search-view" aria-live="polite" hidden></section>
+      </main>
+    </div>
+    <footer class="site-footer"><span>فيزيا لاب</span><span>تعلّم بفهم، وراجع بمصادر واضحة.</span></footer>
+  </body>
+</html>

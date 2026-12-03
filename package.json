@@ -1,0 +1,15 @@
+{
+  "name": "fizia-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "فيزيا لاب — تجارب تفاعلية لمنهج الفيزياء للصف الثالث الثانوي في مصر",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "check": "node scripts/audit.mjs"
+  },
+  "dependencies": {
+    "katex": "0.16.22"
+  }
+}
