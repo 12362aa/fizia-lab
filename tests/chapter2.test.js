@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as p from '../src/physics/chapter2.js';
+const near = (actual, expected, tolerance=1e-12) => assert.ok(Math.abs(actual-expected)<=tolerance, `${actual} != ${expected}`);
+
+test('flux density: SI flux per normal area, zero flux and invalid area',()=>{
+  near(p.fieldFromFlux(.06,.2),.3); assert.equal(p.fieldFromFlux(0,1),0); assert.throws(()=>p.fieldFromFlux(1,0),RangeError);
+});
+test('straight wire matches book 10 A at 10 cm and inverse-distance law',()=>{
+  near(p.straightWireField(10,.1),2e-5); near(p.straightWireField(10,.2),1e-5);
+  near(p.straightWireField(-10,.1),-2e-5); assert.equal(p.straightWireField(0,.1),0);
+  assert.throws(()=>p.straightWireField(1,0),RangeError);
+});
+test('circular coil uses the book radius 11 cm, not a diameter',()=>{
+  near(p.circularCoilField(1.4,20,.11),1.5993562600093494e-4);
+  near(p.circularCoilField(-1.4,20,.11),-p.circularCoilField(1.4,20,.11));
+  near(p.circularCoilField(1.4,40,.11),2*p.circularCoilField(1.4,20,.11));
+  assert.throws(()=>p.circularCoilField(1,1,0),RangeError); assert.throws(()=>p.circularCoilField(1,1.5,.1),RangeError);
+});
+test('solenoid matches both air and iron-core book examples',()=>{
+  near(p.solenoidField(.7,800,.2),3.518583772020568e-3);
+  near(p.solenoidField(.0125,800,.2,1.63e-2),.815);
+  near(p.solenoidField(-.7,800,.2),-p.solenoidField(.7,800,.2));
+  assert.throws(()=>p.solenoidField(1,10,0),RangeError);
+});
+test('wire force matches book 6 N at 90° and 3 N at 30°, changes direction independently',()=>{
+  near(p.wireForceZ(5,4,.3,90),-6); near(p.wireForceZ(5,4,.3,30),-3);
+  assert.equal(p.wireForceZ(5,4,.3,0),0); assert.equal(p.wireForceZ(5,4,.3,180),0);
+  near(p.wireForceZ(-5,4,.3,90),6); near(p.wireForceZ(5,-4,.3,90),6); near(p.wireForceZ(-5,-4,.3,90),-6);
+  assert.throws(()=>p.wireForceZ(1,1,-1,0),RangeError);
+});
+test('parallel-wire force is equal and mutual, with attraction/repulsion sign',()=>{
+  near(p.parallelWiresForce(10,20,2,.1),8e-4);
+  near(p.parallelWiresForce(20,10,2,.1),8e-4); near(p.parallelWiresForce(10,-20,2,.1),-8e-4);
+  assert.equal(p.parallelWiresForce(0,20,2,.1),0); assert.throws(()=>p.parallelWiresForce(1,1,1,0),RangeError);
+});
+test('magnetic moment and torque use the actual 0.2 m² book area',()=>{
+  near(p.magneticMoment(10,.2,500),1000); near(p.coilTorqueZ(.25,10,.2,500,30),-125,1e-10);
+  near(p.coilTorqueZ(.25,10,.2,500,90),-250); assert.equal(p.coilTorqueZ(.25,10,.2,500,0),0);
+  near(p.coilTorqueZ(.25,-10,.2,500,30),125,1e-10); near(p.coilTorqueZ(-.25,10,.2,500,30),125,1e-10);
+  assert.throws(()=>p.magneticMoment(1,-1,10),RangeError);
+});
+test('galvanometer is proportional, signed and zero-centred',()=>{
+  near(p.galvanometerDeflection(200e-6,150000),30); near(p.galvanometerDeflection(-200e-6,150000),-30);
+  assert.equal(p.galvanometerDeflection(0,150000),0); assert.throws(()=>p.galvanometerDeflection(1,0),RangeError);
+});
+test('ammeter book example preserves branch voltage and current with a small equivalent resistance',()=>{
+  const rs=p.ammeterShunt(2,.005,10); near(rs,.01/9.995);
+  const r=p.ammeterCurrents(10,2,rs); near(r.galvanometerA,.005); near(r.shuntA,9.995);
+  near(r.galvanometerA*2,r.shuntA*rs); near(r.galvanometerA+r.shuntA,10); assert.ok(r.equivalentOhm<rs);
+  const half=p.ammeterCurrents(5,2,rs); near(half.galvanometerA,.0025);
+  assert.throws(()=>p.ammeterShunt(2,.005,.005),RangeError); assert.throws(()=>p.ammeterCurrents(1,2,0),RangeError);
+});
+test('voltmeter book example is 49999.9 ohms and uses a series current',()=>{
+  const rm=p.voltmeterMultiplier(.1,.001,50); near(rm,49999.9,1e-8);
+  const i=p.voltmeterCurrent(50,.1,rm); near(i,.001); near(i*.1+i*rm,50);
+  near(p.voltmeterCurrent(25,.1,rm),.0005); near(p.voltmeterMultiplier(.1,.001,.0001),0);
+  assert.throws(()=>p.voltmeterMultiplier(100,.001,.01),RangeError);
+});
+test('ohmmeter reproduces all calibration table points, including open probes',()=>{
+  near(p.ohmmeterCurrent(1.5,3750,0),400e-6); near(p.ohmmeterCurrent(1.5,3750,3750),200e-6);
+  near(p.ohmmeterCurrent(1.5,3750,11250),100e-6); assert.equal(p.ohmmeterCurrent(1.5,3750,Infinity),0);
+  assert.throws(()=>p.ohmmeterCurrent(1.5,3750,-1),RangeError); assert.throws(()=>p.ohmmeterCurrent(1.5,0,1),RangeError);
+});
+test('all numeric models reject nonfinite inputs instead of displaying NaN',()=>{
+  for(const run of [()=>p.straightWireField(NaN,.1),()=>p.circularCoilField(1,Infinity,.1),()=>p.solenoidField(1,2,Infinity),()=>p.wireForceZ(1,1,1,NaN),()=>p.coilTorqueZ(1,1,1,1,Infinity),()=>p.voltmeterCurrent(Infinity,1,1)]) assert.throws(run,TypeError);
+});
