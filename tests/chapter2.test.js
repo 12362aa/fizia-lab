@@ -112,6 +112,46 @@ test('ohmmeter reproduces all calibration table points, including open probes',(
   near(p.ohmmeterCurrent(1.5,3750,11250),100e-6); assert.equal(p.ohmmeterCurrent(1.5,3750,Infinity),0);
   assert.throws(()=>p.ohmmeterCurrent(1.5,3750,-1),RangeError); assert.throws(()=>p.ohmmeterCurrent(1.5,0,1),RangeError);
 });
+
+test('the series ammeter reduces the reference current and an ideal meter leaves it unchanged', () => {
+  assert.deepEqual(p.ammeterLoading(2, 3, 0), { supplyV: 6, currentA: 2, loadV: 6 });
+  const r = p.ammeterLoading(2, 3, 1);
+  near(r.currentA, 1.5);
+  near(r.loadV + r.currentA * 1, r.supplyV);
+  assert.equal(p.ammeterLoading(0, 0.1, 2).currentA, 0);
+  assert.throws(() => p.ammeterLoading(1, 0, 2), RangeError);
+});
+
+test('the voltmeter loads the divider in parallel and preserves current and voltage sums', () => {
+  const r = p.voltmeterLoading(6, 100, 100);
+  near(r.voltageV, 4);
+  near(r.loadA, .04);
+  near(r.loadA + r.voltageV / 100, r.totalA);
+  near(r.totalA * 100 + r.voltageV, 12);
+  near(p.voltmeterLoading(6, 100, 1e12).voltageV, 6, 1e-8);
+  assert.equal(p.voltmeterLoading(0, 100, 100).voltageV, 0);
+  assert.throws(() => p.voltmeterLoading(6, 100, 0), RangeError);
+});
+
+test('the ohmmeter has a stable printed scale through calibration, ageing and overload', () => {
+  const shorted = p.ohmmeterReading(1.5, 500, 0);
+  near(shorted.currentA * 1e6, 400, 1e-8);
+  assert.ok(shorted.zeroCorrect);
+  near(shorted.indicatedOhm, 0);
+  for (const [resistance, current] of [[1250, 300], [3750, 200], [11250, 100]]) {
+    const r = p.ohmmeterReading(1.5, 500, resistance);
+    near(r.currentA * 1e6, current, 1e-8);
+    near(r.indicatedOhm, resistance, 1e-8);
+  }
+  assert.equal(p.ohmmeterReading(1.5, 500, Infinity).indicatedOhm, Infinity);
+  const weak = p.ohmmeterReading(1.4, 250, 3750);
+  assert.ok(weak.zeroCorrect);
+  near(weak.indicatedOhm, 3750 * (7250 / 3500 - 1), 1e-8);
+  assert.equal(p.ohmmeterReading(1.2, 0, 0).zeroReachable, false);
+  assert.equal(p.ohmmeterReading(1.3, 0, 0).zeroCorrect, true);
+  assert.equal(p.ohmmeterReading(1.5, 0, 0).indicatedOhm, null);
+  assert.throws(() => p.ohmmeterReading(1.5, 6570, 0), RangeError);
+});
 test('all numeric models reject nonfinite inputs instead of displaying NaN',()=>{
   for(const run of [()=>p.straightWireField(NaN,.1),()=>p.circularCoilField(1,Infinity,.1),()=>p.solenoidField(1,2,Infinity),()=>p.wireForceZ(1,1,1,NaN),()=>p.coilTorqueZ(1,1,1,1,Infinity),()=>p.voltmeterCurrent(Infinity,1,1)]) assert.throws(run,TypeError);
 });

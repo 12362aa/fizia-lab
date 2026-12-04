@@ -114,9 +114,46 @@ export function voltmeterCurrent(voltageV, galvanometerOhm, multiplierOhm) {
   finite(voltageV, 'voltageV'); positive(galvanometerOhm, 'galvanometerOhm'); nonnegative(multiplierOhm, 'multiplierOhm');
   return voltageV / (galvanometerOhm + multiplierOhm);
 }
-/** A series ohmmeter after zero calibration; Infinity explicitly denotes open probes. */
+/** Reference current is the current through the same load before the meter is inserted. */
+export function ammeterLoading(referenceA, loadOhm, meterOhm) {
+  const supplyV = nonnegative(referenceA, 'referenceA') * positive(loadOhm, 'loadOhm');
+  const currentA = supplyV / (loadOhm + nonnegative(meterOhm, 'meterOhm'));
+  return { supplyV, currentA, loadV: currentA * loadOhm };
+}
+
+/** A divider of two equal resistances, with the meter connected across the second. */
+export function voltmeterLoading(referenceV, loadOhm, meterOhm) {
+  const supplyV = 2 * nonnegative(referenceV, 'referenceV');
+  positive(loadOhm, 'loadOhm');
+  positive(meterOhm, 'meterOhm');
+  const parallelOhm = loadOhm * meterOhm / (loadOhm + meterOhm);
+  const totalA = supplyV / (loadOhm + parallelOhm);
+  const voltageV = totalA * parallelOhm;
+  return { supplyV, voltageV, totalA, loadA: voltageV / loadOhm };
+}
+
+/** A series ohmmeter; Infinity explicitly denotes open probes. */
 export function ohmmeterCurrent(emfV, internalTotalOhm, unknownOhm) {
   positive(emfV, 'emfV'); positive(internalTotalOhm, 'internalTotalOhm');
   if (unknownOhm === Infinity) return 0;
   return emfV / (internalTotalOhm + nonnegative(unknownOhm, 'unknownOhm'));
+}
+
+export const OHMMETER = Object.freeze({ batteryV: 1.5, coilOhm: 250, fixedOhm: 3000, fullScaleA: 400e-6, maxAdjustOhm: 6565 });
+
+/** Indicated resistance uses the printed scale, calibrated for the original battery. */
+export function ohmmeterReading(emfV, adjustOhm, unknownOhm) {
+  const { batteryV, coilOhm, fixedOhm, fullScaleA, maxAdjustOhm } = OHMMETER;
+  nonnegative(adjustOhm, 'adjustOhm');
+  if (adjustOhm > maxAdjustOhm) throw new RangeError('adjustOhm exceeds the rheostat range');
+  const internalOhm = coilOhm + fixedOhm + adjustOhm;
+  const currentA = ohmmeterCurrent(emfV, internalOhm, unknownOhm);
+  const fraction = currentA / fullScaleA;
+  const zeroAdjustOhm = emfV / fullScaleA - coilOhm - fixedOhm;
+  const scaleOhm = batteryV / fullScaleA;
+  const zeroCorrect = Math.abs(adjustOhm - zeroAdjustOhm) < 1e-8;
+  const zeroReachable = zeroAdjustOhm >= -1e-8 && zeroAdjustOhm <= maxAdjustOhm + 1e-8;
+  const overload = fraction > 1 + 1e-12;
+  const indicatedOhm = currentA === 0 ? Infinity : overload ? null : scaleOhm * Math.max(0, 1 / fraction - 1);
+  return { currentA, fraction, internalOhm, indicatedOhm, zeroCorrect, zeroReachable, overload };
 }

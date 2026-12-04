@@ -1,105 +1,20 @@
-import * as physics from '../physics/chapter2.js';
 import { mountStraightWireBench } from './straight-wire-bench.js';
 import { mountCoilBench } from './coil-bench.js';
 import { mountMagneticForceBench } from './magnetic-force-bench.js';
+import { mountMeterBench } from './meter-bench.js';
 
-const fmt=(value,digits=4)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:digits}).format(value);
-const modes={straight:'المجال حول سلك',circular:'مركز الملف الدائري',solenoid:'داخل الملف اللولبي',force:'قوة المجال على سلك',parallel:'سلكان متوازيان',torque:'عزم الملف',galvanometer:'الجلفانومتر',ammeter:'تحويل الأميتر',voltmeter:'تحويل الفولتميتر',ohmmeter:'الأوميتر'};
-const defaults={
-  galvanometer:{current:200,sensitivity:.15},
-  ammeter:{range:10,fraction:100},voltmeter:{range:50,fraction:100},ohmmeter:{resistance:3750,open:false},
+const modes = {
+  straight: 'المجال حول سلك', circular: 'مركز الملف الدائري', solenoid: 'داخل الملف اللولبي',
+  force: 'قوة المجال على سلك', parallel: 'سلكان متوازيان', torque: 'عزم الملف',
+  galvanometer: 'الجلفانومتر', ammeter: 'تحويل الأميتر', voltmeter: 'تحويل الفولتميتر', ohmmeter: 'الأوميتر',
 };
-const control=(key,label,unit,min,max,step)=>({key,label,unit,min,max,step});
-const controls={
-  galvanometer:[control('current','التيار في الملف','μA',-400,400,10),control('sensitivity','حساسية الجهاز التعليمي','درجة/μA',.05,.15,.01)],
-  ammeter:[control('range','مدى الأميتر المطلوب I','A',.01,10,.01),control('fraction','التيار المقاس كنسبة من المدى','%',0,100,1)],
-  voltmeter:[control('range','مدى الفولتميتر المطلوب V','V',1,50,1),control('fraction','الجهد المقاس كنسبة من المدى','%',0,100,1)],
-  ohmmeter:[control('resistance','المقاومة الخارجية Rx','Ω',0,15000,250)],
-};
-let instance=0;
-const blue='#258aa3',green='#208462',purple='#8566bf',orange='#cf792f';
-function arrow(x1,y1,x2,y2,color=green,label=''){
-  const angle=Math.atan2(y2-y1,x2-x1),size=8;
-  const points=`${x2},${y2} ${x2-size*Math.cos(angle-.5)},${y2-size*Math.sin(angle-.5)} ${x2-size*Math.cos(angle+.5)},${y2-size*Math.sin(angle+.5)}`;
-  return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="3" fill="none"/><polygon points="${points}" fill="${color}"/>${label?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-11}" fill="${color}">${label}</text>`:''}`;
-}
-const text=(x,y,label,color='currentColor',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-size="${size}">${label}</text>`;
-const row=(label,value,unit='')=>`<div class="c2-result"><span>${label}</span><strong><bdi>${value}</bdi> <small>${unit}</small></strong></div>`;
-function gauge(fraction,label,{bipolar=false,ohms=false}={}){
-  const angle=(bipolar?fraction*65:-65+fraction*130)*Math.PI/180;
-  let ticks='';
-  const scale=ohms?[{f:0,label:'∞'},{f:.25,label:'11250'},{f:.5,label:'3750'},{f:.75,label:'1250'},{f:1,label:'0'}]:Array.from({length:9},(_,k)=>({f:k/8,label:''}));
-  for(const tick of scale){
-    const a=(-65+tick.f*130)*Math.PI/180;
-    const x=210+Math.sin(a)*100,y=195-Math.cos(a)*100;
-    ticks+=`<path d="M${x} ${y}L${210+Math.sin(a)*110} ${195-Math.cos(a)*110}" stroke="currentColor" stroke-width="2"/>`;
-    if(ohms)ticks+=text(210+Math.sin(a)*133,195-Math.cos(a)*133,tick.label,'currentColor',12);
-  }
-  return `<path d="M110 152A110 110 0 0 1 310 152" stroke="${blue}" stroke-width="3" fill="none"/>${ticks}${arrow(210,195,210+Math.sin(angle)*100,195-Math.cos(angle)*100,green)}<circle cx="210" cy="195" r="6" fill="currentColor"/>${ohms ? '' : text(92,162,bipolar?'−':'0')+text(328,162,bipolar?'+':'نهاية')}${text(210,ohms?28:58,label)}${bipolar?text(210,78,'0'):''}`;
-}
-/** Mounts a self-contained accessible SVG lab. Returns a listener cleanup callback. */
-export function mountChapter2Simulation(container,options={}){
-  if(!(container instanceof HTMLElement))throw new TypeError('container must be an HTML element');
-  const uid=`c2-${++instance}`;
-  const selected=options.mode??options.lesson?.simulation?.mode??options.simulation?.mode??'straight';
-  let mode=Object.hasOwn(modes,selected)?selected:'straight';
-  if(mode==='straight')return mountStraightWireBench(container,modes);
-  if(mode==='circular'||mode==='solenoid')return mountCoilBench(container,modes,mode);
-  if(mode==='force'||mode==='parallel'||mode==='torque')return mountMagneticForceBench(container,modes,mode);
-  let values={...defaults[mode]};
-  container.innerHTML=`<style>
-    .c2-lab{padding:clamp(14px,3vw,26px);color:var(--ink,#172724)}
-    .c2-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end}.c2-head label{display:grid;gap:5px;flex:1;min-width:170px}.c2-lab select,.c2-lab button{font:inherit;border:1px solid var(--line,#dbe5df);border-radius:10px;padding:8px 12px;background:var(--surface,#fff);color:inherit;min-height:44px}.c2-lab button{cursor:pointer}
-    .c2-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:18px 0}.c2-control{display:grid;gap:7px;padding:12px;border:1px solid var(--line,#dbe5df);border-radius:12px;font-size:12px}.c2-control input[type=range]{width:100%;accent-color:var(--accent,#247e66);min-height:30px;direction:ltr}.c2-control output{color:var(--accent,#247e66);font-weight:700}.c2-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(160px,1fr);gap:16px;align-items:center}.c2-diagram{width:100%;height:auto;display:block;min-width:0;background:var(--surface-soft,#f8faf6);border-radius:15px}.c2-diagram text{font-family:inherit}.c2-results{display:grid;gap:8px;min-width:0}.c2-result{padding:10px 12px;border-radius:10px;background:var(--surface-soft,#f8faf6);display:grid;gap:3px}.c2-result span{font-size:12px;color:var(--ink-soft,#354a45)}.c2-result strong{font-size:18px;overflow-wrap:anywhere}.c2-result small{font-size:12px;font-weight:400}.c2-note,.c2-observation{font-size:12px;line-height:1.9}.c2-observation{padding:12px;border-inline-start:3px solid var(--accent,#247e66);background:var(--accent-soft,#e9f4ec);border-radius:8px}.c2-check{display:flex;gap:8px;align-items:center;font-size:13px;margin:12px 0}.c2-equation{direction:ltr;text-align:center;font-family:monospace;overflow-wrap:anywhere;font-size:13px}.c2-diagram line,.c2-diagram path{vector-effect:non-scaling-stroke}@media(max-width:580px){.c2-body{grid-template-columns:1fr}.c2-results{grid-template-columns:1fr 1fr}.c2-result strong{font-size:16px}}
-  </style><div class="c2-lab" dir="rtl"><div class="c2-head"><label for="${uid}-mode">اختَر التجربة<select id="${uid}-mode" data-mode>${Object.entries(modes).map(([id,name])=>`<option value="${id}" ${id===mode?'selected':''}>${name}</option>`).join('')}</select></label><button type="button" data-reset>إعادة ضبط</button></div><div class="c2-controls"></div><div class="c2-extra"></div><div class="c2-body"><svg class="c2-diagram" viewBox="0 0 420 260" role="img" aria-labelledby="${uid}-title ${uid}-desc"><title id="${uid}-title"></title><desc id="${uid}-desc"></desc><g data-drawing></g></svg><div class="c2-results" aria-live="polite" aria-atomic="true"></div></div><p class="c2-observation"></p><p class="c2-equation"></p><p class="c2-note">الرسوم تخطيطية وحدود التحكم للتجربة فقط. الحساب بوحدات النظام الدولي. ⊙ نحوك خارج الصفحة، و⊗ إلى داخلها. العدد المرسوم من اللفات لا يمثل عدد اللفات الحسابي.</p></div>`;
-  const q=(selector)=>container.querySelector(selector);
-  const renderControls=()=>{
-    q('.c2-controls').innerHTML=controls[mode].map(c=>`<label class="c2-control" for="${uid}-${c.key}"><span>${c.label}</span><output data-value="${c.key}"></output><input id="${uid}-${c.key}" data-key="${c.key}" aria-label="${c.label} بوحدة ${c.unit}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${values[c.key]}"></label>`).join('');
-    q('.c2-extra').innerHTML=mode==='ohmmeter'?`<label class="c2-check"><input type="checkbox" data-open ${values.open?'checked':''}>طرفا الجهاز مفتوحان (Rx → ∞)</label>`:'';
-    update();
-  };
-  function update(){
-    controls[mode].forEach(c=>{q(`[data-value="${c.key}"]`).textContent=`${fmt(values[c.key],4)} ${c.unit}`;q(`[data-key="${c.key}"]`).setAttribute('aria-valuetext',`${fmt(values[c.key],4)} ${c.unit}`);});
-    let drawing='',readouts='',observation='',equation='',description='';
-    const v=values;
-    if(mode==='galvanometer'){
-      const deflection=physics.galvanometerDeflection(v.current*1e-6,v.sensitivity*1e6);
-      drawing=gauge(deflection/60,'الجلفانومتر',{bipolar:true});
-      readouts=row('زاوية الانحراف',fmt(deflection),'درجة')+row('الحساسية',fmt(v.sensitivity),'درجة/μA')+row('تيار الملف',fmt(v.current),'μA');
-      observation='هذا نموذج اتزان لمجال شعاعي وزنبرك إرجاع. الصفر في المنتصف، وعكس التيار يعكس جهة الانحراف. الحساسية المختارة قيمة تعليمية، والزاوية داخل ±٦٠°.';
-      equation='θ = (θ/I) × I';description=observation;
-    }else if(mode==='ammeter'){
-      const rs=physics.ammeterShunt(2,.005,v.range),total=v.range*v.fraction/100,r=physics.ammeterCurrents(total,2,rs);
-      drawing=`<path d="M40 130H95V65H325V130H380M95 130V195H325V130" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="210" cy="65" r="25" fill="var(--surface,#fff)" stroke="${blue}" stroke-width="3"/>${text(210,71,'G',blue)}<rect x="175" y="180" width="70" height="30" rx="5" fill="var(--surface,#fff)" stroke="${orange}" stroke-width="2"/>${text(210,201,'Rs',orange)}${arrow(45,115,85,115,green,'I')}${arrow(115,50,160,50,green,'Ig')}${arrow(115,180,160,180,green,'Is')}${text(210,19,'Rg = 2 Ω · Ig(max) = 5 mA','currentColor',13)}`;
-      readouts=row('مجزئ التيار Rs',fmt(rs,6),'Ω')+row('تيار الملف Ig',fmt(r.galvanometerA*1000),'mA')+row('تيار المجزئ Is',fmt(r.shuntA),'A')+row('مقاومة الأميتر الكلية',fmt(r.equivalentOhm,6),'Ω');
-      observation=`الملف والمجزئ على التوازي؛ كلاهما عليه فرق جهد ${fmt(r.galvanometerA*2,6)} V. مجموع تياريهما ${fmt(total)} A. الجهاز الكامل يوصل على التوالي في الدائرة المقاسة.`;
-      equation='I = Ig + Is ; Ig Rg = Is Rs';description=observation;
-    }else if(mode==='voltmeter'){
-      const rm=physics.voltmeterMultiplier(.1,.001,v.range),voltage=v.range*v.fraction/100,current=physics.voltmeterCurrent(voltage,.1,rm);
-      drawing=`<path d="M35 130H100M175 130H254M306 130H385" stroke="currentColor" stroke-width="3"/><rect x="100" y="112" width="75" height="36" rx="6" fill="none" stroke="${orange}" stroke-width="3"/><circle cx="280" cy="130" r="26" fill="none" stroke="${blue}" stroke-width="3"/>${text(138,137,'Rm',orange)}${text(280,137,'G',blue)}${text(35,164,'+')}${text(385,164,'−')}${arrow(190,114,235,114,green,'Ig')}${arrow(35,206,385,206,purple,'V')}${text(210,46,'Rg = 0.1 Ω · Ig(max) = 1 mA','currentColor',13)}`;
-      readouts=row('المضاعف Rm',fmt(rm),'Ω')+row('المقاومة الكلية Rg+Rm',fmt(rm+.1),'Ω')+row('تيار الملف',fmt(current*1000),'mA')+row('الجهد المقاس',fmt(voltage),'V');
-      observation=`المضاعف والملف على التوالي؛ يمر فيهما التيار نفسه. جهد الملف ${fmt(current*.1,6)} V وجهد المضاعف ${fmt(current*rm,6)} V. الجهاز الكامل يوصل على التوازي مع الجزء المقاس.`;
-      equation='V = Ig (Rg + Rm)';description=observation;
-    }else{
-      const rx=v.open?Infinity:v.resistance,current=physics.ohmmeterCurrent(1.5,3750,rx);
-      drawing=gauge(current/400e-6,'الأوميتر: المقاومة تزداد نحو اليسار',{ohms:true});
-      readouts=row('المقاومة الخارجية Rx',v.open?'∞':fmt(rx),v.open?'':'Ω')+row('تيار الجهاز',fmt(current*1e6),'μA')+row('نسبة الانحراف',fmt(current/400e-6*100),'%')+row('مقاومة الجهاز بعد الضبط',fmt(3750),'Ω');
-      observation=v.open?'طرفا الجهاز مفتوحان: لا يمر تيار، ويقابل انعدام الانحراف مقاومة لا نهائية.':'البطارية ١٫٥ V. عند تلامس الطرفين (Rx=0) ينحرف المؤشر للنهاية. عند Rx=3750 Ω يصل إلى نصف الانحراف. تدريج المقاومة غير منتظم.';
-      equation='I = 1.5 / (3750 + Rx)';description=observation;
-      q('[data-key="resistance"]').disabled=v.open;
-    }
-    q(`[id="${uid}-title"]`).textContent=modes[mode];q(`[id="${uid}-desc"]`).textContent=description;
-    q('[data-drawing]').innerHTML=drawing;q('.c2-results').innerHTML=readouts;q('.c2-observation').textContent=observation;q('.c2-equation').textContent=equation;
-  }
-  function change(event){
-    const target=event.target;
-    if(target.matches('[data-mode]')){if(!Object.hasOwn(defaults,target.value))return;mode=target.value;values={...defaults[mode]};renderControls();}
-    else if(target.matches('[data-key]')){values[target.dataset.key]=Number(target.value);update();}
-    else if(target.matches('[data-open]')){values.open=target.checked;update();}
-  }
-  function click(event){
-    if(event.target.closest('[data-reset]')){values={...defaults[mode]};renderControls();q('[data-key]')?.focus();}
-  }
-  container.addEventListener('input',change);container.addEventListener('change',change);container.addEventListener('click',click);renderControls();
-  return()=>{container.removeEventListener('input',change);container.removeEventListener('change',change);container.removeEventListener('click',click);};
+
+export function mountChapter2Simulation(container, options = {}) {
+  if (!(container instanceof HTMLElement)) throw new TypeError('container must be an HTML element');
+  const selected = options.mode ?? options.lesson?.simulation?.mode ?? options.simulation?.mode ?? 'straight';
+  const mode = Object.hasOwn(modes, selected) ? selected : 'straight';
+  if (mode === 'straight') return mountStraightWireBench(container, modes);
+  if (mode === 'circular' || mode === 'solenoid') return mountCoilBench(container, modes, mode);
+  if (mode === 'force' || mode === 'parallel' || mode === 'torque') return mountMagneticForceBench(container, modes, mode);
+  return mountMeterBench(container, modes, mode);
 }

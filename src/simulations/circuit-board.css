@@ -303,6 +303,82 @@
 .magnetic-component-axis { stroke: #a0ada9; stroke-width: 2; stroke-dasharray: 6 5; }
 .magnetic-component-pivot { fill: #ecf8f5; }
 .magnetic-component-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .25rem 0; padding-inline-start: 1.2rem; font-size: .875rem; }
+
+.meter-lab .circuit-console { container-type: inline-size; }
+.meter-workspace { display: grid; align-items: center; background: #1c2e30; }
+.meter-workspace > * { min-width: 0; }
+.meter-instrument { padding: .5rem .65rem; }
+.meter-face-frame { max-width: 390px; margin-inline: auto; }
+.meter-face-svg { width: 100%; display: block; direction: ltr; }
+.meter-face-readout {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .55rem;
+  padding-block: .15rem .45rem;
+  font-size: .84rem;
+}
+.meter-face-readout strong { color: #c9f9a9; font: 700 1.05rem Consolas, monospace; }
+.meter-dial-case { fill: #486465; stroke: #acc0b9; stroke-width: 2px; }
+.meter-dial-glass { fill: #e8ede2; stroke: #657d73; stroke-width: 2px; }
+.meter-dial-tick, .meter-dial-arc { fill: none; stroke: #31433e; stroke-width: 2px; }
+.meter-dial-labels { fill: #203a32; text-anchor: middle; font: 700 15px Arial, sans-serif; }
+.meter-dial-microamps { fill: #355965; font-size: 12px; }
+.meter-dial-unit { fill: #30534a; font: 700 15px Arial, sans-serif; }
+.meter-case-title { fill: #eef8f4; font-size: 16px; font-weight: 700; }
+.meter-needle {
+  transform-origin: 220px 216px;
+  transform: rotate(var(--meter-angle, 0deg));
+  transition: transform .32s cubic-bezier(.15,.73,.25,1);
+}
+.meter-needle path { stroke: #a33120; stroke-width: 3px; stroke-linecap: round; }
+.meter-needle circle { fill: #502b23; }
+.meter-top-rotor { transform-origin: 380px 237px; transform: rotate(var(--meter-rotation, 0deg)); }
+.meter-side-rotor { transform-origin: 380px 237px; transform: scaleX(var(--meter-side-width, 1)); }
+.meter-side-pointer { transform-origin: 380px 87px; transform: scaleX(var(--meter-side-width, 1)); }
+.meter-top-rotor, .meter-side-rotor, .meter-side-pointer { transition: transform .32s cubic-bezier(.15,.73,.25,1); }
+.circuit-paused :is(.meter-needle, .meter-top-rotor, .meter-side-rotor, .meter-side-pointer) { transition: none; }
+.meter-top-rotor text { text-anchor: middle; font: 700 15px Arial, sans-serif; }
+.meter-yoke { fill: #385155; stroke: #8ca4a0; stroke-width: 3px; }
+.meter-north { fill: #a9524a; stroke: #e0a89b; stroke-width: 2px; }
+.meter-south { fill: #3c6684; stroke: #8dc2de; stroke-width: 2px; }
+.meter-core { fill: #607275; stroke: #b6c8c4; stroke-width: 3px; }
+.meter-core-top { fill: #74898b; stroke: #b6c8c4; stroke-width: 2px; }
+.meter-leader, .meter-axle { stroke: #a7bdb7; stroke-width: 2px; fill: none; }
+.meter-leader-dot { fill: #c9e5d9; }
+.meter-flux { stroke: #91e4e1; stroke-width: 2.7px; }
+.meter-flux-tip { fill: #91e4e1; }
+.meter-arabic { direction: rtl; font-size: 24px; font-weight: 700; }
+.meter-pole-label { font: 700 25px Arial, sans-serif; }
+.meter-coil-rim { fill: none; stroke: #e4a86f; stroke-width: 5px; }
+.meter-coil-bar, .meter-spring, .meter-pointer { fill: none; stroke: #ffd087; stroke-width: 4px; }
+.meter-conductor { fill: #684122; stroke: #ffd087; stroke-width: 2px; }
+.meter-symbol-shell { fill: #203d3b; stroke: #a1d6be; stroke-width: 3px; }
+.meter-symbol-text { font: 700 27px Arial, sans-serif; }
+.meter-battery-mask { fill: #203234; }
+.meter-battery-plates { stroke: #e8cf9b; stroke-width: 4px; }
+.meter-resistor { fill: none; stroke: #f6b477; stroke-width: 5px; }
+.meter-dimension { fill: none; stroke: #a7bdb7; stroke-width: 2px; stroke-dasharray: 7 4; }
+.meter-node { fill: #a4d3cb; }
+.meter-adjust-arrow { fill: none; stroke: #fff0ab; stroke-width: 3px; }
+.meter-schematic-label { font: 700 23px Arial, sans-serif; }
+.circuit-board-svg .meter-positive { fill: #ffbeae; font: 700 22px Arial, sans-serif; }
+.circuit-board-svg .meter-negative { fill: #aadbfa; font: 700 22px Arial, sans-serif; }
+.meter-operations { border-top: 1px solid #486463; }
+.meter-notebook .circuit-table { table-layout: fixed; font-size: .9rem; }
+.meter-notebook :is(td, th) { overflow-wrap: anywhere; padding-inline: .25rem; }
+.meter-record-status { min-height: 1.3em; color: var(--accent-strong); }
+.meter-display-example { padding: 1rem; text-align: center; }
+.meter-display-example p { margin: .75rem 0 0; color: #d3e4df; font-size: .88rem; }
+.meter-display-shell {
+  display: grid; max-width: 16rem; margin-inline: auto; gap: .6rem; padding: .8rem 1rem;
+  background: #3c5154; border: 1px solid #729392; border-radius: 16px;
+}
+.meter-display-shell strong { display: block; padding: .45rem; background: #152728; color: #c9f9a9; border-radius: 7px; font-family: Consolas, monospace; }
+@container (min-width: 640px) {
+  .meter-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
 @media (max-width: 540px) {
   .coil-view-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
   .coil-view-options .small-button { padding-inline: .2rem; font-size: .86rem; line-height: 1.3; }
