@@ -205,3 +205,116 @@
 [data-straight-active]:active { cursor: grabbing; }
 .straight-lab .cell-chart { max-width: 520px; }
 .straight-lab .circuit-view-options input { accent-color: #a7dcc7; }
+.coil-operations { border-top: 1px solid #486463; }
+.coil-lines-control { margin-inline-start: auto; padding: .35rem .1rem; font-size: .9rem; }
+.coil-lines-control input { accent-color: #a7dcc7; }
+.coil-cradle { fill: #263b3e; stroke: #74918e; stroke-width: 2px; }
+.coil-housing-depth { fill: #0e1717; stroke: #607674; stroke-width: 2px; }
+.coil-rim { fill: #3d5c5b; stroke: #9db7b1; stroke-width: 2.5px; }
+.coil-aperture { fill: #162728; stroke: #657f7b; stroke-width: 2px; }
+.coil-cylinder { fill: #466461; fill-opacity: .84; stroke: #90aca4; stroke-width: 1.6px; }
+.coil-iron { fill: #6d7c86; stroke: #b9cbd1; stroke-width: 2px; }
+.coil-copper-under, .coil-copper { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.coil-copper-under { stroke: #43271b; stroke-width: 7px; }
+.coil-copper { stroke: #d69763; stroke-width: 3.1px; }
+.coil-current { stroke: #ffda74; stroke-width: 2.4px; }
+.coil-current-arrow { fill: #ffdc7c; stroke: #503117; stroke-width: 1.4px; }
+.coil-field-line, .coil-axis-field { fill: none; stroke: #8ce8dd; stroke-width: 1.8px; }
+.coil-field-line { opacity: .62; }
+.coil-axis-field { opacity: .72; }
+.coil-field-arrow { fill: #a0eedf; }
+.coil-dimension { fill: none; stroke: #a3bdba; stroke-width: 1.6px; stroke-dasharray: 5 5; }
+.coil-sensor-face, .coil-cross-section { fill: #153935; stroke: #95e4d2; stroke-width: 2px; }
+.coil-board-svg .coil-glyph, .circuit-board-svg .coil-glyph { font-size: 23px; font-weight: 700; fill: #c1f5e7; }
+.coil-pole { stroke: #d0e5e0; stroke-opacity: .7; }
+.coil-pole.is-north { fill: #a94942; }
+.coil-pole.is-south { fill: #2d638e; }
+.coil-pole.is-off { fill: #425e5c; }
+.coil-pole-letter { font: 700 21px Arial, sans-serif; }
+.coil-probe-handle { fill: #5aa78d; stroke: #c0eedf; stroke-width: 2px; }
+.coil-probe-rail { stroke: #a6bab6; stroke-width: 3px; }
+.coil-probe-stem { stroke: #9ee8d4; stroke-width: 2px; stroke-dasharray: 6 4; }
+[data-coil-track] { cursor: ew-resize; touch-action: none; }
+.coil-compare { border-top: 1px solid var(--line); margin-block: 1rem; }
+.coil-compare h3 { margin-block: .65rem .3rem; }
+.coil-compare > p { margin-block: .35rem .65rem; }
+.coil-comparison-message { min-height: 1.2em; color: var(--accent-strong); }
+.coil-compare table { font-size: .9rem; }
+.coil-mobile-readings { display: none; }
+.magnetic-options { border-top: 1px solid #486463; }
+.magnetic-options label { font-size: .85rem; }
+.magnetic-options input { accent-color: #a7dcc7; }
+.magnetic-vector-stem { stroke: currentColor; stroke-width: 3px; }
+.magnetic-vector-tip { fill: currentColor; }
+.magnetic-field { color: #94dede; }
+.magnetic-field .magnetic-vector-stem { opacity: .58; }
+.magnetic-force-vector { color: #ffbc72; }
+.magnetic-normal { color: #d4bcff; }
+.magnetic-magnet-base { fill: none; stroke: #75918d; stroke-width: 24px; }
+.magnetic-pole { fill: #546d6a; stroke: #a2b6b1; stroke-width: 2px; }
+.magnetic-pole.is-n { fill: #a74c46; }
+.magnetic-pole.is-s { fill: #315f86; }
+.magnetic-pole-text, .magnetic-section-text { font: 700 23px Arial, sans-serif; }
+.magnetic-copper-outline, .magnetic-copper, .magnetic-rotor-edge, .magnetic-lead {
+  fill: none;
+  stroke-linecap: round;
+}
+.magnetic-copper-outline { stroke: #43281d; stroke-width: 20px; }
+.magnetic-copper { stroke: #c78457; stroke-width: 14px; }
+.magnetic-flow { stroke-width: 5px; }
+.magnetic-lead { stroke-width: 5px; opacity: .72; }
+.magnetic-rotor-edge { stroke: #e3b584; stroke-width: 13px; }
+.magnetic-copper-section { fill: #87553c; stroke: #ecc399; stroke-width: 2px; }
+.magnetic-force-section { fill: #3c2a21; stroke: #ffbc72; stroke-width: 2px; }
+.magnetic-action-line, .magnetic-angle-guide, .magnetic-dimension {
+  fill: none;
+  stroke: #c4c3b4;
+  stroke-width: 2px;
+  stroke-dasharray: 6 5;
+  pointer-events: none;
+}
+.magnetic-protractor-track { fill: none; stroke: #618680; stroke-width: 11px; opacity: .75; }
+.magnetic-protractor-tick { stroke: #d0e7e0; stroke-width: 2px; pointer-events: none; }
+.magnetic-protractor-label { font: 700 16px Arial, sans-serif; }
+.magnetic-grip { fill: #5c9c88; stroke: #e6fff4; stroke-width: 3px; }
+[data-magnetic-grip] { cursor: grab; touch-action: none; }
+[data-magnetic-grip]:active { cursor: grabbing; }
+.magnetic-notebook { border-top: 1px solid var(--line); margin-block: 1rem; padding-block-start: .65rem; }
+.magnetic-notebook h3, .magnetic-notebook p { margin-block: .3rem .7rem; }
+.magnetic-record-status { min-height: 1.4em; color: var(--accent-strong); }
+.magnetic-chart { width: min(100%, 35rem); margin-inline: auto; }
+.magnetic-chart svg { display: block; width: 100%; }
+.magnetic-chart text { fill: var(--ink); font: 700 15px Arial, sans-serif; }
+.magnetic-chart-axis { fill: none; stroke: var(--ink-soft); stroke-width: 1.5px; }
+.magnetic-chart-curve { stroke: var(--accent); stroke-width: 3px; fill: none; }
+.magnetic-chart-sample { fill: var(--surface); stroke: var(--accent-strong); stroke-width: 2px; }
+.magnetic-chart-live { fill: var(--accent-strong); }
+.magnetic-chart-key { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; font-size: .85rem; }
+.magnetic-components {
+  background: #162829;
+  color: #ecf8f5;
+  border-radius: 12px;
+  margin-block: .85rem;
+  padding: .5rem .8rem;
+}
+.magnetic-components summary { cursor: pointer; font-weight: 700; }
+.magnetic-component-plot { max-width: 390px; margin-inline: auto; }
+.magnetic-component-plot svg { display: block; width: 100%; overflow: visible; }
+.magnetic-component-axis { stroke: #a0ada9; stroke-width: 2; stroke-dasharray: 6 5; }
+.magnetic-component-pivot { fill: #ecf8f5; }
+.magnetic-component-key { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .25rem 0; padding-inline-start: 1.2rem; font-size: .875rem; }
+@media (max-width: 540px) {
+  .coil-view-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; }
+  .coil-view-options .small-button { padding-inline: .2rem; font-size: .86rem; line-height: 1.3; }
+  .coil-mobile-readings {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    padding: .45rem .65rem;
+    border-block: 1px solid #486463;
+    font-size: .84rem;
+  }
+  .coil-mobile-readings bdi { margin-inline-start: .15rem; color: #c9f9a9; font-variant-numeric: tabular-nums; }
+  .coil-svg-readout { display: none; }
+}

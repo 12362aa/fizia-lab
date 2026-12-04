@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as p from '../src/physics/chapter2.js';
+
+test('magnetic angle describes the actual vectors, after reversals or loss of a direction', () => {
+  assert.equal(p.magneticDirectionAngle(30, 5, 4), 30);
+  assert.equal(p.magneticDirectionAngle(30, -5, 4), 150);
+  assert.equal(p.magneticDirectionAngle(30, -5, -4), 30);
+  assert.equal(p.magneticDirectionAngle(0, 5, -4), 180);
+  assert.equal(p.magneticDirectionAngle(180, 5, -4), 0);
+  assert.equal(p.magneticDirectionAngle(30, 0, 4), null);
+  assert.throws(() => p.magneticDirectionAngle(181, 5, 4), RangeError);
+});
 const near = (actual, expected, tolerance=1e-12) => assert.ok(Math.abs(actual-expected)<=tolerance, `${actual} != ${expected}`);
 
 test('flux density: SI flux per normal area, zero flux and invalid area',()=>{
@@ -36,6 +46,32 @@ test('solenoid matches both air and iron-core book examples',()=>{
   near(p.solenoidField(.0125,800,.2,1.63e-2),.815);
   near(p.solenoidField(-.7,800,.2),-p.solenoidField(.7,800,.2));
   assert.throws(()=>p.solenoidField(1,10,0),RangeError);
+});
+test('circular coil readings keep the field magnitude when reversing the poles', () => {
+  const parameters = { type: 'circular', currentA: 1.4, numberOfTurns: 20, dimensionM: .11 };
+  const forward = p.coilFieldReading(parameters);
+  near(forward.fieldT, 1.5993562600093494e-4);
+  assert.equal(forward.rightPole, 'N');
+  assert.equal(forward.leftPole, 'S');
+  const backward = p.coilFieldReading({ ...parameters, currentA: -1.4 });
+  assert.equal(backward.direction, -1);
+  assert.equal(backward.rightPole, forward.leftPole);
+  assert.equal(backward.leftPole, forward.rightPole);
+  near(backward.fieldT, forward.fieldT);
+  near(p.coilFieldReading({ ...parameters, dimensionM: .22 }).fieldT, forward.fieldT / 2);
+  assert.equal(p.coilFieldReading({ ...parameters, currentA: 0 }).rightPole, null);
+});
+test('solenoid readings report the winding density and both benchmark fields', () => {
+  const parameters = { type: 'solenoid', currentA: .7, numberOfTurns: 800, dimensionM: .2 };
+  const air = p.coilFieldReading(parameters);
+  assert.equal(air.densityPerM, 4000);
+  near(air.fieldT, 3.518583772020568e-3);
+  const stretched = p.coilFieldReading({ ...parameters, dimensionM: .4 });
+  assert.equal(stretched.densityPerM, 2000);
+  near(stretched.fieldT, air.fieldT / 2);
+  const iron = p.coilFieldReading({ ...parameters, currentA: .0125, permeability: p.MU_IRON_EXAMPLE });
+  near(iron.fieldT, .815);
+  assert.throws(() => p.coilFieldReading({ ...parameters, type: 'unknown' }), RangeError);
 });
 test('wire force matches book 6 N at 90° and 3 N at 30°, changes direction independently',()=>{
   near(p.wireForceZ(5,4,.3,90),-6); near(p.wireForceZ(5,4,.3,30),-3);

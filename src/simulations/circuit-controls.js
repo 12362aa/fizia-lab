@@ -17,9 +17,9 @@ export function circuitRange(id, label, unit, min, max, step, value) {
   </label>`;
 }
 
-export function renderRangeReadings(lab) {
+export function renderRangeReadings(lab, format = readingNumber) {
   for (const input of lab.querySelectorAll('input[data-unit]')) {
-    const reading = `${readingNumber(input.valueAsNumber)} ${input.dataset.unit}`;
+    const reading = `${format(input.valueAsNumber)} ${input.dataset.unit}`;
     lab.querySelector(`output[for="${input.id}"]`).textContent = reading;
     input.setAttribute('aria-valuetext', reading);
   }

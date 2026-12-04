@@ -1,5 +1,6 @@
 /** SI calculation model. Positive signed fields follow the stated diagram reference. */
 export const MU_AIR = 4 * Math.PI * 1e-7;
+export const MU_IRON_EXAMPLE = 1.63e-2;
 function finite(value, name) {
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${name} must be finite`);
   return value;
@@ -47,6 +48,29 @@ export function circularCoilField(currentA, numberOfTurns, radiusM, permeability
 export function solenoidField(currentA, numberOfTurns, lengthM, permeability = MU_AIR) {
   return positive(permeability, 'permeability') * turns(numberOfTurns) * finite(currentA, 'currentA') / positive(lengthM, 'lengthM');
 }
+/** The positive axis points toward the coil face on the right of the bench. */
+export function coilFieldReading({ type, currentA, numberOfTurns, dimensionM, permeability = MU_AIR }) {
+  const calculate = type === 'circular' ? circularCoilField : type === 'solenoid' ? solenoidField : null;
+  if (!calculate) throw new RangeError('Unknown coil type');
+  const signedFieldT = calculate(currentA, numberOfTurns, dimensionM, permeability);
+  const direction = Math.sign(signedFieldT);
+  return {
+    fieldT: Math.abs(signedFieldT), direction,
+    rightPole: direction === 0 ? null : direction > 0 ? 'N' : 'S',
+    leftPole: direction === 0 ? null : direction > 0 ? 'S' : 'N',
+    densityPerM: type === 'solenoid' ? numberOfTurns / dimensionM : null,
+  };
+}
+/** True angle between two vectors that can each reverse along their reference direction. */
+export function magneticDirectionAngle(referenceDegrees, first, second) {
+  finite(referenceDegrees, 'referenceDegrees');
+  finite(first, 'first direction');
+  finite(second, 'second direction');
+  if (referenceDegrees < 0 || referenceDegrees > 180) throw new RangeError('reference angle must be in [0, 180]');
+  if (first === 0 || second === 0) return null;
+  return Math.sign(first) === Math.sign(second) ? referenceDegrees : 180 - referenceDegrees;
+}
+
 /** z points towards viewer; B is along signed x, positive wire direction makes α above +x. */
 export function wireForceZ(fieldT, signedCurrentA, lengthM, alphaDegrees) {
   finite(fieldT, 'fieldT'); finite(signedCurrentA, 'signedCurrentA'); nonnegative(lengthM, 'lengthM');
