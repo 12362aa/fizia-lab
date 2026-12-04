@@ -115,10 +115,12 @@ export function mountMagneticForceBench(container, modes, mode) {
   const { signal } = controller;
   const parallel = mode === 'parallel';
   const viewpoints = parallel ? [['cross', 'منظر المقطع'], ['side', 'امتداد السلكين']]
-    : mode === 'torque' ? [['cross', 'من محور الدوران'], ['oblique', 'منظر مائل للملف']] : [];
+    : mode === 'torque' ? [['cross', 'من محور الدوران'], ['oblique', 'منظر مائل للملف']]
+    : [['cross', 'المنضدة'], ['fleming', 'فلمنج عند التعامد']];
   const sweep = parallel ? 'distance' : 'angle';
   const axis = parallel ? 'd (cm)' : 'θ (°)';
   let view = 'cross', drag = null, reading;
+  let formerAngle;
   const samples = [];
   container.innerHTML = `<div class="circuit-lab magnetic-force-lab">
     ${circuitToolbar(modes, mode, 'اختيار تجربة الفصل الثاني')}
@@ -129,6 +131,10 @@ export function mountMagneticForceBench(container, modes, mode) {
           data-magnetic-view="${value}" aria-pressed="${value === view}">${label}</button>`).join('')}
       </div>` : ''}
       <div class="circuit-stage" dir="ltr"></div>
+      ${mode === 'force' ? `<p class="fleming-key" hidden>
+        <span>السبابة مع المجال <bdi>B</bdi></span><span>الأصابع الثلاثة مع التيار <bdi>I</bdi></span>
+        <span>الإبهام مع القوة <bdi>F</bdi></span>
+      </p>` : ''}
       <div class="circuit-view-options magnetic-options">
         ${config.directions.map(([key, label]) => `<button type="button" class="small-button" data-magnetic-reverse="${key}">${label}</button>`).join('')}
         ${config.guide ? `<label><input id="magnetic-guides" type="checkbox" checked> ${config.guide}</label>` : ''}
@@ -146,9 +152,7 @@ export function mountMagneticForceBench(container, modes, mode) {
         <li class="magnetic-force-vector">المركبة العمودية ${ltr('B sin θ')}</li>
       </ul>
     </details>` : ''}
-    <p class="circuit-insight">${parallel
-      ? 'في منظر المقطع: ⊙ نحوك، و⊗ إلى داخل الصفحة. عند قطع أحد التيارين قد يبقى مجال السلك الموصل، بينما تنعدم القوة المتبادلة.'
-      : 'زاوية الذراع تقاس من يمين المنضدة. اقرأ θ بين المتجهين الفعليين بعد عكس أحدهما. الأبعاد المرسومة وأطوال الأسهم للتوضيح.'}</p>
+    <p class="circuit-insight" data-magnetic-note></p>
     <section class="magnetic-notebook" aria-labelledby="magnetic-notebook-title">
       <h3 id="magnetic-notebook-title">دفتر قياسات ${mode === 'torque' ? 'العزم' : 'القوة'}</h3>
       <p>غيّر ${parallel ? 'المسافة' : 'الزاوية'} وثبّت القراءات. يرسم المنحنى أثرها عند الإعداد الحالي، ويظهر عليه ما سجلته عند ثبات بقية العوامل.</p>
@@ -160,7 +164,7 @@ export function mountMagneticForceBench(container, modes, mode) {
       <div class="magnetic-chart" dir="ltr"></div>
       <p class="magnetic-chart-key"><span>● القراءة الحالية</span><span>○ قراءة مسجلة</span></p>
       <table class="circuit-table"><caption>قراءات الإعداد الحالي</caption><thead><tr>
-        <th scope="col">${ltr(axis)}</th><th scope="col">${ltr(config.vertical)}</th><th scope="col">الاتجاه</th>
+        <th scope="col">${ltr(axis)}</th><th scope="col">${ltr(config.vertical)}</th><th scope="col">${mode === 'force' ? 'الاتجاه في المنضدة' : 'الاتجاه'}</th>
       </tr></thead><tbody></tbody></table>
     </section>
   </div>`;
@@ -190,14 +194,25 @@ export function mountMagneticForceBench(container, modes, mode) {
       option.setAttribute('aria-pressed', String(option.dataset.magneticView === view));
     }
     if (parallel) guides.closest('label').hidden = view !== 'cross';
+    if (mode === 'force') {
+      find('.fleming-key').hidden = view !== 'fleming';
+      fields.angle.disabled = view === 'fleming';
+    }
     stage.innerHTML = drawMagneticBench(mode, values, reading, view, guides?.checked ?? false);
     if (components) components.innerHTML = reading.x === null
       ? '<p dir="rtl">مرّر تيارًا واختر مجالًا لتحديد الزاوية بينهما.</p>' : drawFieldComponents(values);
     renderRangeReadings(lab, format);
     const heading = mode === 'torque' ? 'عزم الازدواج τ' : parallel ? 'القوة على كل سلك F' : 'مقدار القوة F';
+    const directionLabel = view !== 'fleming' ? reading.direction
+      : reading.signed < 0 ? 'نحو اليسار ←' : reading.signed > 0 ? 'نحو اليمين →' : 'صفر';
     find('[data-magnetic-readings]').innerHTML = [
-      [heading, quantity(reading.y, reading.unit)], ['الاتجاه', reading.direction], ...reading.rows,
+      [heading, quantity(reading.y, reading.unit)], ['الاتجاه', directionLabel], ...reading.rows,
     ].map(([label,value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+    find('[data-magnetic-note]').textContent = parallel
+      ? 'في منظر المقطع، ⊙ نحوك، و⊗ إلى داخل الصفحة. عند قطع أحد التيارين قد يبقى مجال السلك الموصل، بينما تنعدم القوة المتبادلة.'
+      : view === 'fleming'
+        ? 'رسم اليد مرجع لمواضع الأصابع. في تجربة السلك نرى المجال عموديًا على الصفحة. اعكس المجال أو التيار وراقب القوة.'
+        : 'زاوية الذراع تقاس من يمين المنضدة. اقرأ θ بين المتجهين الفعليين بعد عكس أحدهما. الأبعاد المرسومة وأطوال الأسهم للتوضيح.';
     renderNotebook();
   }
 
@@ -217,6 +232,12 @@ export function mountMagneticForceBench(container, modes, mode) {
       status.textContent = '';
       update();
     } else if (viewKey) {
+      if (viewKey !== view) {
+        if (viewKey === 'fleming') {
+          formerAngle = fields.angle.value;
+          fields.angle.value = 90;
+        } else if (view === 'fleming') fields.angle.value = formerAngle;
+      }
       view = viewKey;
       update();
     } else if (button.dataset.boardAction === 'reset') {

@@ -10,7 +10,10 @@ const setups = {
   solenoid: { current: .7, turns: 800, dimension: 20, medium: 'air' },
   iron: { current: .0125, turns: 800, dimension: 20, medium: 'iron' },
 };
-const views = [['axis', 'من الجانب'], ['right', 'الوجه الأيمن'], ['left', 'الوجه الأيسر']];
+const views = [
+  ['axis', 'من الجانب'], ['right', 'الوجه الأيمن'], ['left', 'الوجه الأيسر'],
+  ['filings', 'لوح البرادة'], ['screw', 'قاعدة البريمة'],
+];
 const scientific = (value, unit) => {
   if (value === 0) return `0 ${unit}`;
   const [coefficient, exponent] = value.toExponential(3).split('e');
@@ -140,7 +143,7 @@ export function mountCoilBench(container, modes, type) {
     for (const button of lab.querySelectorAll('[data-coil-view]')) button.setAttribute('aria-pressed', String(button.dataset.coilView === view));
     power.setAttribute('aria-pressed', String(connected));
     power.textContent = connected ? 'التيار موصّل' : 'التيار مفصول';
-    lines.closest('label').hidden = view !== 'axis';
+    lines.closest('label').hidden = view !== 'axis' && view !== 'filings';
     if (probe) probe.closest('label').hidden = view !== 'axis';
     renderRangeReadings(lab, num);
     find('[data-coil-quick="current"]').textContent = `${num(currentA)} A`;
@@ -150,15 +153,19 @@ export function mountCoilBench(container, modes, type) {
     find('[data-coil-reading="left"]').textContent = poleText(result.leftPole);
     const sign = view === 'left' ? -result.direction : result.direction;
     const axial = result.direction > 0 ? 'نحو الطرف الأيمن' : 'نحو الطرف الأيسر';
+    const faceView = view === 'right' || view === 'left';
     const reading = !result.direction ? 'صفر'
-      : view === 'axis' ? axial : sign > 0 ? 'نحوك ⊙' : 'إلى داخل الصفحة ⊗';
+      : !faceView ? axial : sign > 0 ? 'نحوك ⊙' : 'إلى داخل الصفحة ⊗';
     find('[data-coil-reading="extra"]').innerHTML = isSolenoid
       ? `<bdi>${num(result.densityPerM)} m⁻¹</bdi>` : reading;
-    find('.coil-explanation').textContent = result.direction === 0
-      ? 'شدة التيار الفعلية صفر، فينعدم المجال الناتج عن الملف.'
-      : view === 'axis'
-        ? `المجال داخل الملف يتجه ${axial}. خارج الملف ترجع خطوط الفيض من الشمالي إلى الجنوبي.`
-        : `تراه من هذا الوجه يدور ${sign > 0 ? 'عكس' : 'مع'} عقارب الساعة. المجال ${reading}، والوجه ${poleText(view === 'left' ? result.leftPole : result.rightPole)}.`;
+    let explanation = 'شدة التيار الفعلية صفر، فينعدم المجال الناتج عن الملف.';
+    if (result.direction) {
+      if (view === 'screw') explanation = `من الوجه الأيمن تدور البريمة ${sign > 0 ? 'عكس' : 'مع'} عقارب الساعة، وتتحرك ${axial} في اتجاه B.`;
+      else if (view === 'filings') explanation = 'تنتظم البرادة على امتداد خطوط الفيض. اعكس التيار، ولاحظ أن اتجاه الأسهم يتغير بينما تحتفظ البرادة بمحاورها.';
+      else if (faceView) explanation = `تراه من هذا الوجه يدور ${sign > 0 ? 'عكس' : 'مع'} عقارب الساعة. المجال ${reading}، والوجه ${poleText(view === 'left' ? result.leftPole : result.rightPole)}.`;
+      else explanation = `المجال داخل الملف يتجه ${axial}. خارج الملف ترجع خطوط الفيض من الشمالي إلى الجنوبي.`;
+    }
+    find('.coil-explanation').textContent = explanation;
     comparison();
   }
 

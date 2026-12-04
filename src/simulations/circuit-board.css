@@ -241,6 +241,40 @@
 .coil-comparison-message { min-height: 1.2em; color: var(--accent-strong); }
 .coil-compare table { font-size: .9rem; }
 .coil-mobile-readings { display: none; }
+.coil-filings-tray { fill: #203f52; stroke: #83aaa9; stroke-width: 2.5px; }
+.coil-filings-grains, .coil-filings-aligned { fill: none; stroke-linecap: round; }
+.coil-filings-grains { stroke: #c6b9a6; stroke-width: 1.3px; opacity: .7; }
+.coil-filings-grains.is-aligned { opacity: .25; }
+.coil-filings-aligned { stroke: #ebd3a9; stroke-width: 1.8px; stroke-dasharray: 3 4 2 6; opacity: .82; }
+.coil-screw-divider, .coil-screw-axis { fill: none; stroke: #819b99; stroke-width: 2px; stroke-dasharray: 6 7; }
+.coil-screw-head { fill: #5c7072; stroke: #a4bdb9; stroke-width: 3px; }
+.coil-screw-slot { fill: none; stroke: #273c3e; stroke-width: 8px; stroke-linecap: round; }
+.coil-screw-dot { fill: #ffda8b; }
+.coil-screw-body { fill: #829190; stroke: #afbdba; stroke-width: 3px; }
+.coil-screw-thread { fill: none; stroke: #c6d4cf; stroke-width: 5px; stroke-linecap: round; }
+.coil-screw-orbit { fill: none; stroke: #ffda8b; stroke-width: 2.8px; }
+.coil-screw-b { fill: none; stroke: #a0eedf; stroke-width: 3px; }
+.coil-screw-rotor { transform-origin: 197px 245px; }
+.coil-screw-rotor.is-turning { animation: coil-screw-turn var(--coil-screw-period) linear infinite; }
+.coil-screw-travel.is-turning { animation: coil-screw-progress var(--coil-screw-period) linear infinite; }
+.coil-screw-rotor.is-reversed, .coil-screw-travel.is-reversed { animation-direction: reverse; }
+.circuit-paused .coil-screw-rotor, .circuit-paused .coil-screw-travel { animation-play-state: paused; }
+@keyframes coil-screw-turn { to { transform: rotate(-1turn); } }
+@keyframes coil-screw-progress {
+  0% { transform: translateX(-20px); opacity: .6; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateX(20px); opacity: .6; }
+}
+.fleming-heading { font-size: 24px; font-weight: 700; direction: rtl; }
+.fleming-hand { fill: #d5a275; stroke: #f3d2ae; stroke-width: 3px; }
+.fleming-hand-detail { fill: none; stroke: #795337; stroke-width: 2.4px; stroke-linecap: round; }
+.fleming-field-mark { fill: #1b3e41; stroke: #8ddbd3; stroke-width: 1.5px; }
+.fleming-current-mark { fill: #314f50; stroke: #dac4ee; stroke-width: 2px; }
+.circuit-lab .fleming-key:not([hidden]) {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem 1rem;
+  color: #ecf8f5; padding: .45rem .65rem; margin: 0; font-size: .86rem;
+}
+.fleming-key bdi { color: #c9f9a9; font-weight: 700; }
 .magnetic-options { border-top: 1px solid #486463; }
 .magnetic-options label { font-size: .85rem; }
 .magnetic-options input { accent-color: #a7dcc7; }

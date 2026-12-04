@@ -77,34 +77,42 @@ function faceDrawing({ type, geometry, view, result, turns, period, medium }) {
   `;
 }
 
+function fieldLoop(geometry, side, spread) {
+  const { left, right, axis } = geometry;
+  const y = axis + side * (12 + spread * 13);
+  const returnY = y + side * (65 + spread * 27);
+  const outer = 47 + spread * 13;
+  const path = `M${left} ${y}H${right}
+    C${right + outer} ${y} ${right + outer} ${returnY} ${right - 15} ${returnY}
+    H${left + 15}
+    C${left - outer} ${returnY} ${left - outer} ${y} ${left} ${y}Z`;
+  return { path, returnY };
+}
+
 function fieldLoops(geometry, direction) {
   if (!direction) return '';
-  const { left, right, axis } = geometry;
-  return [1, -1].map(side => [0, 1, 2].map((_, index) => {
-    const y = axis + side * (12 + index * 13);
-    const bow = side * (65 + index * 27);
-    const outer = 47 + index * 13;
-    const d = `M${left} ${y}H${right}
-      C${right + outer} ${y} ${right + outer} ${y + bow} ${right - 15} ${y + bow}
-      H${left + 15}
-      C${left - outer} ${y + bow} ${left - outer} ${y} ${left} ${y}Z`;
-    return `<path d="${d}" class="coil-field-line"/>
-      ${pointer(center.x - 28, y + bow, direction > 0 ? 180 : 0, 'coil-field-arrow')}`;
-  }).join('')).join('');
+  return [1, -1].flatMap(side => [0, 1, 2].map(spread => {
+    const { path, returnY } = fieldLoop(geometry, side, spread);
+    return `<path d="${path}" class="coil-field-line"/>
+      ${pointer(center.x - 28, returnY, direction > 0 ? 180 : 0, 'coil-field-arrow')}`;
+  })).join('');
+}
+
+function sideWindings(type, { left, right, radius, axis }, turns) {
+  const count = type === 'solenoid' ? Math.min(21, Math.max(5, Math.round(6 + turns / 70))) : Math.min(8, Math.max(1, Math.ceil(Math.sqrt(turns))));
+  const steps = count * 36;
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const t = index / steps;
+    const azimuth = t * 2 * Math.PI * count;
+    const x = left + (right - left) * t + 15 * Math.sin(azimuth);
+    const y = axis - radius * Math.cos(azimuth);
+    return `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }).join('');
 }
 
 function longitudinalDrawing({ type, geometry, result, turns, period, probe, medium, showLines }) {
   const { left, right, radius, axis } = geometry;
   const length = right - left;
-  const count = type === 'solenoid' ? Math.min(21, Math.max(5, Math.round(6 + turns / 70))) : Math.min(8, Math.max(1, Math.ceil(Math.sqrt(turns))));
-  const steps = count * 36;
-  const windingPath = Array.from({ length: steps + 1 }, (_, index) => {
-    const t = index / steps;
-    const azimuth = t * 2 * Math.PI * count;
-    const x = left + (length * t) + 15 * Math.sin(azimuth);
-    const y = axis - radius * Math.cos(azimuth);
-    return `${index ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
-  }).join('');
   const actualProbe = center.x + (type === 'solenoid' ? probe * length / 100 : 0);
   const railLeft = center.x - length * .3;
   const railRight = center.x + length * .3;
@@ -120,7 +128,7 @@ function longitudinalDrawing({ type, geometry, result, turns, period, probe, med
     <ellipse cx="${right}" cy="${axis}" rx="17" ry="${radius}" class="coil-rim"/>
     ${medium === 'iron' ? `<rect x="${left - 24}" y="${axis - 21}" width="${length + 48}" height="42" rx="9" class="coil-iron"/>
       ${svgText(center.x, axis + 16, 'قلب حديدي', 'circuit-label')}` : ''}
-    ${windings(windingPath, result.direction, period)}
+    ${windings(sideWindings(type, geometry, turns), result.direction, period)}
     ${showLines && result.direction ? [-29, 0, 29].map(dy => `<path d="M${left - 23} ${axis + dy}H${right + 23}" class="coil-axis-field"/>`).join('') : ''}
     ${result.direction ? pointer(center.x + 23, axis, result.direction > 0 ? 0 : 180, 'coil-field-arrow') : ''}
     ${symbol(center.x - 58, axis - radius - 18, true)}
@@ -139,12 +147,74 @@ function longitudinalDrawing({ type, geometry, result, turns, period, probe, med
   `;
 }
 
+function scatteredGrains() {
+  let seed = 901;
+  const next = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  return Array.from({ length: 1100 }, () => {
+    const x = 48 + next() * 664;
+    const y = 90 + next() * 318;
+    const a = next() * Math.PI;
+    const length = 1.8 + next() * 2.6;
+    return `M${x.toFixed(1)} ${y.toFixed(1)}l${(length * Math.cos(a)).toFixed(1)} ${(length * Math.sin(a)).toFixed(1)}`;
+  }).join('');
+}
+
+const grainBed = scatteredGrains();
+
+function filingsDrawing({ type, geometry, result, medium, turns, period, showLines }) {
+  const { left, right, axis } = geometry;
+  const lines = result.direction ? [1, -1].flatMap(side => Array.from({ length: 17 }, (_, index) => {
+    const { path } = fieldLoop(geometry, side, .045 + index * .122);
+    return `<path d="${path}" class="coil-filings-aligned" stroke-dashoffset="${index * 5 % 13}"/>`;
+  })).join('') : '';
+  return `<rect x="33" y="77" width="694" height="344" rx="19" class="coil-filings-tray"/>
+    <path d="${grainBed}" class="coil-filings-grains${lines ? ' is-aligned' : ''}"/>${lines}
+    ${medium === 'iron' ? `<rect x="${left - 13}" y="${axis - 13}" width="${right - left + 26}" height="26" rx="6" class="coil-iron"/>` : ''}
+    ${windings(sideWindings(type, geometry, turns), result.direction, period)}
+    ${showLines ? fieldLoops(geometry, result.direction) : ''}
+    ${svgText(center.x, 449, 'لوح برادة الحديد', 'circuit-label')}`;
+}
+
+function screwDrawing(direction, period) {
+  const live = direction ? ` is-turning${direction < 0 ? ' is-reversed' : ''}` : '';
+  const threads = Array.from({ length: 10 }, (_, index) => {
+    const x = 410 + index * 15;
+    return `<path d="M${x - 6} 214L${x + 9} 257" class="coil-screw-thread"/>`;
+  }).join('');
+  return `<path d="M363 135V389" class="coil-screw-divider"/>
+    ${svgText(197, 154, 'من الطرف الأيمن', 'circuit-label')}
+    ${svgText(548, 154, 'على محور الملف', 'circuit-label')}
+    <circle cx="197" cy="245" r="63" class="coil-screw-head"/>
+    <g style="--coil-screw-period:${period}s" class="coil-screw-rotor${live}">
+      <path d="M156 245H238M197 204V286" class="coil-screw-slot"/>
+      <circle cx="197" cy="211" r="6" class="coil-screw-dot"/>
+    </g>
+    ${direction ? `<path d="M271 245A74 74 0 0 0 123 245" class="coil-screw-orbit"/>
+      ${pointer(197, 171, direction > 0 ? 180 : 0, 'coil-current-arrow')}${svgText(279, 196, 'I', 'circuit-annotation')}` : ''}
+    <path d="M388 236H704" class="coil-screw-axis"/>
+    <g style="--coil-screw-period:${period}s" class="coil-screw-travel${live}">
+      <path d="M381 236L410 217H625V255H410Z" class="coil-screw-body"/>${threads}
+      <rect x="625" y="201" width="29" height="69" rx="8" class="coil-screw-head"/>
+    </g>
+    ${direction ? `<path d="M447 319H654" class="coil-screw-b"/>
+      ${pointer(direction > 0 ? 654 : 447, 319, direction > 0 ? 0 : 180, 'coil-field-arrow')}
+      ${svgText(549, 355, 'B', 'circuit-annotation')}` : ''}
+    ${svgText(380, 420, 'قاعدة البريمة اليمنى', 'circuit-label')}`;
+}
+
 export function drawCoilBench(options) {
   const { result, current, type, view } = options;
-  const body = view === 'axis' ? longitudinalDrawing(options) : faceDrawing(options);
+  const body = view === 'axis' ? longitudinalDrawing(options)
+    : view === 'filings' ? filingsDrawing(options)
+    : view === 'screw' ? screwDrawing(result.direction, options.period) : faceDrawing(options);
   const caption = type === 'solenoid' ? 'المجال داخل الملف' : 'المجال عند المركز';
   const captionForScreenReader = view === 'axis'
     ? 'منظر جانبي للملف ومجس على محوره.'
+    : view === 'filings' ? 'ترتيب برادة الحديد في مقطع المجال حول الملف.'
+    : view === 'screw' ? 'قاعدة البريمة اليمنى: دوران على الوجه وحركة على المحور.'
     : `منظر الملف من الطرف ${view === 'right' ? 'الأيمن' : 'الأيسر'}.`;
   return board(
     captionForScreenReader,

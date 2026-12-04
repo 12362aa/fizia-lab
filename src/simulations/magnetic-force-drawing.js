@@ -89,6 +89,40 @@ function drawWire(values, signedForce) {
     ${protractor(values.angle)}`;
 }
 
+function drawFleming(values, signedForce) {
+  const current = Math.sign(values.current);
+  const field = Math.sign(values.field);
+  const force = Math.sign(signedForce);
+  const half = 82 + 46 * values.length;
+  const y = 247;
+  const wireX = 552;
+  const holes = field ? [434, 484, 624, 685].map(x => [157, 216, 279, 338].map(yy =>
+    section(point(x, yy), -field, 'fleming-field-mark', 12)).join('')).join('') : '';
+  return `
+    <path d="M353 54V411" class="coil-screw-divider"/>
+    ${svgText(175, 66, 'اليد اليسرى لفلمنج', 'fleming-heading')}
+    ${svgText(552, 66, 'منظر السلك في وضع التعامد', 'fleming-heading')}
+    <path d="M151 398L150 350C142 325 126 304 110 280
+      C95 257 80 239 62 231C44 224 37 211 50 203
+      C68 192 99 208 119 226L138 243C146 215 145 190 144 162L144 112
+      C144 94 166 91 172 110L181 203C199 191 230 190 253 200
+      C268 207 268 221 257 227C279 235 278 251 263 256
+      C274 267 267 280 252 283C247 305 235 328 218 345L217 398Z" class="fleming-hand"/>
+    <path d="M181 203l-9 21m-33 20c27 8 47 29 52 62m23 -86q20 14 43 7m-35 14q18 18 41 15m-38 9q11 17 27 18" class="fleming-hand-detail"/>
+    ${vector(point(193, 162), point(193, 98), 'field', 'B')}
+    ${vector(point(115, 216), point(40, 216), 'force', 'F')}
+    ${section(point(238, 205), 1, 'fleming-current-mark', 16)}
+    ${svgText(264, 181, 'I', 'circuit-annotation')}
+    ${holes}
+    ${copper(point(wireX, y + half), point(wireX, y - half), values.current)}
+    ${current ? vector(point(579, y + 45 * current), point(579, y - 57 * current), 'normal', 'I') : ''}
+    ${force ? vector(point(wireX + 15 * force, y), point(wireX + 139 * force, y), 'force', 'F') : ''}
+    <path d="M716 ${y - half}h-15m8 0V${y + half}m-8 0h15" class="magnetic-dimension"/>
+    ${svgText(729, 254, 'ℓ', 'circuit-annotation')}
+    ${svgText(645, 391, field ? `B ${field > 0 ? '⊗' : '⊙'}` : 'B = 0', 'circuit-annotation')}
+  `;
+}
+
 function drawTorque(values, signedTorque, showGuides, view) {
   const a = -radians(values.angle);
   const half = 67 + 94 * Math.sqrt(values.area);
@@ -158,6 +192,10 @@ export function drawMagneticBench(mode, values, reading, view, showGuides) {
   if (mode === 'parallel') return board(
     view === 'cross' ? 'مقطع عمودي على السلكين وموضع كل سلك من الآخر.' : 'منظر على امتداد السلكين.',
     drawParallel(values, reading.signed, view, showGuides), false, 'magnetic-parallel',
+  );
+  if (view === 'fleming') return board(
+    'قاعدة فلمنج لليد اليسرى، وسلك في مجال عمودي على الصفحة.',
+    drawFleming(values, reading.signed), false, 'magnetic-fleming',
   );
   return board(
     mode === 'force' ? 'سلك نحاسي بين قطبي مغناطيس، مع ذراع لتدويره.'
