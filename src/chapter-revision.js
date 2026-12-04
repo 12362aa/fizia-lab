@@ -1,11 +1,17 @@
 import { CHAPTER1_REVISION } from './data/chapter1-revision.js';
+import { CHAPTER2_REVISION } from './data/chapter2-revision.js';
 import { escapePhysicsText } from './physics-text.js';
 
+const REVISION_BY_CHAPTER = {
+  'chapter-1': CHAPTER1_REVISION,
+  'chapter-2': CHAPTER2_REVISION,
+};
+
 export function detailedRevision(chapterId) {
-  return chapterId === 'chapter-1' ? CHAPTER1_REVISION : [];
+  return REVISION_BY_CHAPTER[chapterId] ?? [];
 }
 
-export function renderRevisionTopic(topic, renderFormula, escapeHtml, showLessonLink = true) {
+export function renderRevisionTopic(topic, renderFormula, escapeHtml, chapterId) {
   return `<details class="revision-topic">
     <summary>${escapeHtml(topic.title)}</summary>
     <div class="revision-topic-body">
@@ -17,7 +23,7 @@ export function renderRevisionTopic(topic, renderFormula, escapeHtml, showLesson
       <h4>جرّب بنفسك</h4><p>${escapePhysicsText(topic.check)}</p>
       <details class="revision-answer"><summary>اعرض الإجابة</summary><p>${escapePhysicsText(topic.answer)}</p></details>
       <footer><small>كتاب الطالب · ${escapeHtml(topic.pages)}</small>
-        ${showLessonLink ? `<a href="#lesson-chapter-1-${topic.lesson}">افتح الدرس والتجربة ←</a>` : ''}
+        ${chapterId ? `<a href="#lesson-${escapeHtml(chapterId)}-${topic.lesson}">افتح الدرس والتجربة ←</a>` : ''}
       </footer>
     </div>
   </details>`;

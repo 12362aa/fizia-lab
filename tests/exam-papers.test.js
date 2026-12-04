@@ -4,13 +4,15 @@ import { EXAM_PAPERS } from '../src/data/exam-papers.js';
 import { gradePaper, paperMarks, paperTimeLeft } from '../src/exam-papers.js';
 import { escapePhysicsText } from '../src/physics-text.js';
 import * as chapter1 from '../src/physics/chapter1.js';
+import * as chapter2 from '../src/physics/chapter2.js';
 
 test('authored papers cover both formats and award one mark per written criterion', () => {
   assert.deepEqual(EXAM_PAPERS.map(paperMarks), [
     { choices: 6, written: 24, total: 30 },
+    { choices: 6, written: 24, total: 30 },
     { choices: 8, written: 32, total: 40 },
   ]);
-  assert.deepEqual(EXAM_PAPERS.map(paper => paper.problems.length), [6, 8]);
+  assert.deepEqual(EXAM_PAPERS.map(paper => paper.problems.length), [6, 6, 8]);
 });
 
 test('paper grading only counts selected correct choices and valid self-marked criteria', () => {
@@ -44,4 +46,22 @@ test('the chapter paper mixed circuit, battery readings and signed network agree
   assert.ok(Math.abs(i1 - 2) < 1e-12);
   assert.ok(Math.abs(i2 + 1) < 1e-12);
   assert.ok(Math.abs(i3 - 1) < 1e-12);
+});
+
+test('magnetism paper answers match the simulation models at the stated settings', () => {
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} ≠ ${expected}`);
+  close(chapter2.parallelWiresForce(8, -6, 0.5, 0.04), -1.2e-4);
+  close(Math.abs(chapter2.straightWireField(-6, 0.04)), 3e-5);
+  const circular = chapter2.coilFieldReading({ type: 'circular', currentA: 0.5, numberOfTurns: 25, dimensionM: 0.05 });
+  const solenoid = chapter2.coilFieldReading({ type: 'solenoid', currentA: 0.25, numberOfTurns: 100, dimensionM: 0.2 });
+  close(circular.fieldT, solenoid.fieldT);
+  close(chapter2.wireForceZ(0.6, 4, 0.3, 90), -0.72);
+  close(chapter2.wireForceZ(0.6, 4, 0.3, 30), -0.36);
+  close(chapter2.magneticMoment(2, 0.008, 75), 1.2);
+  close(chapter2.coilTorqueZ(0.5, 2, 0.008, 75, 60), -0.3 * Math.sqrt(3));
+  const shunt = chapter2.ammeterShunt(10, 0.002, 1);
+  close(chapter2.ammeterCurrents(1, 10, shunt).galvanometerA, 0.002);
+  close(chapter2.voltmeterMultiplier(10, 0.002, 5), 2490);
+  close(chapter2.ohmmeterCurrent(1.5, 3750, 11250), 100e-6);
+  close(chapter2.ohmmeterCurrent(1.5, 3750, 1250), 300e-6);
 });

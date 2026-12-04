@@ -6,20 +6,22 @@
 
 - الجذر `D:\الفيزياء الحية`. المحتوى `src/data/chapterN.js`، والحساب `src/physics/chapterN.js`، والرسم `src/simulations/chapterN.js`، والاختبارات `tests/chapterN.test.js`، ومواصفات الكتاب `specs/chapterN.md`. `src/app.js` يربط المسارات ويحمّل المحاكاة.
 - `src/data/curriculum.js` يربط 8 فصول و67 درسًا و150 سؤالًا من بنك الدروس. أعداد الدروس 6/10/10/13/6/6/8/8. الحالات `draft` وتفصيلها في `VERIFICATION.md`. تقريرا الأسئلة يوثّقان فحص الأسئلة الـ150 القديمة، وتقريرا المصادر يوثّقان المضاهاة السابقة.
-- تجربة أوم في `src/simulations/ohm-bench.js` و`ohm-drawings.js`. تستخدم الحسابات النقية من الفصل الأول. مراجعة الفصل الأول في `src/data/chapter1-revision.js`. ورقتا الامتحان في `src/data/exam-papers.js`، ورسومهما في `src/exam-figures.js`، والتنفيذ في `src/exam-papers.js` ضمن المسار `#exam`.
+- تجربة أوم في `src/simulations/ohm-bench.js` و`ohm-drawings.js`. تستخدم الحسابات النقية من الفصل الأول. مراجعتا الفصلين الأول والثاني في `src/data/chapter1-revision.js` و`src/data/chapter2-revision.js`. الأوراق الثلاث في `src/data/exam-papers.js`، ورسومها في `src/exam-figures.js`، والتنفيذ في `src/exam-papers.js` ضمن المسار `#exam`.
 - منضدة التوصيلات والجسر في `src/simulations/connections-bench.js`، وتجربة جهد العمود ومقاومته الداخلية في `cell-bench.js` في المجلد نفسه. الحساب في `src/physics/chapter1-circuits.js`، ومواصفات المصدر في `specs/chapter1.md`. المساران المحليان `#lesson-chapter-1-4` و`#lesson-chapter-1-5`.
-- مناضد الشحنة ومقارنة الأسلاك وكيرتشوف في `src/simulations/charge-bench.js` و`wire-bench.js` و`kirchhoff-bench.js`. جميع دروس الفصل الأول الستة تمر من وحدات تجارب مطوّرة. بدأ تطوير الفصل الثاني بمنضدة `straight-wire-bench.js` للبوصلة والمجال حول السلك، ومسارها `#lesson-chapter-2-1`.
+- مناضد الشحنة ومقارنة الأسلاك وكيرتشوف في `src/simulations/charge-bench.js` و`wire-bench.js` و`kirchhoff-bench.js`. جميع دروس الفصل الأول الستة تمر من وحدات تجارب مطوّرة.
+- الفصل الثاني يبدأ بمنضدة `straight-wire-bench.js` للبوصلة والمجال حول السلك. الملف الدائري واللولبي في `coil-bench.js` و`coil-drawing.js`. القوة على سلك والسلكان المتوازيان وعزم الملف في `magnetic-force-bench.js` و`magnetic-force-drawing.js`. المسارات من `#lesson-chapter-2-1` إلى `#lesson-chapter-2-6`.
 - صور كتاب الطالب في `tmp/pdfs` وOCR في `tmp/ocr/physics-book-ocr.txt`، ومواد المضاهاة في `tmp/classical-sources` و`tmp/modern-sources`. `tmp/` وPDF و`node_modules/` مستبعدة من Git والنشر. KaTeX وخط Tajawal محليان في `vendor/`.
 
 ## أدلة التنفيذ
 
 - نتائج الفحص الجديد في أول `VERIFICATION.md`. تحقق الواجهة في `tmp/validate-foundations-ui.mjs` و`tmp/validate-straight-wire-ui.mjs`، إضافةً إلى `tmp/validate-circuits-ui.mjs` و`tmp/validate-study-ui.mjs`.
 - يحدد جرد الفصل الأول في `specs/chapter1.md` ما بقي من أشكال مسائل إضافية. حالتا حمل العمود وتقريب تيارات كيرتشوف موثقتان في `OPEN_QUESTIONS.md`. تُراجع تجربة المجال في `specs/chapter2.md`.
-- فحوص Brave السابقة في `VERIFICATION.md` و`tmp/ui-evidence-dec3.json`. أُنجز فحص 390×844 سابقًا للقائمة والبحث والداكن وتجارب مختارة. تداخل عنوان الأوميتر مع تدريجه عولج في الكود ويحتاج لقطة بعد التعديل؛ لا تعتبره تحققًا بصريًا مغلقًا.
+- فُحصت مناضد الملفين والقوى والعزم والمراجعة والامتحان على Brave عند 1536 و390 بكسل، وفُحص عرض 320 بكسل لصفحات مختارة. أدلة التشغيل في `tmp/validate-coil-ui.mjs` و`tmp/validate-magnetic-force-ui.mjs` و`tmp/validate-chapter2-study-ui.mjs`. تعرض لقطة `tmp/chapter2-ohmmeter-recheck.png` العنوان والتدريج بعد تصحيح تكرار علامة الطرفين.
+- [جرد تغطية الفصل الثاني](specs/chapter2-coverage.md) يربط أشكال الكتاب وعلاقاته بمساراتها ويحدّد المواضع الباقية، ومنها قواعد اليد والبريمة كمشاهد مستقلة وأجهزة القياس.
 
 ## النشر والاستكمال
 
 - المستودع العام `origin=https://github.com/12362aa/fizia-lab.git`. تم fast-forward محليًا إلى `2ca1878` قبل التعديلات الجديدة. هذا الإصدار منشور، وعمل Pages ناجح في [Actions](https://github.com/12362aa/fizia-lab/actions/runs/47198621902)، وعنوانه [فيزيا لاب](https://12362aa.github.io/fizia-lab/). الاستيراد المؤقت انتهى وأزيل workflow الخاص به، و`pages.yml` يقوم بالنشر المستمر.
-- تعديلات المعمل والمراجعة والورقتين فُحصت محليًا. فشل اختبار دفع Git المعتاد لأن مصادقة GitHub غير متاحة في الطرفية. البديل الذي نجح في الشات السابق هو المحرر الموثّق في GitHub عبر Brave. يتضمن `tmp/prepare-browser-import.mjs` آلية النقل السابقة، وقد كانت للاستيراد الأول؛ لا تشغلها على تحديث جديد دون مراجعة الفرق وآلية النشر القائمة.
-- الأولوية التالية تجربة الملف الدائري واللولبي، ثم القوى وأجهزة القياس في الفصل الثاني بما في ذلك فحص لقطة الأوميتر بعد نقل العنوان. يتبع ذلك استكمال المراجعة والرسوم في الفصول 2–8 وفق جرد الكتاب. راجع ما بقي من أشكال تمارين الفصل الأول.
+- النسخة المطوّرة متاحة في المعاينة المحلية. يستخدم النشر الحالي الدفع إلى `main` ثم سير عمل `pages.yml`. تعطل دفع التعديلات السابق عند مصادقة GitHub من الطرفية.
+- الأولوية التالية مناضد أجهزة القياس من `#lesson-chapter-2-7` إلى `#lesson-chapter-2-10`. ابدأ بتشريح الجلفانومتر والمجال الشعاعي، ثم مساري المجزئ والمضاعف والتوصيل الخارجي، ثم معايرة الأوميتر من الدائرة. يتبع ذلك استكمال الحصر والتجارب والمراجعة والأوراق للفصول 3–8. راجع الأشكال الثانوية الباقية للفصلين الأول والثاني.
 - إثبات مواصفة فيزياء 2027 ووجود كتاب مستقل للترم الثاني في `OPEN_QUESTIONS.md` ما زال معلقًا. توقفت آخر جولة للشات الأصلي بسبب حد المحادثة بعد نجاح النشر الأولي. تشغيل الموقع محليًا `npm start` على `http://localhost:4173`.

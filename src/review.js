@@ -105,7 +105,7 @@ export function installReview(chapters) {
     if(topics.length) {
       return `<article class="review-chapter-card has-detailed-revision">
         <header><span class="review-chapter-number">${digits(index+1)}</span><div><h2>${escapeHtml(chapter.title)}</h2><a class="review-text-link" href="#${escapeHtml(chapter.id)}">افتح الفصل وتجربته ←</a></div></header>
-        <div class="review-topics"><h3>العلاقات والمسائل المحلولة</h3>${topics.map(topic=>renderRevisionTopic(topic,formulaMarkup,escapeHtml)).join('')}</div>
+        <div class="review-topics"><h3>العلاقات والمسائل المحلولة</h3>${topics.map(topic=>renderRevisionTopic(topic,formulaMarkup,escapeHtml,chapter.id)).join('')}</div>
         <details class="review-details"><summary>أخطاء شائعة</summary><ul>${mistakes.map(item=>`<li>${escapeHtml(item)}</li>`).join('')}</ul></details>
       </article>`;
     }

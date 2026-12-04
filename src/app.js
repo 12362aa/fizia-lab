@@ -236,7 +236,7 @@ function renderChapter(chapter, lesson = null) {
   const sections = [
     sectionCard('section-hook', 'مدخل الفصل', htmlParagraph(hook) || '<p>سيُضاف المدخل بعد توثيق ترتيب الدروس.</p>', 1),
     sectionCard('section-simulation', 'المحاكاة الحية', renderSimulation(content), 2),
-    sectionCard('section-explanation', 'اللي بيحصل ده معناه إيه؟', `${htmlParagraph(explanation) || '<p>الشرح المختصر قيد المراجعة.</p>'}${renderFormula(formula)}${revisionTopic ? renderRevisionTopic(revisionTopic, renderFormula, escapeHtml, false) : ''}`, 3),
+    sectionCard('section-explanation', 'اللي بيحصل ده معناه إيه؟', `${htmlParagraph(explanation) || '<p>الشرح المختصر قيد المراجعة.</p>'}${renderFormula(formula)}${revisionTopic ? renderRevisionTopic(revisionTopic, renderFormula, escapeHtml) : ''}`, 3),
     sectionCard('section-application', 'تطبيق من الواقع', htmlParagraph(application) || '<p>لم يُوثّق المثال التطبيقي بعد.</p>', 4),
     content.commonMistakes.length ? sectionCard('section-mistakes', 'أخطاء شائعة', `<ul class="mistake-list">${content.commonMistakes.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`, 5) : sectionCard('section-mistakes', 'أخطاء شائعة', '<p>قائمة الأخطاء الشائعة قيد الإعداد.</p>', 5),
     content.quiz.length ? sectionCard('section-quiz', 'اختبر نفسك', '<p class="training-note">تدريب أصلي متوازن بين الاختيار والإجابة المكتوبة؛ لا يمثل مواصفة رسمية لامتحان ٢٠٢٧.</p>'+renderQuiz(content.quiz), 6) : sectionCard('section-quiz', 'اختبر نفسك', '<p>الأسئلة قيد الإعداد والمراجعة.</p>', 6),

@@ -2,6 +2,20 @@ const resistor = 'l8 -8 10 16 10 -16 10 16 10 -16 10 16 8 -8';
 const text = (x, y, value) => `<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
 
 export const examFigures = {
+  parallelWires: `<figure class="paper-figure">
+    <svg viewBox="0 0 400 167" role="img" aria-label="مقطع السلك الأول يحمل تيارًا نحو المشاهد، والثاني مجهول الاتجاه. المسافة بين المحورين 4 سنتيمترات.">
+      <path d="M116 58a22 22 0 1 0 0 44a22 22 0 1 0 0 -44M284 58a22 22 0 1 0 0 44a22 22 0 1 0 0 -44"/>
+      <circle cx="116" cy="80" r="4"/>
+      <path class="paper-figure-grid" d="M116 107v28M284 107v28"/>
+      <path d="M116 128h168m-160 -5 -8 5 8 5m152 -10 8 5 -8 5"/>
+      <path class="paper-current-arrow" d="M78 80H37m8 -5 -8 5 8 5M322 80h41m-8 -5 8 5 -8 5"/>
+      ${text(116, 38, 'I₁ = 8 A')}${text(284, 38, 'I₂')}${text(284, 85, '?')}${text(200, 152, 'd = 4 cm')}
+    </svg><figcaption>منظر عمودي على السلكين. السهمان يبيّنان اتجاه القوة على كل سلك.</figcaption></figure>`,
+  wireForce: `<div class="paper-table"><table>
+    <caption>قياسات مقدار القوة</caption>
+    <thead><tr><th scope="col"><bdi>θ (°)</bdi></th><th scope="col"><bdi>F (N)</bdi></th></tr></thead>
+    <tbody><tr><td>0</td><td>0</td></tr><tr><td>30</td><td>0.36</td></tr><tr><td>90</td><td>0.72</td></tr></tbody>
+  </table></div>`,
   ohm: `<figure class="paper-figure">
     <svg viewBox="0 0 400 210" role="img" aria-label="رسم V مقابل I. النقطتان عند 0.2 أمبير و3 فولت، وعند 0.6 أمبير و9 فولت.">
       <path class="paper-figure-grid" d="M53 120H155V161M53 38H359V161"/>
