@@ -1,8 +1,8 @@
 import { readingNumber } from './circuit-visuals.js';
 
-export function circuitToolbar(modes, mode) {
+export function circuitToolbar(modes, mode, label = 'اختيار تجربة الفصل الأول') {
   return `<div class="lab-toolbar">
-    <label>التجربة <select class="lab-mode" aria-label="اختيار تجربة الفصل الأول">
+    <label>التجربة <select class="lab-mode" aria-label="${label}">
       ${Object.entries(modes).map(([key, text]) => `<option value="${key}"${key === mode ? ' selected' : ''}>${text}</option>`).join('')}
     </select></label>
     <button type="button" class="small-button" data-board-action="pause">أوقف الحركة</button>
@@ -23,6 +23,19 @@ export function renderRangeReadings(lab) {
     lab.querySelector(`output[for="${input.id}"]`).textContent = reading;
     input.setAttribute('aria-valuetext', reading);
   }
+}
+
+export function bindLabMotion(lab, signal) {
+  const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const button = lab.querySelector('[data-board-action="pause"]');
+  const set = paused => {
+    lab.classList.toggle('circuit-paused', paused);
+    button.textContent = paused ? 'شغّل الحركة' : 'أوقف الحركة';
+  };
+  button.addEventListener('click', () => set(!lab.classList.contains('circuit-paused')), { signal });
+  preference.addEventListener('change', event => set(event.matches), { signal });
+  set(preference.matches);
+  return () => set(preference.matches);
 }
 
 export function circuitView() {

@@ -112,7 +112,7 @@
 .circuit-field input[type="range"] { direction: ltr; width: 100%; min-height: 35px; accent-color: var(--accent); cursor: pointer; }
 .circuit-readings div { display: grid; gap: .25rem; background: var(--accent-soft); border-radius: 9px; padding: .55rem .7rem; }
 .circuit-readings span { font-size: .83rem; color: var(--ink-soft); }
-.circuit-readings strong { font-size: 1.21rem; width: max-content; color: var(--accent-strong); }
+.circuit-readings strong { font-size: 1.21rem; width: fit-content; max-width: 100%; overflow-wrap: anywhere; color: var(--accent-strong); }
 .circuit-bridge-control { min-height: 44px; display: flex; gap: .55rem; align-items: center; }
 .circuit-bridge-control input { width: 1rem; height: 1rem; accent-color: var(--accent); }
 .circuit-insight { padding: .65rem .8rem; border-inline-start: 3px solid var(--accent); background: var(--surface-soft); border-radius: 8px; }
@@ -131,3 +131,77 @@
 .cell-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .cell-actions button[aria-disabled="true"] { opacity: .65; }
 .cell-message { min-height: 1.65em; color: var(--accent-strong); margin-block: .4rem; font-size: .85rem; }
+.kirchhoff-loop, .kirchhoff-loop-direction, .kirchhoff-assumed path {
+  fill: none;
+  stroke: #79aee6;
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.kirchhoff-loop { stroke-dasharray: 7 7; }
+.kirchhoff-assumed path { stroke: #d6e5ea; stroke-dasharray: 4 4; }
+.kirchhoff-legend, .charge-legend { font-size: .9rem; }
+.kirchhoff-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.kirchhoff-legend i { display: inline-block; width: 1.05rem; border-top: 2px dashed #d6e5ea; }
+.kirchhoff-legend span:nth-of-type(2) i { border-top: 2px solid #f9db73; }
+.kirchhoff-fields, .kirchhoff-equations, .wire-configs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: .65rem;
+}
+.kirchhoff-fields { grid-template-columns: 1fr; }
+.kirchhoff-fields details, .kirchhoff-drill, .kirchhoff-equations > div, .wire-configs fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  padding: .6rem .75rem;
+  min-width: 0;
+}
+.kirchhoff-fields summary, .kirchhoff-drill summary { cursor: pointer; font-weight: 700; }
+.kirchhoff-fields details .circuit-controls { margin-block-end: 0; }
+.kirchhoff-equations p { margin: .35rem 0; }
+.kirchhoff-equations p[dir="ltr"] { text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kirchhoff-table { margin-block: .7rem; }
+.charge-electrons {
+  animation: charge-drift var(--charge-drift-period, 1s) linear infinite paused;
+}
+.charge-electrons circle { fill: #8dbffc; stroke: #bbdcff; }
+.charge-electrons path { stroke: #15232f; stroke-width: 2px; }
+.charge-lab.is-measuring.has-charge:not(.circuit-paused) .charge-electrons { animation-play-state: running; }
+@keyframes charge-drift { to { transform: translateX(-76px); } }
+.charge-section { fill: #79c5b22b; stroke: #c8eee2; stroke-width: 2px; }
+.charge-section-link { stroke: #c8eee2; stroke-dasharray: 5 5; }
+.charge-arrows path { fill: none; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; }
+.charge-right { stroke: #f9db73; }
+.charge-left { stroke: #8dbffc; }
+.charge-lab:not(.has-charge) .charge-arrows { opacity: .26; }
+.charge-controls { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.charge-controls progress { flex: 1 1 140px; min-width: 0; height: 1rem; accent-color: var(--accent); }
+#charge-status { display: block; color: var(--ink-soft); margin-block: .6rem .2rem; }
+.wire-configs { margin-block: .95rem; }
+.wire-configs legend { padding-inline: .3rem; font-weight: 700; }
+.wire-configs .circuit-field + .circuit-field { margin-block-start: .6rem; }
+.wire-rail, .wire-divider { stroke: #718d89; stroke-width: 2px; }
+.wire-divider { stroke-dasharray: 7 6; }
+.wire-cylinder { fill: var(--circuit-load); stroke: #af7c49; stroke-width: 1.4px; }
+.wire-cylinder-end, .wire-cross-section { fill: #e2aa6e; stroke: #ffe3af; stroke-width: 1.4px; }
+.wire-diameter { stroke: #352619; stroke-width: 2px; }
+.wire-resistance-bars { display: grid; gap: .55rem; margin-block: .8rem; }
+.wire-resistance-bars > div { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: .65rem; }
+.wire-bar-track { height: .7rem; border-radius: 6px; background: var(--accent-soft); overflow: hidden; }
+.wire-bar-track i { display: block; height: 100%; width: var(--wire-bar); background: var(--accent); border-radius: 6px; }
+.wire-table { font-size: .9rem; }
+.straight-platform { fill: #294347; stroke: #779695; stroke-width: 2px; }
+.straight-filings path { fill: none; stroke: #9aa8aa; stroke-width: 1.3px; opacity: .68; }
+.straight-ring { fill: none; stroke: #8fc9e8; stroke-width: 1.4px; opacity: .62; }
+.straight-ring-flow { opacity: .7; stroke: #a7dffc; stroke-width: 1.8px; }
+.straight-distance { stroke: #f1ce94; stroke-width: 2px; stroke-dasharray: 5 5; }
+.straight-wire-end { fill: #8e5833; stroke: #e1ae7b; stroke-width: 2px; }
+.straight-compass-base { fill: #1d2d2c; stroke: #9ab4ae; stroke-width: 2px; }
+.straight-compass-face { fill: #f1ecd8; stroke: #455b56; stroke-width: 1.2px; }
+.straight-needle-n { fill: #ba362d; }
+.straight-needle-s { fill: #2b608a; }
+[data-straight-active] { cursor: grab; touch-action: none; }
+[data-straight-active]:active { cursor: grabbing; }
+.straight-lab .cell-chart { max-width: 520px; }
+.straight-lab .circuit-view-options input { accent-color: #a7dcc7; }

@@ -47,6 +47,18 @@ function voltageFromWork(workJ, chargeC) {
   return workJ / chargeC;
 }
 
+function measureChargeInterval({ chargeC, durationS, workJ, elapsedS }) {
+  nonNegative(chargeC, 'chargeC');
+  nonNegative(workJ, 'workJ');
+  nonNegative(elapsedS, 'elapsedS');
+  const currentA = currentFromCharge(chargeC, durationS);
+  const voltageV = chargeC === 0 ? null : voltageFromWork(workJ, chargeC);
+  return {
+    currentA, voltageV,
+    crossedChargeC: elapsedS >= durationS ? chargeC : currentA * elapsedS,
+  };
+}
+
 /** V = I R */
 function voltageFromOhms(currentA, resistanceOhm) {
   finiteNumber(currentA, 'currentA');
@@ -121,6 +133,17 @@ function wireResistance(resistivityOhmM, lengthM, areaM2) {
   return resistivityOhmM * lengthM / areaM2;
 }
 
+/** A circular cross-section, with input area in square millimetres. */
+function measureRoundWire({ resistivityOhmM, lengthM, areaMm2, voltageV }) {
+  const areaM2 = areaMm2 * 1e-6;
+  const resistanceOhm = wireResistance(resistivityOhmM, lengthM, areaM2);
+  return {
+    areaM2, resistanceOhm, diameterMm: Math.sqrt(4 * areaMm2 / Math.PI),
+    conductivity: conductivity(resistivityOhmM),
+    currentA: currentFromOhms(voltageV, resistanceOhm),
+  };
+}
+
 /** Two source branches feeding a common resistance; signs follow the assumed arrows. */
 function twoSourceCircuit(emf1V, emf2V, resistance1Ohm, resistance2Ohm, commonResistanceOhm) {
   finiteNumber(emf1V, 'emf1V');
@@ -131,6 +154,32 @@ function twoSourceCircuit(emf1V, emf2V, resistance1Ohm, resistance2Ohm, commonRe
     [commonResistanceOhm, resistance2Ohm + commonResistanceOhm],
   ], [emf1V, emf2V]);
   return { i1, i2, i3: i1 + i2, voltageV: (i1 + i2) * commonResistanceOhm };
+}
+
+/** Branches share two nodes. Geometrically upward current and EMF are signed. */
+function solveSharedNodeCircuit(branches) {
+  if (!Array.isArray(branches) || branches.length < 2) throw new RangeError('At least two branches are required');
+  const circuit = branches.map(({ sourceEmfV, externalOhm, internalOhm }) => {
+    finiteNumber(sourceEmfV, 'sourceEmfV');
+    nonNegative(externalOhm, 'externalOhm');
+    nonNegative(internalOhm, 'internalOhm');
+    const totalOhm = externalOhm + internalOhm;
+    positive(totalOhm, 'totalOhm');
+    return { sourceEmfV, externalOhm, internalOhm, totalOhm };
+  });
+  const junctionV = circuit.reduce((sum, branch) => sum + branch.sourceEmfV / branch.totalOhm, 0)
+    / circuit.reduce((sum, branch) => sum + 1 / branch.totalOhm, 0);
+  return {
+    junctionV,
+    branches: circuit.map(branch => {
+      const currentUpA = currentFromOhms(branch.sourceEmfV - junctionV, branch.totalOhm);
+      return {
+        ...branch, currentUpA,
+        sourceTerminalUpV: terminalVoltage(branch.sourceEmfV, currentUpA, branch.internalOhm),
+        externalDropUpV: currentUpA * branch.externalOhm,
+      };
+    }),
+  };
 }
 
 /** I = V_B/(R′ + r), for a closed circuit. */
@@ -247,7 +296,9 @@ export {
   currentFromCharge,
   currentFromOhms,
   loopVoltageResidual,
+  measureChargeInterval,
   measureOhmCircuit,
+  measureRoundWire,
   nodeCurrentResidual,
   parallelResistance,
   resistivity,
@@ -256,6 +307,7 @@ export {
   seriesVoltageDrops,
   solveLinearSystem,
   solveNodeCurrent,
+  solveSharedNodeCircuit,
   terminalVoltage,
   voltageFromOhms,
   voltageFromWork,

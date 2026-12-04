@@ -14,6 +14,54 @@ test('current from charge and time follows I = Q/t', () => {
   assert.throws(() => physics.currentFromCharge(1, 0), RangeError);
 });
 
+test('a steady charge measurement advances to the book reading at the interval endpoint', () => {
+  const cycle = { chargeC: 180, durationS: 60, workJ: 360 };
+  assert.deepEqual(physics.measureChargeInterval({ ...cycle, elapsedS: 30 }), {
+    currentA: 3, voltageV: 2, crossedChargeC: 90,
+  });
+  assert.equal(physics.measureChargeInterval({ ...cycle, elapsedS: 70 }).crossedChargeC, 180);
+  assert.deepEqual(physics.measureChargeInterval({ ...cycle, chargeC: 0, elapsedS: 25 }), {
+    currentA: 0, voltageV: null, crossedChargeC: 0,
+  });
+  assert.throws(() => physics.measureChargeInterval({ ...cycle, elapsedS: -1 }), RangeError);
+});
+
+test('the round-wire comparison respects square units, copper, and the diameter-squared law', () => {
+  const wire = { resistivityOhmM: 1.79e-8, lengthM: 30, areaMm2: 2, voltageV: 3 };
+  const original = physics.measureRoundWire(wire);
+  near(original.areaM2, 2e-6);
+  near(original.resistanceOhm, 0.2685);
+  near(original.currentA, 11.1731843575419);
+  const changed = physics.measureRoundWire({ ...wire, lengthM: 60, areaMm2: 0.5, voltageV: 0 });
+  near(changed.resistanceOhm / original.resistanceOhm, 8);
+  near(changed.diameterMm / original.diameterMm, 0.5);
+  assert.equal(changed.currentA, 0);
+  assert.throws(() => physics.measureRoundWire({ ...wire, areaMm2: 0 }), RangeError);
+});
+
+test('signed shared-node solutions reproduce the three-source book examples and conserve current', () => {
+  const solve = rows => physics.solveSharedNodeCircuit(rows.map(([sourceEmfV, externalOhm, internalOhm]) =>
+    ({ sourceEmfV, externalOhm, internalOhm })));
+  const dual = solve([[6, 2, 0], [2, 3, 0], [0, 5, 0]]);
+  near(dual.junctionV, 110 / 31);
+  near(dual.branches[1].currentUpA, -16 / 31);
+  const three = solve([[15, 9.5, 1], [-10, 0, 0.5], [3, 1.4, 0.1]]);
+  near(three.junctionV, -6);
+  three.branches.forEach((branch, index) => near(branch.currentUpA, [2, -8, 6][index]));
+  const opposing = solve([[20, 0, 1], [30, 0, 2], [15, 5, 0]]);
+  near(opposing.junctionV, 380 / 17);
+  near(opposing.branches[0].currentUpA, -40 / 17);
+  near(opposing.branches[2].currentUpA, -25 / 17);
+  near(opposing.branches[2].externalDropUpV, -125 / 17);
+  near(opposing.branches.reduce((sum, branch) => sum + branch.currentUpA, 0), 0);
+  const internal = solve([[15, 4, 1], [5, 4, 1], [0, 10, 0]]);
+  near(internal.junctionV, 8);
+  near(internal.branches[0].sourceTerminalUpV, 13.6);
+  const equal = solve([[4, 0, 1], [4, 7, 0], [4, 1, 1]]);
+  assert.ok(equal.branches.every(branch => Math.abs(branch.currentUpA) < 1e-9));
+  assert.throws(() => solve([[3, 0, 0], [4, 7, 0]]), RangeError);
+});
+
 test('voltage from work and charge follows V = W/Q', () => {
   assert.equal(physics.voltageFromWork(18, 3), 6);
   assert.throws(() => physics.voltageFromWork(1, 0), RangeError);
