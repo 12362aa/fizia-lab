@@ -28,6 +28,17 @@ export function fieldFromFlux(fluxWb, areaM2) {
 export function straightWireField(currentA, distanceM, permeability = MU_AIR) {
   return positive(permeability, 'permeability') * finite(currentA, 'currentA') / (2 * Math.PI * positive(distanceM, 'distanceM'));
 }
+/** Angles are measured anticlockwise from the right of the wire. */
+export function straightWireProbe(currentA, distanceM, azimuthDegrees) {
+  finite(azimuthDegrees, 'azimuthDegrees');
+  const signed = straightWireField(currentA, distanceM);
+  const azimuth = azimuthDegrees + (signed > 0 ? 90 : -90);
+  return {
+    fieldT: Math.abs(signed),
+    tangentDegrees: signed === 0 ? null : ((azimuth % 360) + 360) % 360,
+    direction: Math.sign(signed),
+  };
+}
 /** At the centre; positive current is anticlockwise as viewed from the chosen face. */
 export function circularCoilField(currentA, numberOfTurns, radiusM, permeability = MU_AIR) {
   return positive(permeability, 'permeability') * turns(numberOfTurns) * finite(currentA, 'currentA') / (2 * positive(radiusM, 'radiusM'));

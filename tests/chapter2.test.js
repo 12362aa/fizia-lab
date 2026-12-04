@@ -11,6 +11,20 @@ test('straight wire matches book 10 A at 10 cm and inverse-distance law',()=>{
   near(p.straightWireField(-10,.1),-2e-5); assert.equal(p.straightWireField(0,.1),0);
   assert.throws(()=>p.straightWireField(1,0),RangeError);
 });
+test('a movable straight-wire probe reads the tangent and reverses without changing magnitude', () => {
+  const right = p.straightWireProbe(10, .1, 0);
+  near(right.fieldT, 2e-5);
+  assert.equal(right.tangentDegrees, 90);
+  const above = p.straightWireProbe(10, .1, 90);
+  assert.equal(above.tangentDegrees, 180);
+  near(above.fieldT, right.fieldT);
+  const reversed = p.straightWireProbe(-10, .2, 90);
+  assert.equal(reversed.tangentDegrees, 0);
+  assert.equal(reversed.direction, -1);
+  near(reversed.fieldT, right.fieldT / 2);
+  assert.equal(p.straightWireProbe(0, .5, 360).tangentDegrees, null);
+  assert.throws(() => p.straightWireProbe(10, 0, 90), RangeError);
+});
 test('circular coil uses the book radius 11 cm, not a diameter',()=>{
   near(p.circularCoilField(1.4,20,.11),1.5993562600093494e-4);
   near(p.circularCoilField(-1.4,20,.11),-p.circularCoilField(1.4,20,.11));

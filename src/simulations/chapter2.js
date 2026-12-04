@@ -1,16 +1,16 @@
 import * as physics from '../physics/chapter2.js';
+import { mountStraightWireBench } from './straight-wire-bench.js';
 
 const fmt=(value,digits=4)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:digits}).format(value);
 const modes={straight:'المجال حول سلك',circular:'مركز الملف الدائري',solenoid:'داخل الملف اللولبي',force:'قوة المجال على سلك',parallel:'سلكان متوازيان',torque:'عزم الملف',galvanometer:'الجلفانومتر',ammeter:'تحويل الأميتر',voltmeter:'تحويل الفولتميتر',ohmmeter:'الأوميتر'};
 const defaults={
-  straight:{current:10,distance:10},circular:{current:1.4,turns:20,radius:11},solenoid:{current:.7,turns:800,length:20,medium:'air'},
+  circular:{current:1.4,turns:20,radius:11},solenoid:{current:.7,turns:800,length:20,medium:'air'},
   force:{current:4,field:5,length:.3,angle:90},parallel:{current1:10,current2:10,distance:10,length:1},
   torque:{current:10,field:.25,turns:500,area:.2,angle:30},galvanometer:{current:200,sensitivity:.15},
   ammeter:{range:10,fraction:100},voltmeter:{range:50,fraction:100},ohmmeter:{resistance:3750,open:false},
 };
 const control=(key,label,unit,min,max,step)=>({key,label,unit,min,max,step});
 const controls={
-  straight:[control('current','التيار I (الموجب خارج الصفحة)','A',-20,20,.5),control('distance','البعد d عن محور السلك','cm',1,50,1)],
   circular:[control('current','التيار I (الموجب عكس الساعة)','A',-5,5,.1),control('turns','عدد اللفات N','لفة',1,1000,1),control('radius','نصف القطر r','cm',1,50,1)],
   solenoid:[control('current','التيار I','A',-1,1,.0005),control('turns','عدد اللفات N','لفة',50,1000,50),control('length','طول الملف ℓ','cm',5,100,1)],
   force:[control('current','التيار I (الإشارة تعكسه)','A',-10,10,.1),control('field','المجال B (الموجب يمينًا)','T',-5,5,.1),control('length','طول الجزء داخل المجال ℓ','m',.05,1,.01),control('angle','زاوية اتجاه السلك المرجعي مع اليمين α','°',0,180,1)],
@@ -32,15 +32,6 @@ const text=(x,y,label,color='currentColor',size=15)=>`<text x="${x}" y="${y}" te
 function symbol(x,y,sign,color=orange){return `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="${color}" stroke-width="2"/>${sign===0?text(x,y+5,'0',color):sign>0?`<circle cx="${x}" cy="${y}" r="4" fill="${color}"/>`:`<path d="M${x-6} ${y-6}l12 12m0-12l-12 12" stroke="${color}" stroke-width="2"/>`}`;}
 const row=(label,value,unit='')=>`<div class="c2-result"><span>${label}</span><strong><bdi>${value}</bdi> <small>${unit}</small></strong></div>`;
 const scientific=(value,unit)=>`${Number(value).toExponential(3)} ${unit}`;
-function circles(current,radius=65){
-  if(!current) return '';
-  let markup='';
-  for(const r of [radius*.55,radius,radius*1.45]){
-    markup+=`<circle cx="210" cy="128" r="${r}" stroke="${blue}" opacity=".7" fill="none" stroke-width="2"/>`;
-    markup+=current>0?arrow(223,128-r,197,128-r,blue):arrow(197,128-r,223,128-r,blue);
-  }
-  return markup;
-}
 function gauge(fraction,label,{bipolar=false,ohms=false}={}){
   const angle=(bipolar?fraction*65:-65+fraction*130)*Math.PI/180;
   let ticks='';
@@ -61,6 +52,7 @@ export function mountChapter2Simulation(container,options={}){
   const uid=`c2-${++instance}`;
   const selected=options.mode??options.lesson?.simulation?.mode??options.simulation?.mode??'straight';
   let mode=Object.hasOwn(modes,selected)?selected:'straight';
+  if(mode==='straight')return mountStraightWireBench(container,modes);
   let values={...defaults[mode]};
   container.innerHTML=`<style>
     .c2-lab{padding:clamp(14px,3vw,26px);color:var(--ink,#172724)}
@@ -77,15 +69,7 @@ export function mountChapter2Simulation(container,options={}){
     controls[mode].forEach(c=>{q(`[data-value="${c.key}"]`).textContent=`${fmt(values[c.key],4)} ${c.unit}`;q(`[data-key="${c.key}"]`).setAttribute('aria-valuetext',`${fmt(values[c.key],4)} ${c.unit}`);});
     let drawing='',readouts='',observation='',equation='',description='';
     const v=values;
-    if(mode==='straight'){
-      const b=physics.straightWireField(v.current,v.distance/100);
-      const radius=42+v.distance*1.2;
-      drawing=circles(v.current,60)+symbol(210,128,v.current)+`<circle cx="${210+radius}" cy="128" r="5" fill="${orange}"/>${arrow(210,153,210+radius,153,orange,'d')}${text(210,245,'مقطع عمودي على السلك')}`;
-      if(v.current)drawing+=arrow(210+radius,128,210+radius,128-Math.sign(v.current)*46,blue,'B');
-      readouts=row('مقدار كثافة الفيض |B|',fmt(Math.abs(b)*1e6),'μT')+row('بوحدة التسلا',scientific(Math.abs(b),'T'));
-      observation=v.current===0?'التيار صفر؛ المجال الناتج عن هذا السلك صفر.':`التيار ${v.current>0?'خارج الصفحة نحوك':'داخل الصفحة بعيدًا عنك'}؛ المجال ${v.current>0?'عكس':'مع'} عقارب الساعة. عند النقطة يمين السلك يتجه ${v.current>0?'لأعلى':'لأسفل'}.`;
-      equation='B = μ I / (2π d)';description=observation;
-    }else if(mode==='circular'){
+    if(mode==='circular'){
       const b=physics.circularCoilField(v.current,v.turns,v.radius/100);
       const r=65;
       drawing=`<circle cx="210" cy="128" r="${r}" stroke="${orange}" stroke-width="6" fill="none"/>${v.current?(v.current>0?arrow(229,63,191,63,orange,'I'):arrow(191,63,229,63,orange,'I')):''}${symbol(210,128,v.current,blue)}${arrow(210,151,275,151,purple,'r')}${text(210,231,'ننظر مباشرة إلى وجه الملف')}`;
@@ -164,7 +148,7 @@ export function mountChapter2Simulation(container,options={}){
   }
   function change(event){
     const target=event.target;
-    if(target.matches('[data-mode]')){mode=target.value;values={...defaults[mode]};renderControls();}
+    if(target.matches('[data-mode]')){if(target.value==='straight')return;mode=target.value;values={...defaults[mode]};renderControls();}
     else if(target.matches('[data-key]')){values[target.dataset.key]=Number(target.value);update();}
     else if(target.matches('[data-medium]')){values.medium=target.value;update();}
     else if(target.matches('[data-open]')){values.open=target.checked;update();}
