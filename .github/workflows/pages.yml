@@ -40,6 +40,7 @@ jobs:
           cp index.html styles.css _site/
           cp -R src vendor _site/
           touch _site/.nojekyll
+          printf '{"commit":"%s","run_id":"%s","run_attempt":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > _site/release.json
       - name: إعداد Pages
         uses: actions/configure-pages@v5
       - name: رفع ملفات الموقع الثابتة
