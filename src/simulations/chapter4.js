@@ -1,113 +1,24 @@
-import * as p from '../physics/chapter4.js';
-const fmt=(x,n=3)=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:n}).format(Math.abs(x)<1e-10?0:x);
-const modes={wave:'الموجة والتردد',thermal:'الفعالة والأميتر الحراري',resistor:'مقاومة أومية',inductor:'ملف مثالي',coils:'توصيل ملفات',capacitor:'مكثف على المتردد',capacitors:'توصيل مكثفات',rl:'دائرة RL',rc:'دائرة RC',rlc:'دائرة RLC',power:'القدرة ومعاملها',lc:'الدائرة المهتزة LC',resonance:'الرنين والتوليف'};
-const c=(key,label,unit,min,max,step,value)=>({key,label,unit,min,max,step,value});
-const phase=c('phase','لحظة الدورة','°',0,360,1,0),frequency=c('f','تردد المصدر f','Hz',1,200,1,50),voltage=c('v','جهد المصدر الفعال','V',0,200,1,50),resistance=c('r','المقاومة R','Ω',1,100,1,20),inductance=c('l','الحث L','mH',1,1000,1,200),capacitance=c('c','السعة C','μF',1,1000,1,100),xl=c('xl','المفاعلة الحثية XL','Ω',0,200,1,40),xc=c('xc','المفاعلة السعوية XC','Ω',0,200,1,25);
-const settings={wave:[c('peak','التيار الأعظمي','A',0,20,.5,10),frequency,phase],thermal:[c('peak','التيار الأعظمي','A',0,20,.5,10),resistance,phase],resistor:[voltage,resistance,frequency,phase],inductor:[{...voltage,value:200},{...inductance,value:700},frequency,phase],coils:[voltage,frequency,c('l1','حث الملف الأول','mH',1,1000,1,100),c('l2','حث الملف الثاني','mH',1,1000,1,200)],capacitor:[voltage,capacitance,frequency,phase],capacitors:[c('c1','سعة المكثف الأول','μF',1,100,1,24),c('c2','سعة المكثف الثاني','μF',1,100,1,48),{...voltage,value:12},frequency],rl:[{...voltage,value:80},{...resistance,value:40},{...xl,value:30},phase],rc:[{...voltage,value:80},{...resistance,value:40},{...xc,value:30},phase],rlc:[voltage,resistance,xl,xc,phase],power:[voltage,resistance,xl,xc,phase],lc:[inductance,capacitance,phase],resonance:[{...voltage,value:20},{...resistance,value:10},inductance,capacitance,frequency,phase]};
-const geometrySettings=[c('turns','عدد اللفات N','لفة',100,2000,10,1000),c('length','طول الملف ℓ','cm',10,100,1,50),c('area','مساحة المقطع A','cm²',1,100,1,10),c('mu','النفاذية المطلقة μ','μH/m',1.257,100,0.001,1.257)];
-const BLUE='var(--c4-blue)',GREEN='var(--c4-green)',ORANGE='var(--c4-orange)',PURPLE='var(--c4-purple)';let serial=0;
-const label=(x,y,t,color='currentColor',size=13)=>`<text x="${x}" y="${y}" fill="${color}" text-anchor="middle" font-size="${size}">${t}</text>`;
-function line(x1,y1,x2,y2,color=GREEN,width=2){return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${width}" fill="none"/>`;}
-function arrow(x1,y1,x2,y2,color=GREEN){const a=Math.atan2(y2-y1,x2-x1),s=7;return line(x1,y1,x2,y2,color,3)+`<polygon points="${x2},${y2} ${x2-s*Math.cos(a-.5)},${y2-s*Math.sin(a-.5)} ${x2-s*Math.cos(a+.5)},${y2-s*Math.sin(a+.5)}" fill="${color}"/>`;}
-const read=(name,value,unit='')=>`<div class="c4-reading"><span>${name}</span><strong><bdi dir="ltr">${typeof value==='number'?fmt(value):value}</bdi> <small>${unit}</small></strong></div>`;
-function graph(traces,phase,periodMs=20,heading='قيم مطَبَّعة على العظمى لكل كمية'){
- let out=label(280,20,heading)+line(45,120,530,120,'currentColor',1)+line(45,35,45,207,'currentColor',1);
- for(let k=0;k<5;k++){const x=45+k*120;out+=line(x,40,x,205,'#a8b5ad',.5)+label(x,225,fmt(k*periodMs/4,2));}
- out+=label(520,246,'t (ms)')+label(24,49,'+1')+label(24,124,'0')+label(24,201,'−1');
- for(const trace of traces){let d='';for(let step=0;step<=180;step++){const x=45+step/180*480,y=120-trace.fn(step*2)*73;d+=`${step?'L':'M'}${x.toFixed(2)} ${y.toFixed(2)}`;}out+=`<path d="${d}" stroke="${trace.color}" fill="none" stroke-width="2.5"/>`;const x=45+phase/360*480,y=120-trace.fn(phase)*73;out+=`<circle cx="${x}" cy="${y}" r="4" fill="${trace.color}"/>`;}
- out+=line(45+phase/360*480,35,45+phase/360*480,208,PURPLE,1);
- out+=traces.map((t,i)=>label(105+i*160,273,t.name,t.color,12)).join('');return out;
-}
-function phasor(r,xlValue,xcValue){
- const scale=100/Math.max(r,xlValue,xcValue,1),x=150,y=145;
- return label(280,22,'متجهات الجهد: التيار هو المرجع الأفقي')+line(40,y,510,y,'#a8b5ad',1)+line(x,35,x,247,'#a8b5ad',1)+(r?arrow(x,y,x+r*scale,y,ORANGE)+label(x+r*scale/2,y+22,'VR',ORANGE):'')+(xlValue?arrow(x,y,x,y-xlValue*scale,BLUE)+label(x-22,y-xlValue*scale,'VL',BLUE):'')+(xcValue?arrow(x,y,x,y+xcValue*scale,PURPLE)+label(x-22,y+xcValue*scale,'VC',PURPLE):'')+(r||xlValue!==xcValue?arrow(x,y,x+r*scale,y-(xlValue-xcValue)*scale,GREEN)+label(x+r*scale+22,y-(xlValue-xcValue)*scale,'V',GREEN):label(280,90,'جميع الجهود صفر'))+label(350,264,'VL لأعلى، VC لأسفل؛ المحصلة هي V','currentColor',12);
-}
-function coilShape(x,y){let d=`M${x} ${y}`;for(let i=0;i<5;i++)d+=`q8 -22 16 0`;return `<path d="${d}" stroke="${ORANGE}" stroke-width="3" fill="none"/>`;}
-function capShape(x,y){return line(x-20,y,x-4,y,BLUE,3)+line(x-4,y-20,x-4,y+20,BLUE,3)+line(x+4,y-20,x+4,y+20,BLUE,3)+line(x+4,y,x+20,y,BLUE,3);}
+import { mountACWaveBench } from './ac-wave-bench.js';
+import { mountThermalAmmeterBench } from './thermal-ammeter-bench.js';
+import { mountACCircuitBench } from './ac-circuit-bench.js';
+import { mountACNetworkBench } from './ac-network-bench.js';
+import { mountLCBench } from './lc-bench.js';
 
+const modes=[
+ ['wave','الموجة والتردد'],['thermal','الفعالة والأميتر الحراري'],['resistor','مقاومة أومية'],
+ ['inductor','ملف مثالي'],['coils','توصيل ملفات'],['capacitor','مكثف على المتردد'],
+ ['capacitors','توصيل مكثفات'],['rl','دائرة RL'],['rc','دائرة RC'],['rlc','دائرة RLC'],
+ ['power','القدرة المستهلكة'],['lc','الدائرة المهتزة LC'],['resonance','الرنين والتوليف'],
+];
+let serial=0;
+
+/** Each lesson mounts its apparatus and returns its own complete cleanup. */
 export function mountChapter4Simulation(container,options={}){
  if(!(container instanceof HTMLElement))throw new TypeError('container must be an HTML element');
- const uid=`c4-${++serial}`;let mode=options.mode||options.lesson?.simulation?.mode||'rlc';if(!Object.hasOwn(modes,mode))mode='rlc';
- let values={},connection='series',geometry=false,running=false,frame,lastTime=0,disposed=false;
- const q=s=>container.querySelector(s);
- function activeSettings(){return mode==='resonance'&&geometry?[...settings[mode].filter(s=>s.key!=='l'),...geometrySettings]:settings[mode];}
- function resetValues(){values=Object.fromEntries([...settings[mode],...(mode==='resonance'?geometrySettings:[])].map(s=>[s.key,s.value]));connection='series';geometry=false;running=false;}
- resetValues();
- container.innerHTML=`<style>.c4-lab{container-name:c4-lab;container-type:inline-size;--c4-blue:#246d91;--c4-green:#24765d;--c4-orange:#995111;--c4-purple:#765398;color:var(--ink,#172724);padding:clamp(12px,3vw,24px)}.c4-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.c4-toolbar label{flex:1;min-width:190px;display:grid;gap:5px}.c4-lab button,.c4-lab select{font:inherit;color:inherit;background:var(--surface,#fff);border:1px solid var(--line,#dbe5df);padding:8px 12px;border-radius:10px;min-height:44px}.c4-lab button{cursor:pointer}.c4-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0}.c4-control{display:grid;gap:5px;padding:10px;border:1px solid var(--line,#dbe5df);border-radius:10px;font-size:12px}.c4-control input{width:100%;min-height:28px;accent-color:var(--accent,#247e66);direction:ltr}.c4-control output{font-weight:700;color:var(--accent,#247e66)}.c4-scene{display:grid;gap:10px}.c4-scene svg{width:100%;height:auto;display:block;background:var(--surface-soft,#f8faf6);border-radius:12px}.c4-scene svg text{font-family:inherit}.c4-readings{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-block:12px}.c4-reading{display:grid;padding:10px;background:var(--surface-soft,#f8faf6);border-radius:10px;overflow-wrap:anywhere}.c4-reading span{font-size:12px;color:var(--ink-soft,#354a45)}.c4-reading strong{font-size:18px}.c4-reading small{font-size:11px;font-weight:400}.c4-note,.c4-observation{font-size:12px;line-height:1.9}.c4-observation{padding:12px;border-inline-start:3px solid var(--accent,#247e66);background:var(--accent-soft,#e9f4ec);border-radius:8px}.c4-extra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:10px}.c4-equation{direction:ltr;text-align:center;font-family:monospace;font-size:12px}.c4-bar{height:20px;display:flex;border-radius:8px;overflow:hidden;background:var(--line,#ddd);direction:ltr}.c4-bar span{display:block;transition:width .05s}.c4-energy-labels{font-size:12px;display:flex;justify-content:space-between}@container c4-lab (min-width:760px){.c4-scene.has-second{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}} html[data-theme=dark] .c4-lab{--c4-blue:#80d0f2;--c4-green:#80d9b4;--c4-orange:#f3bc77;--c4-purple:#c7acf1}.c4-control output{direction:ltr;text-align:right;unicode-bidi:isolate}.c4-reading strong{direction:ltr;text-align:right;unicode-bidi:isolate}</style><div class="c4-lab" dir="rtl"><div class="c4-toolbar"><label for="${uid}-mode">التجربة<select id="${uid}-mode" data-mode aria-label="اختيار تجربة الفصل الرابع">${Object.entries(modes).map(([key,title])=>`<option value="${key}" ${key===mode?'selected':''}>${title}</option>`).join('')}</select></label><button type="button" data-reset>إعادة ضبط</button><button type="button" data-play aria-pressed="false">تشغيل الحركة</button></div><div class="c4-controls"></div><div class="c4-extra"></div><div class="c4-scene"></div><div class="c4-readings" aria-live="polite" aria-atomic="true"></div><p class="c4-observation"></p><p class="c4-equation"></p><p class="c4-note">المجالات حدود تحكم للتجربة فقط. الحركة بطيئة لتوضيح الطور؛ لا تمثل سرعة التردد الفعلية. الموجات مطَبَّعة على العظمى لكل كمية. عناصر L وC مثالية والمقاومة ثابتة، وπ محسوبة بدقة أعلى من تقريب بعض أمثلة الكتاب.</p></div>`;
- function svg(title,body){return `<svg viewBox="0 0 560 290" role="img" aria-label="${title}">${body}</svg>`;}
- function renderControls(preserveExtra=false){
-  q('.c4-controls').innerHTML=activeSettings().map(s=>`<label class="c4-control" for="${uid}-${s.key}"><span>${s.label}</span><output data-value="${s.key}"></output><input id="${uid}-${s.key}" data-key="${s.key}" aria-label="${s.label} بوحدة ${s.unit}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${values[s.key]}"></label>`).join('');
-  if(!preserveExtra)q('.c4-extra').innerHTML=(mode==='coils'||mode==='capacitors'?'<label>التوصيل <select data-connection aria-label="طريقة التوصيل"><option value="series">توالي</option><option value="parallel">توازي</option></select></label>':'')+(['rlc','power'].includes(mode)?'<button type="button" data-example>مثال الكتاب: VR40 / VL80 / VC50</button>':'')+(mode==='resonance'?`<label><input type="checkbox" data-geometry ${geometry?'checked':''}> احسب L من هندسة الملف</label><button type="button" data-resonance>اضبط تردد المصدر على الرنين</button>`:'')+(Object.hasOwn(values,'phase')?'<button type="button" data-quarter>تقدم ربع دورة</button>':'');
-  update();
- }
- function update(){
-  if(mode==='resonance'&&geometry)values.l=p.solenoidInductance(values.mu*1e-6,values.area*1e-4,values.turns,values.length/100)*1000;
-  for(const s of activeSettings()){const text=`${fmt(values[s.key],3)} ${s.unit}`;q(`[data-value="${s.key}"]`).textContent=text;const input=q(`[data-key="${s.key}"]`);if(s.key==='f'){input.step='any';if(values.f>Number(input.max))input.max=String(values.f*1.2);if(values.f<Number(input.min))input.min=String(values.f*.5);}input.value=String(values[s.key]);input.setAttribute('aria-valuetext',text);}
-  const play=q('[data-play]');play.textContent=running?'إيقاف الحركة':'تشغيل الحركة';play.setAttribute('aria-pressed',String(running));play.disabled=!Object.hasOwn(values,'phase');
-  const v=values,angle=v.phase||0,f=v.f||50;let scene='',reads='',note='',equation='',second=false;
-  if(mode==='wave'||mode==='thermal'){
-   const rms=p.rmsFromPeak(v.peak),instant=p.sinusoid(v.peak,angle);
-   scene=svg('دورة جيبية واحدة والتيار اللحظي',graph([{name:'I / Imax',color:GREEN,fn:a=>v.peak?p.sinusoid(1,a):0},...(mode==='thermal'?[{name:'I² / Imax²',color:ORANGE,fn:a=>v.peak?p.sinusoid(1,a)**2:0}]:[])],angle,p.periodSeconds(f)*1000));
-   reads=read('التيار اللحظي',instant,'A')+read('التيار الفعال',rms,'A')+read('المتوسط الجبري لدورة كاملة',0,'A');
-   if(mode==='wave'){reads+=read('زمن الدورة',p.periodSeconds(f)*1000,'ms')+read('الزمن داخل الدورة',angle/360*p.periodSeconds(f)*1000,'ms');note='النصف الأول موجب والثاني سالب. الإشارة تحدد اتجاه التيار بالنسبة للاتجاه المرجعي. عند تغيير التردد يتغير مقياس الزمن للدورة نفسها.';equation='I = Imax sin(2π f t)';}
-   else{
-    const power=p.resistorHeating(rms,v.r),powerInstant=instant**2*v.r;
-    reads+=read('متوسط القدرة الحرارية',power,'W')+read('القدرة الحرارية اللحظية',powerInstant,'W');
-    const sag=10+power/(20**2/2*100)*40;
-    scene+=svg('تصور تمدد سلك الأميتر الحراري واتزان مؤشره',label(280,28,'تصور تخطيطي بعد استقرار التسخين')+`<path d="M75 95Q280 ${95+sag} 485 95" stroke="${ORANGE}" stroke-width="4" fill="none"/>`+label(75,75,'A')+label(485,75,'B')+line(280,95+sag/2,280,185,PURPLE)+`<circle cx="280" cy="185" r="18" stroke="currentColor" fill="none" stroke-width="2"/>`+arrow(280,185,280+70*Math.sin(rms/15*Math.PI/3),185-70*Math.cos(rms/15*Math.PI/3),GREEN)+label(280,248,'تمدد السلك يحرك مؤشرًا معايرًا','currentColor',12));second=true;
-    note=`تيار مستمر شدته ${fmt(rms)} A يعطي متوسط التسخين نفسه في المقاومة ذاتها. المؤشر الحراري يستقر على القيمة الفعالة، ولا يتتبع إشارة الموجة اللحظية. شكل التمدد توضيحي، ومقياسه غير معاير فيزيائيًا.`;equation='Ieff = Imax/√2 ; Paverage = Ieff² R';
-   }
-  }else if(mode==='coils'||mode==='capacitors'){
-   const coils=mode==='coils',a=coils?p.inductiveReactance(f,v.l1/1000):v.c1*1e-6,b=coils?p.inductiveReactance(f,v.l2/1000):v.c2*1e-6;
-   const equivalent=coils?p.equivalentInductiveReactance([a,b],connection):p.equivalentCapacitance([a,b],connection),impedance=coils?equivalent:p.capacitiveReactance(f,equivalent),current=v.v/impedance;
-   let drawing=label(280,26,`${coils?'ملفان بلا حث متبادل':'مكثفان مثاليان'} — ${connection==='series'?'توالي':'توازي'}`);
-   const component=(x,y)=>coils?coilShape(x-40,y):capShape(x,y);
-   const half=coils?40:20;
-   if(connection==='series'){drawing+=line(60,130,200-half,130)+line(200+half,130,360-half,130)+line(360+half,130,500,130)+component(200,130)+component(360,130)+label(200,85,coils?'L₁':'C₁')+label(360,85,coils?'L₂':'C₂');}
-   else drawing+=line(70,140,130,140)+line(130,80,130,200)+line(430,80,430,200)+line(430,140,500,140)+line(130,80,280-half,80)+line(280+half,80,430,80)+line(130,200,280-half,200)+line(280+half,200,430,200)+component(280,80)+component(280,200)+label(280,49,coils?'L₁':'C₁')+label(280,244,coils?'L₂':'C₂');
-   scene=svg('رسم التوصيل التخطيطي',drawing);reads=read(coils?'المفاعلة المكافئة':'السعة المكافئة',coils?equivalent:equivalent*1e6,coils?'Ω':'μF')+read('مفاعلة المجموعة',impedance,'Ω')+read('التيار الكلي الفعال',current,'A');
-   if(coils){const i1=connection==='series'?current:v.v/a,i2=connection==='series'?current:v.v/b;reads+=read('تيار الملف الأول',i1,'A')+read('تيار الملف الثاني',i2,'A');note=connection==='series'?'تيار الملفين واحد، وجهداهما في الطور نفسه في هذا النموذج فيجمعان عدديًا.':'الجهد نفسه على الملفين؛ يتجمع تيارا الفرعين.';equation=connection==='series'?'XL = XL1 + XL2':'1/XL = 1/XL1 + 1/XL2';}
-   else{const effectiveQ=p.capacitorCharge(equivalent,v.v),v1=connection==='series'?effectiveQ/a:v.v,v2=connection==='series'?effectiveQ/b:v.v;reads+=read('جهد المكثف الأول الفعال',v1,'V')+read('جهد المكثف الثاني الفعال',v2,'V');note=connection==='series'?'في التوالي شحنة كل مكثف مساوية لشحنة المجموعة في كل لحظة؛ الجهود متفقة في الطور في هذا النموذج، ومجموع الجهدين الفعالين يساوي جهد المصدر الفعال.':'في التوازي يتساوى الجهد على المكثفين وتكون شحنة المجموعة مجموع شحنتيهما في كل لحظة. الجهود والتيار المعروضة قيم فعالة.';equation=connection==='series'?'1/Ceq = 1/C1 + 1/C2':'Ceq = C1 + C2';}
-  }else if(mode==='lc'){
-   const state=p.lcCycle(angle),f0=p.resonantFrequency(v.l/1000,v.c*1e-6),polarity=state.chargeFraction>1e-10?'+':state.chargeFraction< -1e-10?'−':'0',opposite=polarity==='+'?'−':polarity==='−'?'+':'0';
-   let drawing=label(280,25,'مكثف مشحون أولًا؛ دائرة LC مثالية معزولة')+line(90,80,90,210)+line(90,80,210,80)+line(290,80,470,80)+line(470,80,470,125)+line(450,125,490,125,BLUE,3)+line(450,165,490,165,BLUE,3)+line(470,165,470,210)+line(90,210,470,210)+coilShape(210,80)+label(508,129,polarity,BLUE,20)+label(508,169,opposite,BLUE,20);
-   if(Math.abs(state.dischargeCurrentFraction)>1e-8)drawing+=state.dischargeCurrentFraction>0?arrow(350,80,300,80,GREEN):arrow(300,80,350,80,GREEN);
-   drawing+=label(280,251,'السهم: اتجاه التيار أثناء تفريغ اللوح الموجب أولًا','currentColor',12);
-   scene=svg('تبادل الشحنة والتيار في LC',drawing)+svg('شحنة المكثف والتيار على دورة',graph([{name:'q / qmax',color:BLUE,fn:a=>p.lcCycle(a).chargeFraction},{name:'I / Imax',color:GREEN,fn:a=>p.lcCycle(a).dischargeCurrentFraction}],angle,1000/f0));second=true;
-   reads=read('تردد الاهتزاز',f0,'Hz')+read('شحنة اللوح الموجب أولًا q/qmax',state.chargeFraction)+read('التيار I/Imax',state.dischargeCurrentFraction)+read('موضع الطاقة',state.electricEnergyFraction<1e-10?'مغناطيسية بالكامل':state.magneticEnergyFraction<1e-10?'كهربية بالكامل':'في المجالين معًا');
-   note='عند البداية تكون الشحنة أعظمية والتيار صفرًا؛ بعد ربع دورة تفرغ الشحنة ويبلغ التيار أعظمية؛ بعد نصف دورة تنعكس القطبية. الرسم مثالي بلا فقد، بينما مقاومة الأسلاك في الواقع تبدد الطاقة تدريجيًا.';equation='f0 = 1/(2π√LC)';
-  }else{
-   let r=v.r||0,reactL=0,reactC=0;
-   if(mode==='inductor'){r=0;reactL=p.inductiveReactance(f,v.l/1000);}else if(mode==='capacitor'){r=0;reactC=p.capacitiveReactance(f,v.c*1e-6);}else if(mode==='resonance'){reactL=p.inductiveReactance(v.f,v.l/1000);reactC=p.capacitiveReactance(v.f,v.c*1e-6);}else{reactL=v.xl||0;reactC=v.xc||0;}
-   const result=p.acSeries({voltageRmsV:v.v,resistanceOhm:r,inductiveOhm:reactL,capacitiveOhm:reactC});
-   const current=p.sinusoid(p.peakFromRms(result.currentRmsA),angle-result.phaseDegrees),instantV=p.sinusoid(p.peakFromRms(v.v),angle);
-   const traces=[{name:'V / Vmax',color:BLUE,fn:a=>v.v?p.sinusoid(1,a):0},{name:'I / Imax',color:GREEN,fn:a=>v.v?p.sinusoid(1,a-result.phaseDegrees):0}];
-   if(mode==='power')traces.push({name:'VI / (Vmax Imax)',color:ORANGE,fn:a=>v.v?p.sinusoid(1,a)*p.sinusoid(1,a-result.phaseDegrees):0});
-   scene=svg('موجتا الجهد والتيار وفرق الطور',graph(traces,angle,1000/f));
-   reads=read('المعاوقة Z',result.impedanceOhm,'Ω')+read('التيار الفعال',result.currentRmsA,'A')+read('θ: تقدم الجهد عن التيار',result.phaseDegrees,'°')+read('التيار اللحظي',current,'A')+read('الجهد اللحظي',instantV,'V');
-   if(mode==='resonance'){
-    const f0=p.resonantFrequency(v.l/1000,v.c*1e-6),maxI=v.v/r;let d='';
-    for(let step=0;step<=160;step++){const ff=f0*(.2+step/160*1.8),s=p.acSeries({voltageRmsV:v.v,resistanceOhm:r,inductiveOhm:p.inductiveReactance(ff,v.l/1000),capacitiveOhm:p.capacitiveReactance(ff,v.c*1e-6)});const x=45+step/160*480,y=230-(maxI?s.currentRmsA/maxI:0)*170;d+=`${step?'L':'M'}${x.toFixed(2)} ${y.toFixed(2)}`;}
-    const sampleX=45+(v.f/f0-.2)/1.8*480;
-    scene+=svg('منحنى التيار حول الرنين',label(280,23,'التيار الفعال قرب تردد الرنين')+line(45,230,530,230,'currentColor',1)+`<path d="${d}" stroke="${GREEN}" stroke-width="3" fill="none"/>`+line(45+.8/1.8*480,40,45+.8/1.8*480,230,PURPLE,1)+label(45+.8/1.8*480,255,`f₀=${fmt(f0)} Hz`,PURPLE)+label(80,276,'المحور: 0.2f₀ إلى 2f₀','currentColor',12)+(sampleX>=45&&sampleX<=525?`<circle cx="${sampleX}" cy="${230-(maxI?result.currentRmsA/maxI:0)*170}" r="6" fill="${ORANGE}"/>`:label(360,60,'تردد المصدر خارج نطاق الرسم',ORANGE,12)));second=true;
-    reads+=read('XL',reactL,'Ω')+read('XC',reactC,'Ω')+read('تردد الرنين f₀',f0,'Hz')+read('التيار عند الرنين',maxI,'A')+read(geometry?'L المحسوب من الهندسة':'L',v.l,'mH');note='الخط البنفسجي يحدد تردد الرنين. الزر يضبط تردد المصدر بدقة؛ عنده XL=XC وZ=R. تغيير L أو C يغير مكان القمة. يستخدم التوليف هذه الفكرة لاختيار تردد محطة.';
-    if(geometry)note+=' تحسب L من μAN²/ℓ بعد تحويل cm² إلى m² وcm إلى m وμH/m إلى H/m. عند ثبات الباقي، مضاعفة عدد اللفات تجعل L أربعة أمثالها وتخفض تردد الرنين للنصف. النفاذية μ مطلقة، وليست النفاذية النسبية.';
-   }else if(['rl','rc','rlc','power'].includes(mode)){
-    scene+=svg('متجهات الجهد الفعالة',phasor(result.resistorVoltageRmsV,result.inductorVoltageRmsV,result.capacitorVoltageRmsV));second=true;
-    reads+=read('VR الفعال',result.resistorVoltageRmsV,'V')+read('VL الفعال',result.inductorVoltageRmsV,'V')+read('VC الفعال',result.capacitorVoltageRmsV,'V')+read('معامل القدرة cosθ',result.powerFactor)+read('القدرة المتوسطة المستهلكة',result.averagePowerW,'W');
-    note=`جهود العناصر متجهات فعالة في المخطط. ${result.phaseDegrees>0?'الدائرة حثية؛ الجهد يتقدم التيار.':result.phaseDegrees<0?'الدائرة سعوية؛ الجهد يتأخر عن التيار.':'الجهد والتيار متفقان في الطور.'} الموجة تستخدم الجهد مرجعًا، والمخطط يستخدم التيار مرجعًا. القيمتان اللحظيتان تطابقان نفس اللحظة.`;
-    if(mode==='power'){reads+=read('حاصل Veff Ieff',v.v*result.currentRmsA,'VA')+read('القدرة اللحظية VI',instantV*current,'W');note+=' الجزء السالب من القدرة اللحظية يمثل طاقة تعود للمصدر؛ المتوسط المستهلك يخص المقاومة.';}
-   }else{const reactance=mode==='inductor'?reactL:mode==='capacitor'?reactC:r;reads+=read(mode==='inductor'?'XL':mode==='capacitor'?'XC':'R',reactance,'Ω')+read('القدرة المتوسطة',result.averagePowerW,'W');if(mode==='capacitor')reads+=read('شحنة اللوح المرجعي اللحظية Q',p.capacitorCharge(v.c*1e-6,instantV)*1e6,'μC');note=mode==='resistor'?'في المقاومة يتفق الجهد والتيار في الطور، والقدرة المتوسطة Ieff²R.':mode==='inductor'?'في ملف مثالي عديم المقاومة يتقدم الجهد التيار ٩٠°. زيادة التردد أو L تزيد المفاعلة وتقلل التيار عند ثبات الجهد.':'في مكثف مثالي يتقدم التيار الجهد ٩٠°. يتكرر الشحن والتفريغ دون عبور شحنات عبر العازل؛ زيادة f أو C تقلل XC. الشحنة اللحظية Q=C×V اللحظي، وإشارتها تدل على قطبية اللوح المرجعي.';}
-   equation=mode==='resonance'?'f₀ = 1/(2π√LC) ; L = μ A N²/ℓ ; XL = XC at f₀':'Z = √(R²+(XL−XC)²) ; θ = atan((XL−XC)/R) ; Ieff = Veff/Z';
-  }
-  q('.c4-scene').innerHTML=scene;q('.c4-scene').classList.toggle('has-second',second);q('.c4-readings').innerHTML=reads;q('.c4-observation').textContent=note;q('.c4-equation').textContent=equation;
-  // Rapid animation must not generate continuous screen-reader announcements.
-  q('.c4-readings').setAttribute('aria-live',running?'off':'polite');
- }
- function handle(event){const t=event.target;if(t.matches('[data-mode]')){mode=t.value;resetValues();renderControls();}else if(t.matches('[data-key]')){values[t.dataset.key]=Number(t.value);if(t.dataset.key==='phase')running=false;update();}else if(t.matches('[data-connection]')){connection=t.value;update();}else if(t.matches('[data-geometry]')){geometry=t.checked;if(!geometry)values.l=200;renderControls(true);}}
- function click(event){const t=event.target;if(t.closest('[data-reset]')){resetValues();renderControls();}else if(t.closest('[data-play]')){running=!running;lastTime=0;update();}else if(t.closest('[data-quarter]')){running=false;values.phase=(Math.floor(values.phase/90)*90+90)%360;update();}else if(t.closest('[data-example]')){values={v:50,r:20,xl:40,xc:25,phase:0};update();}else if(t.closest('[data-resonance]')){values.f=p.resonantFrequency(values.l/1000,values.c*1e-6);const input=q('[data-key="f"]');input.step='any';if(values.f>Number(input.max))input.max=String(values.f*1.2);if(values.f<Number(input.min))input.min=String(values.f*.5);update();}}
- function animate(time){if(disposed)return;if(running&&container.isConnected&&time-lastTime>70){const delta=lastTime?Math.min(time-lastTime,200):0;lastTime=time;values.phase=(values.phase+delta*.09)%360;update();}frame=requestAnimationFrame(animate);}
- container.addEventListener('input',handle);container.addEventListener('change',handle);container.addEventListener('click',click);renderControls();frame=requestAnimationFrame(animate);
- return()=>{disposed=true;cancelAnimationFrame(frame);container.removeEventListener('input',handle);container.removeEventListener('change',handle);container.removeEventListener('click',click);};
+ const requested=options.mode||options.lesson?.simulation?.mode||'rlc';
+ const mode=modes.some(([id])=>id===requested)?requested:'rlc';
+ const mount=mode==='wave'?mountACWaveBench:mode==='thermal'?mountThermalAmmeterBench:mode==='lc'?mountLCBench:['coils','capacitors'].includes(mode)?mountACNetworkBench:mountACCircuitBench;
+ const dispose=mount(container,{...options,mode}),uid=`c4-bench-mode-${++serial}`;
+ container.insertAdjacentHTML('afterbegin',`<label for="${uid}" dir="rtl" style="display:grid;gap:6px;padding:12px;font-size:13px">تجربة الفصل<select id="${uid}" data-mode aria-label="اختيار تجربة الفصل الرابع" style="font:inherit;max-width:100%;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px">${modes.map(([id,title])=>`<option value="${id}"${mode===id?' selected':''}>${title}</option>`).join('')}</select></label>`);
+ return dispose;
 }
-

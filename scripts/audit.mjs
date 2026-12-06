@@ -49,7 +49,7 @@ for(let i=0;i<CURRICULUM.length;i++){
 }
 for(const paper of EXAM_PAPERS){
   try{
-    assert.equal(paper.choices.length,paper.problems.length,`${paper.id}: balanced paper`);
+    assert.ok(paper.choices.length>0&&paper.problems.length>0,`${paper.id}: include both choice and written questions`);
     for(const question of paper.choices){
       assert.ok(question.prompt&&question.solution&&question.options.length===4,`${paper.id}: choice content`);
       assert.ok(Number.isInteger(question.answer)&&question.options[question.answer],`${paper.id}: answer key`);

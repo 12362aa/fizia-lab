@@ -1,0 +1,44 @@
+.rms-circuit.rms-apparatus { background:#182e31; color:#edf4e9; border-color:#647f7c; }
+.rms-circuit.rms-apparatus h4 { color:#edf4e9; }
+.rms-circuit.rms-apparatus svg { color:#edf4e9; }
+.rms-circuit.rms-apparatus svg text { fill:#edf4e9; }
+.rma-board { fill:#1d3638; stroke:#708f87; }
+.rma-base { fill:#344d4c; stroke:#77928a; }
+.rma-wire { fill:none; stroke:#adc8bc; stroke-width:5; stroke-linejoin:round; }
+.rma-flow { fill:none; stroke:#f5cc7a; stroke-width:3; stroke-dasharray:7 13; animation:rma-current 1.5s linear infinite; }
+.rma-flow.is-reversed { animation-direction:reverse; }
+.rma-current-arrow { fill:none; stroke:#f5cc7a; stroke-width:3; }
+.rma-support { fill:#94a7a0; stroke:#c4d5ca; }
+.rma-shadow { fill:#071b1d; opacity:.5; }
+.rma-heater-wire { stroke:#b67442; fill:none; stroke-width:4; }
+.rma-heater-glow { stroke:#ffae50; fill:none; stroke-width:6; filter:drop-shadow(0 0 4px #ff963a); }
+.rms-circuit.rms-apparatus svg .rma-small { font:13px Tahoma,Arial,sans-serif; }
+.rms-circuit.rms-apparatus svg .rma-value { font:700 19px Arial,sans-serif; }
+.rma-screen,.rma-monitor { fill:#102326; stroke:#94aaa0; }
+.rms-circuit.rms-apparatus svg .rma-digits { fill:#d8f2bb; font:700 17px Arial,sans-serif; }
+.rma-source-symbol { stroke:#162f2e; fill:none; stroke-width:3; }
+.rma-knob-hit { fill:transparent; cursor:ns-resize; touch-action:none; }
+.rma-knob { fill:#2a4548; stroke:#afc7bd; stroke-width:2; pointer-events:none; }
+.rma-knob-line { stroke:#ffe6a7; stroke-width:3; pointer-events:none; }
+[data-rms-knob]:focus-visible { outline:none; }
+[data-rms-knob]:focus-visible .rma-knob-hit { stroke:#ffe6a7; stroke-width:3; }
+.rma-positive { fill:#d58466; stroke:#edb996; stroke-width:2; }
+.rma-negative { fill:#638fa8; stroke:#a4c6d3; stroke-width:2; }
+.rma-heat-readout { padding:.7rem 1rem; border-top:1px solid #617c74; display:grid; grid-template-columns:1fr auto; gap:.4rem; align-items:center; }
+.rma-heat-readout span { font-size:.82rem; }
+.rma-heat-readout strong { color:#f7d290; font-size:1.2rem; }
+.rma-energy-track { grid-column:1/-1; height:15px; background:#0c2225; border:1px solid #8ca99d; border-radius:5px; overflow:hidden; direction:ltr; }
+.rma-energy-track i { display:block; height:100%; background:#f2b56e; }
+.rms-view-options { margin:.7rem 0; justify-content:flex-start; }
+.rms-bench .rms-apparatus-note { margin:.7rem 0; font-size:.88rem; color:var(--ink-soft); }
+.rms-heat-comparison { padding:1rem; margin:.8rem 0; background:var(--surface-soft); border:1px solid var(--line); border-radius:14px; }
+.rms-heat-comparison h4 { margin:0 0 .5rem; }.rms-heat-comparison p { margin:.3rem 0 .9rem; font-size:.88rem; line-height:1.7; }
+.rms-heat-row { display:grid; grid-template-columns:92px minmax(0,1fr) 90px; gap:.6rem; align-items:center; margin:.8rem 0; }
+.rms-heat-row strong { font-size:.86rem; }.rms-heat-row output { font:bold 1rem Arial,sans-serif; text-align:end; color:var(--accent); }
+.rms-common-energy-track { height:18px; background:var(--surface); border:1px solid var(--line); border-radius:4px; overflow:hidden; direction:ltr; }
+.rms-common-energy-track i { display:block; height:100%; background:var(--accent); }.rms-heat-row:nth-of-type(2) .rms-common-energy-track i { background:#b87820; }
+.rms-heat-comparison small { display:block; color:var(--ink-soft); font-size:.8rem; line-height:1.7; }
+@media(max-width:400px){.rms-heat-row{grid-template-columns:1fr auto;gap:.4rem}.rms-common-energy-track{grid-row:2;grid-column:1/-1}.rms-heat-row output{grid-column:2;grid-row:1}}
+.rms-motion-paused .rma-flow { animation-play-state:paused; }
+@keyframes rma-current { to { stroke-dashoffset:-40; } }
+@media (prefers-reduced-motion:reduce) { .rma-flow { animation:none; } }

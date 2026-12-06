@@ -1,5 +1,6 @@
 import { installReview } from './review.js';
 import { detailedRevision, renderRevisionTopic } from './chapter-revision.js';
+import { bindLabFocus } from './lab-focus.js';
 
 const DEFAULT_CHAPTERS = [
   { id: 'chapter-1', title: 'التيار الكهربي وقانون أوم وقانونا كيرتشوف', unit: 1, status: 'under-review' },
@@ -160,7 +161,9 @@ function renderSimulation(chapter) {
       try {
         const module = await import(`./simulations/chapter${number}.js`);
         if (mount.isConnected) {
-          disposeSimulation = module[`mountChapter${number}Simulation`](mount, { mode: sim?.mode, lesson: chapter });
+          const disposeLab = module[`mountChapter${number}Simulation`](mount, { mode: sim?.mode, lesson: chapter });
+          const disposeFocus = bindLabFocus(mount, chapter.title);
+          disposeSimulation = () => { disposeFocus(); disposeLab?.(); };
           mount.addEventListener('change', (event) => {
             if (!event.target.matches('select[data-mode], select.lab-mode, #c3-mode, #c6-mode')) return;
             const index = chapter.lessons.findIndex((entry) => entry.simulation?.mode === event.target.value);
@@ -365,7 +368,7 @@ function route() {
     const match = hash.match(/^lesson-(.+)-(\d+)$/);
     if (match) {
       const chapter = chapterData.find((item) => item.id === match[1]);
-      const lesson = chapter?.lessons[Number(match[2]) - 1];
+      const lesson = chapter?.lessons?.[Number(match[2]) - 1];
       if (chapter && lesson) renderChapter(chapter, lesson);
     }
   }

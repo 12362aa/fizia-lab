@@ -1,0 +1,59 @@
+.lab-focus-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: .7rem .8rem;
+  border-bottom: 1px solid var(--line);
+}
+.lab-focus-open { overflow: hidden; }
+.lab-focus-dialog {
+  width: min(1560px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 90px #0007;
+  overflow: hidden;
+}
+.lab-focus-dialog[open] { display: flex; flex-direction: column; }
+.lab-focus-dialog::backdrop { background: #071b21c9; }
+.lab-focus-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.lab-focus-heading strong { font-size: 1.08rem; }
+.lab-focus-heading button { flex-shrink: 0; }
+.lab-focus-body { overflow: auto; overscroll-behavior: contain; padding: 1rem; min-height: 0; }
+.lab-focus-body .sim-mount { width: 100%; min-width: 0; }
+.lab-focus-body .circuit-lab { max-width: none; }
+.lab-focus-body .circuit-stage { max-width: 100%; }
+@media (min-width: 1000px) {
+  /* Keep a complete apparatus in view without stretching its drawing ratio. */
+  .lab-focus-body :is(.circuit-stage, .ib-stage, .gb-scroll, .eb-scroll, .tb-stage, .tr-stage, .ta-stage, .motor-stage, .acb-circuit, .acn-stage, .lc-stage, .rod-stage, .c3-faraday-visual, .torque-apparatus, .torque-plan) > svg[role="img"] {
+    max-height: 70dvh;
+  }
+}
+@media (min-width: 1100px) {
+  .lab-focus-body .circuit-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .lab-focus-dialog {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .lab-focus-heading { padding: .6rem; gap: .5rem; }
+  .lab-focus-heading strong { font-size: .95rem; line-height: 1.5; }
+  .lab-focus-heading button { font-size: .85rem; padding: .5rem; }
+  .lab-focus-body { padding: .6rem; }
+}

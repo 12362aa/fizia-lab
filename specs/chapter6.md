@@ -2,7 +2,7 @@
 
 ## المصدر وحالة المطابقة
 
-روجعت صور الكتاب الرسمي 2026/2027 بصريًا، PDF128–139 = ص122–133، في 3 ديسمبر 2026. المرجع الحاكم: [كتاب الوزارة العربي](https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Physics_Arabic_Sec3.pdf). المراجع الخارجية السابقة: OpenStax [نموذج بور للهيدروجين](https://openstax.org/books/university-physics-volume-3/pages/6-4-bohrs-model-of-the-hydrogen-atom)، و[محاضرة MIT في الكم](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/f928b8dce3d6a218fddda9617c5eb4f2_MIT8_04S16_LecNotes3.pdf). لم تُنجز بعد مقارنة مستقلة من مصدرين لكل علاقة أو قسم الأشعة السينية؛ لا تضع حالة «موثق ومراجع» قبل ذلك.
+روجعت صور الكتاب الرسمي 2026/2027 بصريًا، PDF128–139 = ص122–133، في 3 ديسمبر 2026. المرجع الحاكم: [كتاب الوزارة العربي](https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Physics_Arabic_Sec3.pdf). المراجع الخارجية السابقة: OpenStax [نموذج بور للهيدروجين](https://openstax.org/books/university-physics-volume-3/pages/6-4-bohrs-model-of-the-hydrogen-atom)، و[محاضرة MIT في الكم](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/f928b8dce3d6a218fddda9617c5eb4f2_MIT8_04S16_LecNotes3.pdf). أكملت مراجعة المصادر السابقة في `modern-source-verification.md` مضاهاة العلاقات والمطياف والأشعة السينية بمصدرين مستقلين لكل مجموعة مع حدودها. أعيدت مشاهدة صور PDF128–139 كاملة في6ديسمبر2026؛ لا يعاد ادعاء قراءة خارجية جديدة لم تحدث.
 
 ## قائمة الدروس المؤكدة
 
@@ -60,4 +60,4 @@
 
 - مخطط ص125 يطبع `E₂≈−3.39 eV` بينما صيغة الفصل تعطي −3.4؛ تُعرض القيم من الصيغة مع تقريب معلن. لا تُستخرج أطوال موجية عالية الدقة من مستويات مقربة على منزلتين.
 - لا توجد أمثلة حسابية محلولة في نهاية الفصل؛ حالات الاختبار العددية أعلاه مشتقة من علاقاته الموثقة، وليست ادعاءً بأنها مسائل كتاب محلولة.
-- لم تُنفذ أو تُختبر محاكاة لهذا الفصل ضمن هذه المهمة؛ التحقق الثاني والثالث ما زالا مطلوبين.
+- تحديث6ديسمبر2026: أُعيد بناء ستة أوضاع حية في `spectra-bench.js` وربطها من `chapter6.js`؛ الحسابات النقية القائمة محفوظة. نجحت9اختبارات خاصة و20مجموعة متصفح ثم3فحوص حواف، مع مشاهدة الصور. التفاصيل والبصمات في `tmp/chapter6-completion-handoff.md` وجرد `chapter6-coverage.md`؛ يبقى قبول أحمد المرئي العام منفصلًا وحالة الدروس `draft`.

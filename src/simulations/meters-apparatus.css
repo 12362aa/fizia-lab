@@ -1,0 +1,142 @@
+.meter-apparatus-console { --ma-copper: #ffc58a; }
+.meter-apparatus-console .meter-workspace { background: #152729; align-items: stretch; }
+.meter-apparatus-console .meter-instrument {
+  background: linear-gradient(150deg,#293e40,#142324 70%); border: 1px solid #46605d;
+  border-radius: 18px; margin: 1rem; align-self: center; box-shadow: 0 15px 20px #07151880,inset 0 2px 1px #c2ddd224;
+}
+.meter-apparatus-console .meter-face-frame { max-width: 430px; }
+.meter-apparatus-console .meter-dial-case { fill: #3e5354; stroke: #8daba3; }
+.meter-apparatus-console .meter-dial-glass { fill: #eeeedd; }
+.meter-apparatus-console .meter-face-readout { margin: 0 .5rem; background:#122223; }
+.meter-posts { display:flex; align-items:center; justify-content:space-around; padding:.9rem; color:#b8ccc7; font-size:.8rem; }
+.meter-posts > span { width: 28px; height:28px; display:grid; place-items:center; border-radius:50%; font:bold 20px Arial,sans-serif; box-shadow:0 2px 0 #020707,inset 0 0 0 4px #071616; }
+.meter-posts .is-positive { background:#c67657; color:#fff1d7; border:2px solid #e8a87b; }
+.meter-posts .is-negative { background:#4f7f9a; color:#d5f1ff; border:2px solid #92c0d9; }
+.meter-apparatus-console .circuit-stage { position:relative; align-self:center; overflow:hidden; }
+.meter-apparatus-console .circuit-board-svg { display:block; width:100%; }
+.ma-shadow { fill:#071213; opacity:.5; }
+.ma-yoke { fill:url(#ma-metal); stroke:#a7b9b3; stroke-width:2; }
+.ma-pole { stroke-width:2; }
+.ma-north { fill:#a9574d; stroke:#e0a394; }
+.ma-south { fill:#48728d; stroke:#93c6db; }
+.ma-pole-letter { fill:#f3f5df; font:bold 28px Arial,sans-serif; }
+.ma-edge { fill:none; stroke:#e7f3ec; opacity:.35; stroke-width:2; }
+.ma-core path,.ma-core ellipse { fill:url(#ma-metal); stroke:#a6bcbc; stroke-width:1.5; }
+.ma-core ellipse { fill:#9aafac; }
+.ma-gap-lines { stroke:#9ee8dd; stroke-width:2; opacity:.6; }
+.ma-axis { stroke:#b7c9bd; stroke-width:3; }
+.ma-frame { fill:none; stroke:url(#ma-copper); stroke-width:2; stroke-linejoin:round; }
+.ma-spring-pair { fill:none; stroke:#e2bd77; stroke-width:2; }
+.ma-bearing { fill:#d0af77; stroke:#f9dca3; stroke-width:2; }
+.ma-scale { fill:#ece6c8; stroke:#a7ae99; stroke-width:2; }
+.ma-tick { stroke:#3b4a43; stroke-width:1.7; }
+.ma-scale-zero { fill:#263e34; font:700 16px Arial,sans-serif; }
+.ma-coupled-pointer { stroke:#d8e9df; stroke-width:4; stroke-linecap:round; }
+.ma-connection { fill:none; stroke:#e3bc86; stroke-width:3; }
+.ma-supply-lead,.ma-return-lead { fill:none; stroke-width:7; stroke-linecap:round; }
+.ma-supply-lead { stroke:#bf775b; }.ma-return-lead { stroke:#6897ac; }
+.ma-current-source > rect:first-child { fill:#334c4c; stroke:#92a99b; stroke-width:2; }
+.ma-current-source > rect:nth-child(2) { fill:#142825; stroke:#718f7d; }
+.ma-current-source .ma-label { font-size:17px; }
+.ma-current-source .ma-numeric { font-size:17px; fill:#def6bd; }
+.ma-source-switch { position:absolute; left:13.3%; top:31.5%; transform:translate(-50%,-50%); min-width:48px; min-height:26px; color:#f2e7c7; background:#274642; border:1px solid #99b3a6; border-radius:5px; font:700 .7rem Tajawal,Arial,sans-serif; cursor:pointer; }
+.ma-current-tag { fill:#e3eee2; font:700 22px Arial,sans-serif; }
+.ma-label { fill:#dde6d9; font:700 20px Tajawal,Arial,sans-serif; direction:rtl; }
+.ma-caption { fill:#dce8dc; font:500 21px Tajawal,Arial,sans-serif; direction:rtl; }
+.ma-leader { stroke:#9eaea9; fill:none; stroke-width:1.5; }
+.ma-plaque rect { fill:#172a2c; stroke:#6b8982; }
+.ma-plaque text { fill:#dbe5d7; font:700 18px Tajawal,Arial,sans-serif; direction:rtl; }
+.ma-screw circle { fill:#738a85; stroke:#adc0b5; }.ma-screw path { stroke:#203530; stroke-width:2; }
+.ma-open-case { fill:#233b3d; fill-opacity:.8; stroke:#8da19a; stroke-width:2; }
+.ma-resistor > path:first-child { fill:none; stroke:#c6beb0; stroke-width:5; }
+.ma-resistor rect { fill:url(#ma-ceramic); stroke:#d8cda8; stroke-width:2; }
+.ma-resistor > path:not(:first-child) { stroke:#876e4b; fill:none; stroke-width:3; }
+.ma-numeric { fill:#edf0da; font:700 20px Arial,sans-serif; }
+.ma-switch-lever { fill:none; stroke:#dcbf83; stroke-width:6; stroke-linecap:round; }
+.ma-cell > rect:first-child { fill:url(#ma-battery); stroke:#e0bc7c; stroke-width:2; }
+.ma-cell > rect:nth-child(2) { fill:#c9d1bd; }
+.ma-cell text { fill:#172d29; font-weight:700; }
+.ma-adjuster circle:first-child { fill:#17272a; stroke:#9baca1; stroke-width:2; }
+.ma-adjuster circle:nth-child(2) { fill:#354e4d; stroke:#55736a; stroke-width:3; }
+.ma-adjuster path { stroke:#ffe4a9; stroke-width:3; }
+.ma-probe { stroke:#c8d4c9; fill:none; stroke-width:5; }
+.ma-probe rect { fill:#c37654; stroke:#edb78c; stroke-width:2; }
+.ma-probe rect:last-child { fill:#507e97; stroke:#a4cada; }
+.ma-part-selector { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; padding:.85rem; background:#1c3031; }
+.ma-stage-help { margin:0; padding:.6rem 1rem; color:#c5d8cd; background:#1b3031; font-size:.83rem; line-height:1.8; }
+.ma-stage-help .small-button { margin-inline:.4rem; }
+.ma-scene-zoom { display:none; }
+.ma-part-explanation { padding:.75rem 1rem; color:#e0ebe0; background:#203536; border-top:1px solid #465f5c; }
+.ma-part-explanation strong { color:#f3cd98; }.meter-apparatus-console .ma-part-explanation p { color:#dbe9df; margin:.35rem 0 0; line-height:1.7; font-size:.93rem; }
+.meter-lab .ma-stage-help { color:#c5d8cd; }
+.ma-conversion-control { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.5rem 1rem; padding:.75rem; direction:rtl; border-top:1px solid #48615b; background:#1b3031; }
+.ma-conversion-control span { color:#dce8dc; font-size:.82rem; line-height:1.8; }
+.ma-part-switch { position:static; background:#203d3b; border:1px solid #a3b5a4; color:#f1ecd5; border-radius:6px; font:700 .84rem Tajawal,Arial,sans-serif; padding:.5rem .85rem; cursor:pointer; min-width:100px; min-height:44px; white-space:nowrap; }
+.ma-knob-hit { position:absolute; left:64.34%; top:20%; width:max(44px,7%); aspect-ratio:1; transform:translate(-50%,-50%); background:transparent; border:0; border-radius:50%; cursor:ns-resize; touch-action:none; }
+.ma-knob-hit:focus-visible { outline:3px solid #ffc986; outline-offset:2px; background:#ffe0a121; }
+.ma-part-switch:focus-visible { outline:3px solid #ffc986; outline-offset:2px; }
+.ma-balance { color:#dbe9df; padding:.8rem 1rem; border-block-start:1px solid #48615b; background:#1a3030; }
+.meter-apparatus-console .ma-balance p { color:#dbe9df; display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; margin:.5rem 0 0; line-height:1.7; }
+.ma-balance small { display:block; color:#bed1c6; margin-top:.5rem; }
+.ma-balance-bar { height:15px; display:flex; direction:ltr; margin-top:.6rem; background:#0b1f20; border-radius:4px; overflow:hidden; outline:1px solid #66847c; }
+.ma-balance-bar span { background:#e5ac72; }.ma-balance-bar span+span { background:#7cbfbc; }
+.ma-assembly[data-ma-part="coil"] [data-ma-highlight="coil"],
+.ma-assembly[data-ma-part="springs"] [data-ma-highlight="springs"],
+.ma-assembly[data-ma-part="pointer"] [data-ma-highlight="pointer"] { filter:drop-shadow(0 0 4px #ffcb70); }
+.ma-assembly[data-ma-part="core"] [data-ma-highlight="core"] { filter:drop-shadow(0 0 6px #d4f3d8); }
+.ma-assembly[data-ma-part="field"] .ma-gap-lines { stroke:#c6fff6; opacity:1; stroke-width:4; }
+.ma-assembly [data-ma-highlight] { cursor:pointer; }
+.ma-assembly.is-compact .ma-plaque,.ma-assembly.is-compact .ma-scale-zero { display:none; }
+@container (min-width: 640px) {
+  .meter-apparatus-console .meter-workspace { grid-template-columns:minmax(250px,.8fr) minmax(0,1.6fr); }
+}
+@container (max-width: 480px) {
+  .ma-scene-zoom { display:flex; gap:.5rem; justify-content:center; padding:.5rem; background:#1c3031; }
+  .meter-apparatus-console .meter-instrument { margin:.7rem; }
+  .meter-apparatus-console .meter-workspace { grid-template-columns:1fr; }
+  .meter-apparatus-console .circuit-stage { overflow-x:auto; }
+  .meter-lab .meter-apparatus-console .circuit-stage .circuit-board-svg { min-width:0; }
+  .meter-lab.ma-detail .meter-apparatus-console .circuit-stage .circuit-board-svg { min-width:540px; }
+  .meter-lab:not(.ma-detail) .meter-apparatus-console :is(.ma-knob-hit,.ma-source-switch) { display:none; }
+  .ma-conversion-control { position:sticky; left:0; width:100%; }
+  .meter-lab.ma-detail .meter-apparatus-console .ma-knob-hit { left:347px; }
+  .meter-lab.ma-detail .meter-apparatus-console .ma-source-switch { left:72px; }
+  .ma-part-selector { gap:.35rem; padding:.6rem; }
+  .ma-part-selector .small-button { font-size:.78rem; padding:.4rem .5rem; }
+}
+@media (prefers-reduced-motion:reduce) { .meter-apparatus-console * { scroll-behavior:auto; } }
+
+/* Device bodies reopened by the owner's 6 December visual review. */
+.ma-real-instrument .ma-shadow { opacity:.18; }
+.ma-real-instrument .ma-yoke { fill:url(#ma-case-real); stroke:#9bb1ae; }
+.ma-real-instrument .ma-north { fill:#b96c57; stroke:#efb094; }
+.ma-real-instrument .ma-south { fill:#4a7c99; stroke:#a1cfdf; }
+.ma-real-instrument .ma-axis { stroke:#e5c58b; }
+.ma-real-instrument .ma-coupled-pointer { stroke:#ad3f2f; }
+.ma-real-instrument .ma-tick { stroke:#344439; }
+.ma-real-instrument .ma-scale { stroke:#d3cda8; }
+:root .ma-real-scene .ma-real-scale-label { fill:#293e36; font:700 14px Arial,sans-serif; }
+.ma-real-instrument .ma-frame { stroke-width:2.7; }
+.ma-real-scene .ma-current-source > rect { fill:#354f59; stroke:#9cb2b3; stroke-width:2; }
+.ma-real-scene .ma-current-source > rect:nth-of-type(2) { fill:#152b31; stroke:#718f7d; }
+.ma-flexible-lead { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.ma-lead-shadow { stroke:#0b1920; stroke-width:10; transform:translate(0,3px); opacity:.7; }
+.ma-lead-jacket { stroke:#de9774; stroke-width:6; }
+.is-negative .ma-lead-jacket { stroke:#76a6c3; }
+.ma-lead-live { stroke:#f4e1b3; stroke-width:2; stroke-dasharray:3 25; animation:ma-lead-flow 2s linear infinite; }
+.ma-lead-live.is-reversed { animation-direction:reverse; }
+@keyframes ma-lead-flow { to { stroke-dashoffset:-56; } }
+.circuit-paused .ma-lead-live { animation-play-state:paused; }
+.ma-real-scene .ma-knurl { stroke:#9db0b1; stroke-width:2; }
+.ma-real-scene .ma-cell > rect:first-of-type { fill:url(#ma-battery); stroke:#e0bc7c; stroke-width:2; }
+.ma-real-scene .ma-cell > rect:nth-of-type(2) { fill:#c9d1bd; }
+.ma-rebuilt-meter .ma-source-switch { min-height:32px; font-size:.75rem; }
+.ma-rebuilt-meter .ma-knob-hit { width:max(44px,7.2%); }
+@container (max-width:480px) {
+  .ma-rebuilt-meter:not(.ma-detail) .meter-apparatus-console :is(.ma-knob-hit,.ma-source-switch) { display:block; }
+  .ma-rebuilt-meter .ma-source-switch { min-width:44px; min-height:44px; }
+  .ma-rebuilt-meter.ma-detail .meter-apparatus-console .ma-knob-hit { left:366px!important; }
+  .ma-rebuilt-meter.ma-detail .meter-apparatus-console .ma-source-switch { left:68px!important; }
+  .ma-rebuilt-meter .ma-real-scene .ma-caption { font-size:18px; }
+}
+@media (prefers-reduced-motion:reduce) { .ma-lead-live { animation:none; } }

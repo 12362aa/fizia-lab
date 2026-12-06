@@ -1,3 +1,10 @@
+import { CHAPTER3_EXAM_PAPER } from './chapter3-exam-paper.js';
+import { CHAPTER4_EXAM_PAPER } from './chapter4-exam-paper.js';
+import { CHAPTER5_EXAM_PAPER } from './chapter5-exam-paper.js';
+import { CHAPTER6_EXAM_PAPER } from './chapter6-exam-paper.js';
+import { CHAPTER7_EXAM_PAPER } from './chapter7-exam-paper.js';
+import { CHAPTER8_EXAM_PAPER } from './chapter8-exam-paper.js';
+
 const choice = (prompt, options, answer, solution) => ({ prompt, options, answer, solution });
 const part = (prompt, ...criteria) => ({ prompt, criteria });
 const problem = (prompt, parts, figure) => ({ prompt, parts, figure });
@@ -150,7 +157,7 @@ export const EXAM_PAPERS = [
         [part('احسب [[Z]] والتيار الفعّال وحدد طبيعة الدائرة.', '[[Z = √(12² + (25 − 16)²) = 15 Ω]] و[[I = 2 A]].', 'الدائرة حثية لأن [[X_L > X_C]].'),
          part('وصل التردد إلى الرنين وبقي فرق جهد المصدر ثابتًا. ما قيمة التيار، وماذا يحدث لفرق الطور؟', 'عند الرنين [[Z = R]]، إذن [[I = 2.5 A]].', 'فرق الطور بين التيار والجهد الكلي يصبح صفرًا.')]),
       problem('دالة الشغل لمعدن [[2 eV]]، وسقطت عليه فوتونات طاقة الواحد منها [[5 eV]].',
-        [part('احسب أقصى طاقة حركة وجهد الإيقاف.', 'أقصى طاقة حركة = [[5 − 2 = 3 eV]].', 'مقدار جهد الإيقاف [[3 V]].'),
+        [part('احسب أقصى طاقة حركة بوحدتي الإلكترون فولت والجول، علمًا بأن [[1 eV = 1.6×10⁻¹⁹ J]].', 'أقصى طاقة حركة = [[5 − 2 = 3 eV]].', 'بالجول: [[KE_max = 3×1.6×10⁻¹⁹ = 4.8×10⁻¹⁹ J]].'),
          part('تغيّر الضوء إلى فوتونات طاقة كل منها [[1.5 eV]] مع رفع شدة الضوء. توقّع النتيجة وعلّل.', 'لا تنبعث إلكترونات في النموذج الكهروضوئي الوارد في المنهج.', 'طاقة الفوتون أقل من دالة الشغل، وزيادة الشدة لا تزيد طاقة الفوتون.')]),
       problem('في الهيدروجين ينتج خط طوله الموجي [[656.3 nm]] عند الانتقال من [[n = 3]] إلى [[n = 2]].',
         [part('حدد المتسلسلة واحسب فرق طاقة المستويين بالجول. استخدم [[h = 6.625×10⁻³⁴ J·s]] و[[c = 3×10⁸ m/s]].',
@@ -165,4 +172,10 @@ export const EXAM_PAPERS = [
          part('سمّ نوع التقويم واشرح ماذا يتغير عند عكس الدايود.', 'تقويم نصف موجة.', 'يظهر النصف السالب فقط على الحمل بالقطبية المرجعية نفسها.')]),
     ],
   },
+  CHAPTER3_EXAM_PAPER,
+  CHAPTER4_EXAM_PAPER,
+  CHAPTER5_EXAM_PAPER,
+  CHAPTER6_EXAM_PAPER,
+  CHAPTER7_EXAM_PAPER,
+  CHAPTER8_EXAM_PAPER,
 ];

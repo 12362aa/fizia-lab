@@ -4,6 +4,7 @@ import {
 } from '../physics/chapter2.js';
 import { bindLabMotion, circuitRange, circuitToolbar, renderRangeReadings } from './circuit-controls.js';
 import { conversionDiagram, galvanometerDiagram, meterFace, ohmmeterDiagram } from './meter-drawing.js';
+import { conversionApparatus, galvanometerApparatus, meterPartDescriptions, ohmmeterApparatus } from './meter-apparatus.js';
 
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 6, useGrouping: false });
 const format = value => value === Infinity ? '∞' : numbers.format(Math.abs(value) < 1e-10 ? 0 : value);
@@ -16,7 +17,7 @@ const iSub = sub => `<bdi>I<sub>${sub}</sub></bdi>`;
 
 const meterOptions = {
   galvanometer: {
-    views: [['top', 'من أعلى'], ['side', 'مقطع جانبي']],
+    views: [['apparatus', 'الجهاز المجسّم'], ['top', 'من أعلى'], ['side', 'مقطع جانبي']],
     intro: 'مرّر تيارًا في الملف وراقب حركته حول القلب مع المؤشر. اعكس التيار ثم افصل المصدر وقارن مواضع الاتزان.',
     controls: [
       ['current', 'تيار الملف', 'μA', -400, 400, 10, 200],
@@ -24,7 +25,7 @@ const meterOptions = {
     ],
   },
   ammeter: {
-    views: [['internal', 'داخل الجهاز'], ['external', 'توصيل القياس']],
+    views: [['apparatus', 'الجهاز على المنضدة'], ['internal', 'مخطط التحويل'], ['external', 'توصيل القياس']],
     intro: 'أدخل مجزئ التيار وراقب قسمة التيار بين الفرعين. جرّب إدخال الجهاز في مسار الحمل وقارن التيار قبل القياس وبعده.',
     rg: 2, ig: .005, unit: 'A',
     controls: [
@@ -34,7 +35,7 @@ const meterOptions = {
     ],
   },
   voltmeter: {
-    views: [['internal', 'داخل الجهاز'], ['external', 'توصيل القياس']],
+    views: [['apparatus', 'الجهاز على المنضدة'], ['internal', 'مخطط التحويل'], ['external', 'توصيل القياس']],
     intro: 'أوصل المقاومة المضاعفة، وقارن الجهد على الملف بالجهد الكلي. بدّل طرفي الجهاز في دائرة القياس وراقب اتجاه تيار الملف.',
     rg: .1, ig: .001, unit: 'V',
     controls: [
@@ -44,7 +45,7 @@ const meterOptions = {
     ],
   },
   ohmmeter: {
-    views: [['circuit', 'دائرة الأوميتر'], ['display', 'المؤشر والعرض الرقمي']],
+    views: [['apparatus', 'الجهاز على المنضدة'], ['circuit', 'مخطط الأوميتر'], ['display', 'المؤشر والعرض الرقمي']],
     intro: 'لامس طرفَي الأوميتر واضبط المقاومة المتغيرة حتى يصل المؤشر إلى صفر الأوم. بعد الضبط قِس مقاومة أو افتح الطرفين واقرأ التدريجين.',
     controls: [
       ['adjustment', 'مقاومة تصفير الجهاز', 'Ω', 0, OHMMETER.maxAdjustOhm, 5, 1000],
@@ -96,23 +97,34 @@ export function mountMeterBench(container, modes, mode) {
   const signalOwner = new AbortController();
   const { signal } = signalOwner;
   let view = config.views[0][0], power = true, inserted = true, reversed = false, probe = 'open';
-  let drawnView;
+  let drawnView, selectedPart = 'coil';
+  let sceneZoomed = false;
+  let knobDrag;
   let sample, sensitivityLive;
   const samples = [];
   container.innerHTML = `<div class="circuit-lab meter-lab">
     ${circuitToolbar(modes, mode, 'اختيار تجربة الفصل الثاني')}
     <p class="circuit-intro">${config.intro}</p>
-    <div class="circuit-console">
+    <div class="circuit-console meter-apparatus-console">
       <div class="circuit-view-options" role="group" aria-label="منظر جهاز القياس">
         ${config.views.map(([name,label]) => `<button type="button" class="small-button" data-meter-view="${name}">${label}</button>`).join('')}
+      </div>
+      <div class="ma-scene-zoom" role="group" aria-label="حجم مشهد الجهاز">
+        <button type="button" class="small-button" data-meter-scene="overview" aria-pressed="true">الجهاز كامل</button>
+        <button type="button" class="small-button" data-meter-scene="detail" aria-pressed="false">قرّب الأجزاء</button>
       </div>
       <div class="meter-workspace">
         <div class="meter-instrument">
           <div class="meter-face-frame">${meterFace(mode)}</div>
           <div class="meter-face-readout"><strong data-meter-live-value></strong><span data-meter-live-status></span></div>
+          <div class="meter-posts" aria-hidden="true"><span class="is-positive">+</span><small>طرفا الجهاز</small><span class="is-negative">−</span></div>
         </div>
-        <div class="circuit-stage" dir="ltr"></div>
+        <div class="circuit-stage" dir="ltr" tabindex="0" aria-label="مشهد الجهاز؛ يمكن التمرير أفقيًا إذا ضاق العرض"></div>
       </div>
+      <p class="ma-stage-help">حرّك المشهد أفقيًا لرؤية الأطراف. <button type="button" class="small-button" data-meter-center>وسّط الجهاز</button>${ohm ? ' اسحب مقبض الضبط لأعلى أو أسفل، أو ركّز عليه واستخدم الأسهم.' : ''}${!gal ? ' الشرطات تتبع اتجاه التيار الاصطلاحي؛ حركتها توضيحية.' : ''}</p>
+      ${gal ? `<div class="ma-part-selector" role="group" aria-label="استكشف أجزاء الجلفانومتر">
+        ${Object.entries(meterPartDescriptions).map(([key,[title]]) => `<button type="button" class="small-button" data-meter-part="${key}">${title}</button>`).join('')}
+        </div><div class="ma-part-explanation" data-meter-part-explanation></div>` : '<div class="ma-balance" data-meter-balance></div>'}
       <div class="circuit-view-options meter-operations" role="group" aria-label="توصيل جهاز القياس">
         ${buttons(mode).map(([name,label]) => `<button type="button" class="small-button" data-meter-action="${name}">${label}</button>`).join('')}
       </div>
@@ -124,9 +136,9 @@ export function mountMeterBench(container, modes, mode) {
     </div>` : ''}
     <div class="circuit-readings" data-meter-readings></div>
     <p class="circuit-insight" data-meter-note></p>
-    ${gal || ohm ? `<section class="magnetic-notebook meter-notebook" aria-labelledby="meter-notebook-title">
-      <h3 id="meter-notebook-title">${gal ? 'قِس الحساسية من القراءات' : 'دفتر قياس المقاومة'}</h3>
-      <p>${gal ? 'سجّل قراءتين عند نفس الحساسية وقارن تغير الانحراف بتغير التيار.' : 'قارن قيمة المقاومة الموصولة بما يشير إليه التدريج عند تغيير جهد البطارية أو ضبط الصفر.'}</p>
+    <section class="magnetic-notebook meter-notebook" aria-labelledby="meter-notebook-title">
+      <h3 id="meter-notebook-title">${gal ? 'قِس الحساسية من القراءات' : ohm ? 'دفتر قياس المقاومة' : 'قارن الجهاز قبل التحويل وبعده'}</h3>
+      <p>${gal ? 'سجّل قراءتين عند نفس الحساسية وقارن تغير الانحراف بتغير التيار.' : ohm ? 'قارن قيمة المقاومة الموصولة بما يشير إليه التدريج عند تغيير جهد البطارية أو ضبط الصفر.' : 'سجّل الإعداد، ثم افصل مقاومة التحويل أو غيّر المدى أو أدخل الجهاز في دائرة القياس. قارن تيار الملف والقراءة.'}</p>
       <div class="cell-actions">
         <button type="button" class="primary-button" data-meter-action="record">سجّل القراءة</button>
         <button type="button" class="small-button" data-meter-action="clear">امسح القراءات</button>
@@ -135,17 +147,35 @@ export function mountMeterBench(container, modes, mode) {
       ${gal ? '<div class="magnetic-chart" dir="ltr"></div><p data-meter-slope></p>' : ''}
       <table class="circuit-table"><caption>القراءات المسجلة</caption>
         <thead><tr>${(gal ? ['التيار (μA)', 'الانحراف (°)', 'الحساسية (°/μA)']
-          : ['البطارية (V)', 'الطرفان أو المقاومة', 'التيار (μA)', 'ما يشير إليه التدريج']).map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+          : ohm ? ['البطارية (V)', 'الطرفان أو المقاومة', 'التيار (μA)', 'ما يشير إليه التدريج']
+          : ['حالة الجهاز', 'قبل القياس أو الدخل', 'تيار الملف', 'القيمة المقيسة']).map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
         <tbody></tbody>
       </table>
-    </section>` : ''}
+    </section>
   </div>`;
   const lab = container.firstElementChild;
   const q = selector => lab.querySelector(selector);
   const face = q('.meter-face-frame');
   const stage = q('.circuit-stage');
+  lab.classList.toggle('ma-rebuilt-meter',gal||ohm);
+  const compactScene=()=>!sceneZoomed && stage.clientWidth<480;
   const resetMotion = bindLabMotion(lab, signal);
   const fields = Object.fromEntries(controls.map(([name]) => [name, q('#meter-' + name)]));
+
+  function drawApparatus(markup) {
+    const movable = '.ma-frame path, .ma-coupled-pointer';
+    const old = [...stage.querySelectorAll(movable)].map(el=>el.getAttribute('d'));
+    stage.innerHTML = markup;
+    if (lab.classList.contains('circuit-paused') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Short visual interpolation between equilibrium positions, not a model of the response time.
+    [...stage.querySelectorAll(movable)].forEach((el,index)=>{
+      const target=el.getAttribute('d');
+      if (!old[index] || old[index]===target) return;
+      const animation=document.createElementNS('http://www.w3.org/2000/svg','animate');
+      for(const [key,value] of Object.entries({attributeName:'d',from:old[index],to:target,dur:'.28s',fill:'freeze'}))animation.setAttribute(key,value);
+      el.append(animation);animation.beginElement();
+    });
+  }
 
   function paintDial(fraction, limit, value, status) {
     face.style.setProperty('--meter-angle', `${(Math.min(1, Math.max(0, fraction)) * 2 - 1) * 60}deg`);
@@ -161,12 +191,20 @@ export function mountMeterBench(container, modes, mode) {
     sample = sensitivityLive;
     paintDial((angle + 60) / 120, 60, unit(angle, '°'),
       current === 0 ? 'صفر المنتصف' : current > 0 ? 'انحراف يمينًا' : 'انحراف يسارًا');
-    if (drawnView !== view) stage.innerHTML = galvanometerDiagram(view);
+    if (view === 'apparatus') {
+      const compact=compactScene();
+      drawApparatus(galvanometerApparatus(angle,current,selectedPart,compact)
+        + `<button type="button" class="ma-source-switch" style="left:${compact?48.5:12.63}%;top:${compact?81.4:31.4}%" data-meter-source aria-pressed="${power}">${power ? 'افصل' : 'أوصِل'}</button>`);
+    }
+    else if (drawnView !== view) stage.innerHTML = galvanometerDiagram(view);
     stage.style.setProperty('--meter-rotation', `${angle}deg`);
     stage.style.setProperty('--meter-side-width', String(Math.cos(angle * Math.PI / 180)));
     for (const mark of stage.querySelectorAll('[data-meter-current-mark]')) {
       mark.textContent = current === 0 ? '0' : (current > 0) === (mark.dataset.meterCurrentMark === 'left') ? '⊙' : '⊗';
     }
+    const [partTitle,partText] = meterPartDescriptions[selectedPart];
+    q('[data-meter-part-explanation]').innerHTML = `<strong>${partTitle}</strong><p>${partText}</p>`;
+    for (const b of lab.querySelectorAll('[data-meter-part]')) b.setAttribute('aria-pressed', String(b.dataset.meterPart === selectedPart));
     q('[data-meter-readings]').innerHTML = reading('current', 'التيار في الملف', unit(current, 'μA'))
       + reading('angle', 'زاوية الانحراف θ', unit(angle, '°'))
       + reading('sensitivity', 'الحساسية θ/I', unit(v.sensitivity, '°/μA'));
@@ -197,11 +235,27 @@ export function mountMeterBench(container, modes, mode) {
     paintDial(fraction, limit, unit(ammeter || !reversed ? meterValue : -meterValue, dialModeUnit),
       overload ? 'تيار الملف يتجاوز حدّ المدى' : fraction < 0 ? 'قطبية معكوسة، المؤشر عند طرف الصفر'
         : original ? 'المدى الأصلي للجلفانومتر' : 'قراءة الجهاز بعد التحويل');
-    stage.innerHTML = conversionDiagram(mode, {
+    const diagramState = {
       currentA: ammeter ? measured : loaded?.totalA ?? coilA,
       coilA, shuntA, connected: inserted, reversed, loadA: loaded?.loadA,
       volts: loaded ? `${format(loaded.supplyV)} V` : '', loadLabel: `${format(v.load)} Ω`,
-    }, external);
+      addedOhm: ammeter ? ammeterShunt(rg,ig,v.range) : voltmeterMultiplier(rg,ig,v.range),
+      coilOhm: rg, angle: (Math.min(1,Math.max(0,fraction))*2-1)*60,
+    };
+    if(view === 'apparatus') drawApparatus(conversionApparatus(mode,diagramState)
+      + `<div class="ma-conversion-control"><button type="button" class="ma-part-switch ${ammeter ? 'is-shunt' : 'is-multiplier'}" data-meter-part-switch aria-pressed="${inserted}">${inserted ? 'افصل' : 'أوصِل'} ${ammeter ? 'المجزئ' : 'المضاعف'}</button><span>${ammeter ? 'مفتاح فرع المجزئ' : 'توصيل مضاعف الجهد'}: ${inserted ? 'موصّل' : ammeter ? 'مفتوح' : 'متجاوز'}</span></div>`);
+    else stage.innerHTML = conversionDiagram(mode,diagramState,external);
+    const first = ammeter ? Math.abs(coilA) : Math.abs(coilA*rg);
+    const second = ammeter ? Math.abs(shuntA) : Math.abs(coilA*added);
+    const sum = first + second;
+    const share = sum ? first / sum * 100 : 0;
+    q('[data-meter-balance]').innerHTML = `<strong>${ammeter ? 'كيف يتوزّع التيار؟' : 'كيف يتوزّع الجهد؟'}</strong>
+      <div class="ma-balance-bar" role="img" aria-label="حصة الملف ${format(share)} بالمائة، وحصة ${ammeter ? 'المجزئ' : 'المضاعف'} ${sum ? format(100-share) : 0} بالمائة">
+      <span style="width:${share}%"></span><span style="width:${sum ? 100-share : 0}%"></span></div>
+      <p><span>الملف: ${unit(first,ammeter ? 'A' : 'V')}</span><span>${ammeter ? 'المجزئ' : 'المضاعف'}: ${unit(second,ammeter ? 'A' : 'V')}</span></p>
+      <small>${ammeter ? 'طول كل جزء يمثل حصته من تيار الدخل؛ قد تكون حصة الملف صغيرة جدًا.' : 'طول كل جزء يمثل حصته من الجهد الكلي. التيار نفسه يمر في الجزأين.'}</small>`;
+    sample = { cells: [view === 'external' ? 'دائرة القياس' : inserted ? 'مقاومة التحويل موصّلة' : 'مقاومة التحويل مفصولة',unit(reference,config.unit),unit(coilA*1000,'mA'),unit(measured,config.unit)],
+      key:[view,power,inserted,reversed,v.range,v.input,v.load].join('/') };
     fields.load.closest('label').hidden = !external;
     q('[data-meter-readings]').innerHTML = reading('added', ammeter ? 'مجزئ التيار ' + rSub('s') : 'مضاعف الجهد ' + rSub('m'),
       inserted ? ohms(added) : 'مفصول')
@@ -232,14 +286,20 @@ export function mountMeterBench(container, modes, mode) {
     };
     paintDial(m.fraction, 1, indicated, m.overload ? 'تجاوز تيار الملف نهاية التدريج'
       : m.zeroCorrect ? 'صفر الأوم مضبوط' : 'صفر الأوم يحتاج ضبطًا');
-    stage.innerHTML = view === 'circuit' ? ohmmeterDiagram({
+    if(view==='apparatus')drawApparatus(ohmmeterApparatus({currentA:m.currentA,probe,battery:v.battery,adjustment:v.adjustment,specimen:v.specimen,fraction:m.fraction},compactScene()));
+    else stage.innerHTML = view === 'circuit' ? ohmmeterDiagram({
       currentA: m.currentA, probe,
       battery: `${format(v.battery)} V`, adjustment: `${format(v.adjustment)} Ω`,
     }) : `<div class="meter-display-example" dir="rtl">
       <div class="meter-display-shell"><span>العرض الرقمي</span><strong>${indicated}</strong></div>
       <p>الأرقام هنا تعرض قيمة التدريج نفسه. المؤشر التناظري يبيّن القيمة بموضعه على القوس.</p>
     </div>`;
+    if (view === 'apparatus') {
+      const compact=compactScene();
+      stage.insertAdjacentHTML('beforeend', `<button type="button" class="ma-knob-hit" style="left:${compact?70:67.76}%;top:${compact?66.1:21.5}%" data-meter-adjust-knob role="slider" aria-label="مقبض تصفير الأوميتر؛ اسحب لأعلى أو استخدم الأسهم" aria-valuemin="0" aria-valuemax="${OHMMETER.maxAdjustOhm}" aria-valuenow="${v.adjustment}" aria-valuetext="${v.adjustment} أوم"></button>`);
+    }
     fields.specimen.disabled = probe !== 'sample';
+    q('[data-meter-balance]').innerHTML = `<strong>المسار ${probe === 'open' ? 'مفتوح' : 'مغلق'}</strong><p>${probe === 'open' ? 'الطرفان لا يتلامسان، لذلك لا يمر تيار من البطارية الداخلية.' : probe === 'short' ? 'الطرفان متلامسان. لفّ مقاومة التصفير حتى يبلغ التيار 400 μA.' : 'المقاومة المجهولة جزء من مسار القياس؛ زيادتها تقلل تيار الملف وتحرك المؤشر نحو اللانهاية.'}</p>`;
     q('[data-meter-readings]').innerHTML = reading('sample', 'المقاومة الموصولة ' + rSub('x'), ohms(rx))
       + reading('current', 'تيار الجهاز', unit(m.currentA * 1e6, 'μA'))
       + reading('internal', 'المقاومة الكلية داخل الجهاز', ohms(m.internalOhm))
@@ -255,7 +315,6 @@ export function mountMeterBench(container, modes, mode) {
   }
 
   function updateNotebook() {
-    if (!gal && !ohm) return;
     if (gal) {
       const sensitivity = sensitivityLive.sensitivity;
       const points = samples.filter(p => p.sensitivity === sensitivity);
@@ -272,18 +331,20 @@ export function mountMeterBench(container, modes, mode) {
   }
 
   function update() {
+    lab.classList.toggle('ma-detail',sceneZoomed);
+    for(const b of lab.querySelectorAll('[data-meter-scene]'))b.setAttribute('aria-pressed',String((b.dataset.meterScene==='detail')===sceneZoomed));
     const v = Object.fromEntries(Object.entries(fields).map(([name,input]) => [name, input.valueAsNumber]));
     for (const b of lab.querySelectorAll('[data-meter-view]')) b.setAttribute('aria-pressed', b.dataset.meterView === view);
     if (ohm) {
       for (const b of lab.querySelectorAll('.meter-operations button')) b.setAttribute('aria-pressed', b.dataset.meterAction === probe);
       paintOhmmeter(v);
     } else {
-      const powerButton = q('[data-meter-action="power"]');
+      const powerButton = q('.meter-operations [data-meter-action="power"]');
       powerButton.setAttribute('aria-pressed', power);
       powerButton.textContent = power ? 'التيار موصّل' : 'التيار مفصول';
       if (gal) paintGalvanometer(v);
       else {
-        const partButton = q('[data-meter-action="insert"]');
+        const partButton = q('.meter-operations [data-meter-action="insert"]');
         partButton.setAttribute('aria-pressed', inserted);
         partButton.textContent = (ammeter ? 'المجزئ' : 'المضاعف') + (inserted ? ' موصّل' : ' مفصول');
         if (!ammeter) q('[data-meter-action="reverse"]').setAttribute('aria-pressed', reversed);
@@ -297,7 +358,7 @@ export function mountMeterBench(container, modes, mode) {
 
   function reset() {
     for (const [name, , , , , , initial] of controls) fields[name].value = initial;
-    view = config.views[0][0];
+    view = config.views[0][0]; sceneZoomed=false;
     power = inserted = true;
     reversed = false;
     probe = 'open';
@@ -311,11 +372,19 @@ export function mountMeterBench(container, modes, mode) {
     if (event.target.matches('input[type=range]')) update();
   }, { signal });
   lab.addEventListener('click', event => {
+    const selected = event.target.closest('[data-ma-highlight]');
+    if (gal && selected) { selectedPart=selected.dataset.maHighlight; update(); return; }
     const button = event.target.closest('button');
     if (!button) return;
-    const action = button.dataset.meterAction;
+    const action = button.hasAttribute('data-meter-part-switch') ? 'insert' : button.hasAttribute('data-meter-source') ? 'power' : button.dataset.meterAction;
+    if(button.dataset.boardAction==='pause'){for(const animation of stage.querySelectorAll('animate'))animation.remove();return;}
+    if(button.hasAttribute('data-meter-center')) { stage.scrollTo({left:(stage.scrollWidth-stage.clientWidth)/2}); return; }
     const nextView = button.dataset.meterView;
-    if (nextView) view = nextView;
+    const scene = button.dataset.meterScene;
+    const part = button.dataset.meterPart;
+    if (scene) sceneZoomed = scene === 'detail';
+    else if (part) selectedPart = part;
+    else if (nextView) view = nextView;
     else if (button.dataset.boardAction === 'reset') reset();
     else if (action === 'power') power = !power;
     else if (action === 'reverse') {
@@ -335,7 +404,46 @@ export function mountMeterBench(container, modes, mode) {
       q('.meter-record-status').textContent = 'مُسحت القراءات.';
     } else return;
     update();
+    if(scene)stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;
+    if(button.hasAttribute('data-meter-part-switch'))q('[data-meter-part-switch]')?.focus({preventScroll:true});
+    if(button.hasAttribute('data-meter-source'))q('[data-meter-source]')?.focus({preventScroll:true});
   }, { signal });
+  lab.addEventListener('pointerdown', event => {
+    if (!event.target.closest('[data-meter-adjust-knob]')) return;
+    knobDrag={y:event.clientY,value:fields.adjustment.valueAsNumber,pointer:event.pointerId};
+    lab.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  },{signal});
+  lab.addEventListener('pointermove', event => {
+    if (!knobDrag || event.pointerId!==knobDrag.pointer) return;
+    fields.adjustment.value=String(Math.round((knobDrag.value+(knobDrag.y-event.clientY)*10)/5)*5);
+    update();
+  },{signal});
+  const releaseKnob=event=>{if(knobDrag && event.pointerId===knobDrag.pointer){knobDrag=null;if(lab.hasPointerCapture(event.pointerId))lab.releasePointerCapture(event.pointerId);}};
+  lab.addEventListener('pointerup',releaseKnob,{signal});
+  lab.addEventListener('pointercancel',releaseKnob,{signal});
+  lab.addEventListener('keydown',event=>{
+    if(!event.target.closest('[data-meter-adjust-knob]'))return;
+    if(!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    if(event.key==='Home')fields.adjustment.value=0;
+    else if(event.key==='End')fields.adjustment.value=OHMMETER.maxAdjustOhm;
+    else if(['ArrowUp','ArrowRight'].includes(event.key))fields.adjustment.stepUp();
+    else fields.adjustment.stepDown();
+    update(); q('[data-meter-adjust-knob]').focus({preventScroll:true});
+  },{signal});
   update();
+  if(gal||ohm){
+    let previousWidth=stage.clientWidth;
+    const sceneObserver=new ResizeObserver(()=>{
+      const width=stage.clientWidth;
+      if(Math.abs(width-previousWidth)<1)return;
+      previousWidth=width;
+      if(view==='apparatus')update();
+    });
+    sceneObserver.observe(stage);
+    signal.addEventListener('abort',()=>sceneObserver.disconnect(),{once:true});
+  }
+  requestAnimationFrame(()=>{if(!signal.aborted)stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2;});
   return () => signalOwner.abort();
 }

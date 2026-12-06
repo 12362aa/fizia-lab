@@ -104,6 +104,23 @@ export function lenzFace(pole, motion) {
   return { pole: nearPole, clockwise: nearPole === 'S', interaction: motion === 1 ? 'repulsion' : 'attraction' };
 }
 
+/** Signed flux change per turn; positive flux is toward the viewer on the magnet side. motion: +1 approaches, -1 retreats. Wb. */
+export function magnetFluxChange(pole, motion, magnitudeWb) {
+  if (!['N', 'S'].includes(pole)) throw new TypeError('pole must be N or S');
+  if (![-1, 0, 1].includes(motion)) throw new RangeError('motion must be -1, 0 or 1');
+  nonNegative(magnitudeWb, 'magnitudeWb');
+  if (motion === 0) return 0;
+  return cleanZero((pole === 'N' ? -1 : 1) * motion * magnitudeWb);
+}
+
+/** Linear galvanometer scale; fullScaleCurrentA maps to maxAngleDeg. Angle is a display-model value. */
+export function galvanometerDeflection(currentA, fullScaleCurrentA, maxAngleDeg = 60) {
+  finite(currentA, 'currentA'); positive(fullScaleCurrentA, 'fullScaleCurrentA'); positive(maxAngleDeg, 'maxAngleDeg');
+  if (maxAngleDeg >= 90) throw new RangeError('maxAngleDeg must be less than 90');
+  const fraction = Math.max(-1, Math.min(1, currentA / fullScaleCurrentA));
+  return { angleDeg: cleanZero(fraction * maxAngleDeg), overRange: Math.abs(currentA) > fullScaleCurrentA };
+}
+
 /** Conceptual commutated motor phases. θ=0: plane parallel to B, maximum torque. */
 export function motorPhase(rotationAngleDeg) {
   finite(rotationAngleDeg, 'rotationAngleDeg');

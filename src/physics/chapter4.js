@@ -4,7 +4,7 @@ function positive(x,name){finite(x,name);if(x<=0)throw new RangeError(`${name} m
 function nonnegative(x,name){finite(x,name);if(x<0)throw new RangeError(`${name} must be nonnegative`);return x;}
 function positiveList(values){if(!Array.isArray(values)||!values.length)throw new TypeError('nonempty array required');values.forEach(x=>positive(x,'element'));return values;}
 const clean=x=>Math.abs(x)<1e-14?0:x;
-export function sinusoid(peak,phaseDegrees){nonnegative(peak,'peak');finite(phaseDegrees,'phaseDegrees');return clean(peak*Math.sin(phaseDegrees*Math.PI/180));}
+export function sinusoid(peak,phaseDegrees){nonnegative(peak,'peak');finite(phaseDegrees,'phaseDegrees');return peak*clean(Math.sin(phaseDegrees*Math.PI/180));}
 export function rmsFromPeak(peak){return nonnegative(peak,'peak')/Math.SQRT2;}
 export function peakFromRms(rms){return nonnegative(rms,'rms')*Math.SQRT2;}
 export function periodSeconds(frequencyHz){return 1/positive(frequencyHz,'frequencyHz');}

@@ -1,0 +1,175 @@
+.c3-faraday .fx-lab-console { background:var(--surface-soft);border:1px solid var(--line);padding:12px;border-radius:18px;display:grid;gap:10px;margin-top:16px; }
+.fx-live-bar { display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px; }
+.fx-live-bar>div { display:grid;gap:3px;padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:11px; }
+.fx-live-bar span { font-size:12px;color:var(--ink-soft); }.fx-live-bar strong { font-size:22px;color:var(--accent); }
+.fx-view-actions { display:flex;flex-wrap:wrap;gap:8px; }
+.fx-detail-nav { display:flex;gap:6px;flex-wrap:wrap; }.fx-detail-nav button { flex:1;font-size:12px!important;padding:6px 8px!important; }
+.c3-faraday .c3-faraday-visual { margin:0;direction:ltr;overflow-x:auto; }
+.c3-faraday .c3-faraday-visual svg { width:100%;max-width:100%;min-width:0;display:block;height:auto; }
+.c3-faraday .fx-apparatus { touch-action:pan-y;user-select:none; }
+.c3-faraday button,.eddy-bench button { touch-action:manipulation; }
+.c3-faraday .fx-zoomed svg { width:820px;max-width:none;min-width:820px; }
+.c3-faraday .fx-apparatus text.fx-label { font:16px Tajawal,sans-serif;fill:#294239;paint-order:stroke;stroke:#e6ebdc;stroke-width:2.6px;stroke-linejoin:round; }
+.c3-faraday .fx-apparatus text.fx-small { font-size:13px; }
+.c3-faraday .fx-apparatus text.fx-heading { font-size:20px;font-weight:700; }
+.c3-faraday .fx-apparatus text.fx-pole-letter { fill:white;stroke:none;font-size:30px;font-weight:700; }
+.c3-faraday .fx-apparatus text.fx-component { font-size:18px;font-weight:700; }
+.c3-faraday .fx-apparatus text.fx-meter-ink { fill:#294239;stroke:none; }
+.c3-faraday .fx-apparatus text.fx-meter-title { font-size:16px;font-weight:700; }
+.c3-faraday .fx-apparatus text.fx-event-label { fill:#dcf0df;stroke:none;font-size:15px; }
+.c3-faraday .fx-apparatus text.fx-foot-label { fill:#d6e6d5;stroke:none;font-size:13px; }
+.fx-backdrop { fill:#e6ebdc;stroke:#b8c8b7;stroke-width:2; }
+.fx-board { fill:#344d43; }.fx-board-rim { fill:none;stroke:#94a68d;stroke-width:2; }
+.fx-support { fill:none;stroke:url(#fx-metal);stroke-width:13;stroke-linejoin:round; }
+.fx-foot { fill:#768d77;stroke:#cad7bf;stroke-width:2; }
+.fx-bobbin-rim,.fx-coil-hole { fill:#c0cdb9;fill-opacity:.25;stroke:#8c9e86;stroke-width:9; }
+.fx-bobbin-body { fill:none;stroke:#899c7b;stroke-width:7; }
+.fx-coil-back { fill:none;stroke:#9a643b;stroke-width:5.5;opacity:.75; }
+.fx-coil-front { fill:none;stroke:url(#fx-copper);stroke-width:5.5; }
+.fx-front-rim { fill:none;stroke:#e0b16e;stroke-width:3;opacity:.7; }
+.fx-magnet-top { fill:#b5c1a7;stroke:#d0d8c5;stroke-width:1; }
+.fx-grip-marks { fill:none;stroke:#fff;stroke-width:1.5;opacity:.5; }
+[data-faraday-grip] { cursor:grab;touch-action:none;outline:none; }
+[data-faraday-grip]:active { cursor:grabbing; }[data-faraday-grip]:focus-visible { filter:drop-shadow(0 0 5px #ffde88); }
+.fx-red-lead,.fx-blue-lead { fill:none;stroke-width:5;stroke-linejoin:round;stroke-linecap:round; }
+.fx-red-lead { stroke:#b95745; }.fx-blue-lead { stroke:#4f8ba4; }
+.fx-switch-base { fill:url(#fx-metal);stroke:#607467;stroke-width:1; }
+.fx-switch-blade { fill:none;stroke:#d4a35b;stroke-width:6;stroke-linecap:round; }
+.fx-current-flow { fill:none;stroke:#ffdf8b;stroke-width:2;stroke-dasharray:6 14;animation:fx-current 1s linear infinite; }
+.fx-reverse { animation-direction:reverse; }
+.fx-meter-case { fill:#b7c7ae;stroke:#657e68;stroke-width:3; }
+.fx-meter-face { fill:#f3f0d7;stroke:#879c7d;stroke-width:2; }
+.fx-tick { fill:none;stroke:#314e40;stroke-width:2; }.fx-meter-needle { fill:none;stroke:#b94b38;stroke-width:3.5;stroke-linecap:round; }
+.fx-meter-pivot { fill:#ccad6e;stroke:#6b7458;stroke-width:2; }
+.fx-terminal-red { fill:#c34d3d;stroke:#74362e;stroke-width:2; }.fx-terminal-blue { fill:#47768c;stroke:#2d4f5e;stroke-width:2; }
+.fx-event-sign rect { fill:#244335;stroke:#809c7f;stroke-width:1.5; }
+.fx-motion-arrow { fill:none;stroke:#438b72;stroke-width:4; }
+.fx-coil-current-arrow { fill:none;stroke:#438b72;stroke-width:3; }.c3-faraday .fx-apparatus text.fx-current-label { fill:#176948;stroke:#e6ebdc;font-weight:700; }
+.fx-face-tag { fill:#ecda94;stroke:#99763d;stroke-width:2; }.c3-faraday .fx-apparatus text.fx-induced-letter { fill:#75562a;stroke:none;font-size:22px;font-weight:700; }
+.fx-drag-instruction { margin:0!important;line-height:1.8;font-size:13px; }
+.c3-faraday { --fx-source:#257eac;--fx-induced:#bd6c16; }
+.fx-source-field { fill:none;stroke:var(--fx-source);stroke-width:2.2;opacity:.75; }
+.fx-induced-field { fill:none;stroke:var(--fx-induced);stroke-width:4;stroke-linecap:round; }
+.fx-induced-loop { fill:none;stroke:var(--fx-induced);stroke-width:2;opacity:.9; }
+.fx-winding-flow { fill:none;stroke:#ffe9a2;stroke-width:2.2;stroke-dasharray:5 9;animation:fx-current .95s linear infinite; }
+.fx-winding-flow.fx-reverse { animation-direction:reverse; }
+.fx-opposition-arrow { fill:none;stroke:var(--fx-induced);stroke-width:3; }
+.c3-faraday .fx-apparatus text.fx-force-caption { font-size:13px;fill:var(--fx-induced); }
+.c3-faraday .fx-apparatus text.fx-induced-caption { font-size:12px;fill:var(--fx-induced); }
+.fx-cause-case { fill:#e6ebdc;stroke:#809c7f;stroke-width:1.5; }
+.fx-face-ring { fill:#c0cdb9;fill-opacity:.25;stroke:url(#fx-copper);stroke-width:8; }
+.fx-face-current { fill:none;stroke:#438b72;stroke-width:4; }
+.c3-faraday .fx-apparatus text.fx-face-letter { font-size:29px;font-weight:800;fill:var(--fx-induced);stroke:none; }
+.c3-faraday .fx-apparatus text.fx-face-view-title,.c3-faraday .fx-apparatus text.fx-face-state { font-size:13px; }
+.c3-faraday .fx-apparatus text.fx-cause-external { font-size:16px;fill:var(--fx-source);font-weight:700; }
+.c3-faraday .fx-apparatus text.fx-cause-change,.c3-faraday .fx-apparatus text.fx-cause-result { font-size:15px; }
+[data-faraday-switch] { cursor:pointer;touch-action:manipulation; }
+[data-faraday-switch]:focus-visible { outline:3px solid #ffdf8b;outline-offset:4px; }
+.fx-measure-title { font-size:17px;margin:10px 0; }
+@keyframes fx-current { to{stroke-dashoffset:-40} }
+[data-theme="dark"] .fx-backdrop { fill:#2a4037;stroke:#58715e; }
+[data-theme="dark"] .c3-faraday { --fx-source:#83cdec;--fx-induced:#ffc57a; }
+[data-theme="dark"] .fx-cause-case { fill:#2a4037;stroke:#7c987d; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-cause-external { fill:var(--fx-source); }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-face-letter { fill:var(--fx-induced);stroke:none; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-label { fill:#e3ebd9;stroke:#2a4037; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-meter-ink { fill:#294239;stroke:none; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-pole-letter { fill:white;stroke:none; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-induced-letter { fill:#75562a;stroke:none; }
+[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-event-label,[data-theme="dark"] .c3-faraday .fx-apparatus text.fx-foot-label { fill:#dcf0df;stroke:none; }
+@media(max-width:600px){.c3-faraday .fx-zoomed svg{width:530px;min-width:530px;max-width:none}.fx-live-bar{grid-template-columns:1fr 1fr}.fx-live-bar .fx-face-live{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}.fx-live-bar strong{font-size:21px}.fx-view-actions{display:grid;grid-template-columns:1fr 1fr}.fx-view-actions button{font-size:12px!important;padding:8px 6px!important}.fx-view-actions button:last-child{grid-column:1/-1}.c3-faraday .fx-lab-console{padding:8px}.c3-faraday .fx-apparatus text.fx-heading{font-size:17px}.c3-faraday .fx-apparatus text.fx-label.fx-foot-label{font-size:12px}.c3-faraday .fx-apparatus text.fx-meter-title{font-size:16px}.fx-drag-instruction{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.fx-current-flow,.fx-winding-flow{animation:none}}
+.eddy-bench .eb-drawing { min-width:0;max-height:none;width:100%;height:auto; }
+.eddy-bench .ea-zoomed .eb-drawing { min-width:650px;max-width:none; }
+.ea-view-toolbar { display:flex;gap:8px; }
+.ea-device .ea-scene { fill:#e3e9da;stroke:#adbeaa;stroke-width:2; }
+.ea-board { fill:#3f594b; }.ea-core-depth { fill:#7d9180;stroke:#647d6a;stroke-width:1; }
+.ea-pole-face { fill:url(#ea-iron);stroke:#6c8271;stroke-width:1.5; }
+.ea-label { font:16px Tajawal,sans-serif;fill:#2b4536;paint-order:stroke;stroke:#e3e9da;stroke-width:2px; }
+.ea-label.ea-pole-label { fill:#344c37;font:700 24px Tajawal,sans-serif;stroke:none; }
+.ea-label.ea-component-label { font-weight:700; }.ea-label.ea-on-board { fill:#e1eddb;stroke:#3f594b;font-size:15px; }
+.ea-coil-back { fill:none;stroke:#8d552c;stroke-width:6; }
+.ea-coil-front { fill:none;stroke:url(#ea-copper);stroke-width:6; }
+.ea-callout { fill:none;stroke:#5c775d;stroke-width:1.5;stroke-dasharray:4 4; }
+.ea-field-arrow { fill:none;stroke:#9b8ac9;stroke-width:3; }
+.ea-changing .ea-field-arrow { animation:ea-field 1.3s ease-in-out infinite alternate; }
+.ea-metal-top,.ea-metal-front { fill:url(#ea-metal);stroke:#6b8570;stroke-width:1.5; }.ea-metal-side { fill:#8ba18b;stroke:#6b8570;stroke-width:1.5; }
+.ea-sample-plate { fill:url(#ea-metal);stroke:#667b63;stroke-width:1.3; }.ea-plate-insulation { fill:#d6b65b;stroke:#b39955;stroke-width:.5; }
+.ea-sample-holder { fill:#adbd9f;stroke:#6a8469;stroke-width:1.5; }
+.ea-leads { fill:none;stroke:#b66d4e;stroke-width:4;stroke-linecap:round;stroke-linejoin:round; }
+.ea-source-case { fill:#aebfa6;stroke:#667e64;stroke-width:2; }.ea-source-screen { fill:#243f31;stroke:#849e7d;stroke-width:2; }.ea-source-wave { fill:none;stroke:#d5e6ab;stroke-width:3; }.ea-knob-mark { fill:none;stroke:#476147;stroke-width:3; }
+.ea-source-zero { fill:none;stroke:#769b76;stroke-width:1;stroke-dasharray:3 3; }
+.ea-source-terminal { fill:#bb744f;stroke:#e3cf9e;stroke-width:2; }
+.ea-state-panel { fill:#d7e1cc;stroke:#93ab8b;stroke-width:1.5; }.ea-label.ea-state-heading { font-size:18px;font-weight:700; }.ea-label.ea-state-value { fill:#267750;font-size:20px;font-weight:700; }.ea-label.ea-state-small { font-size:14px; }
+.ea-comparison { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.ea-comparison-card { padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--surface); }
+.ea-comparison-card.ea-selected { border-color:var(--accent);background:var(--accent-soft); }
+.ea-comparison-card h4 { margin:0;text-align:center; }.ea-comparison-card p { margin:.4rem 0 0;font-size:13px;line-height:1.8; }
+.ea-cross-section { display:block;width:100%;height:auto; }.ea-cross-section .ea-label { fill:var(--ink);stroke:var(--surface); }
+.ea-section-metal { fill:#d5e1c9;stroke:#789273;stroke-width:1.5; }.ea-section-insulation { fill:#d9b759; }
+.ea-cross-section .ea-field-symbol { fill:#849ca5;stroke:none;font:25px Arial,sans-serif;opacity:.55; }
+.ea-loop { fill:none;stroke:#b36b35;stroke-width:3;stroke-dasharray:4 5; }.ea-changing .ea-loop { animation:ea-current 1.4s ease-in-out infinite alternate; }
+.ea-cross-section .ea-section-caption { font-size:13px; }
+.ea-blocked-path { fill:none;stroke:#b36b35;stroke-width:2;stroke-dasharray:6 10; }.ea-cut-marks { fill:none;stroke:#a84437;stroke-width:3; }
+[data-theme="dark"] .ea-device .ea-scene { fill:#2a4034;stroke:#526c55; }
+[data-theme="dark"] .ea-device .ea-component-label { fill:#dce8d4;stroke:#2a4034; }
+@keyframes ea-current { from{opacity:.55}to{opacity:1} }@keyframes ea-field { from{opacity:.35}to{opacity:1} }
+@media(max-width:600px){.ea-comparison{grid-template-columns:1fr}.ea-comparison-card{padding:10px}.ea-cross-section{max-width:340px;margin:auto}.eddy-bench .ea-zoomed .eb-drawing{min-width:530px}}
+@media(prefers-reduced-motion:reduce){.ea-changing .ea-loop,.ea-changing .ea-field-arrow{animation:none}}
+
+/* Faraday bench: physical apparatus, with an independent analysis strip. */
+:root .c3-faraday .fx-apparatus { --fx-source:#83c9ed;--fx-induced:#ffc57b; }
+:root .c3-faraday .fx-apparatus text.fx-label { fill:#e6edf0;stroke:none;paint-order:normal; }
+:root .c3-faraday .fx-apparatus text.fx-heading { font-size:20px;fill:#f3f1df;font-weight:700; }
+:root .c3-faraday .fx-apparatus text.fx-component { font-size:16px;fill:#e8e0cb; }
+:root .c3-faraday .fx-apparatus text.fx-meter-ink { fill:#28373e;stroke:none;font:17px Arial,sans-serif; }
+:root .c3-faraday .fx-apparatus text.fx-meter-unit { fill:#4e5554;stroke:none;font:700 23px Arial,sans-serif; }
+:root .c3-faraday .fx-apparatus text.fx-meter-name { fill:#f1e6ce;stroke:none;font:15px Arial,sans-serif; }
+:root .c3-faraday .fx-apparatus text.fx-meter-title { fill:#e6edf0;font-size:18px; }
+:root .c3-faraday .fx-apparatus text.fx-pole-letter { fill:#fff;stroke:none;font:700 29px Arial,sans-serif; }
+:root .c3-faraday .fx-apparatus .fx-tick { stroke:#39474d;stroke-width:1.3; }
+:root .c3-faraday .fx-apparatus .fx-meter-needle { stroke:#b44335;stroke-width:2.8; }
+:root .c3-faraday .fx-apparatus .fx-meter-pivot { fill:#a59161;stroke:#655e4a; }
+:root .c3-faraday .fx-apparatus .fx-cable-shadow { fill:none;stroke:#050c11;stroke-width:12;stroke-linecap:round;opacity:.55;transform:translate(0,5px); }
+:root .c3-faraday .fx-apparatus .fx-cable { fill:none;stroke-width:7;stroke-linecap:round; }
+:root .c3-faraday .fx-apparatus .fx-cable-highlight { fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;opacity:.18;transform:translate(0,-1px);pointer-events:none; }
+:root .c3-faraday .fx-apparatus .fx-winding-tail { fill:none;stroke:url(#fx-copper);stroke-width:4; }
+:root .c3-faraday .fx-apparatus .fx-coil-front { stroke-width:4; }
+:root .c3-faraday .fx-apparatus .fx-coil-back { stroke-width:4;stroke:#714325;opacity:1; }
+:root .c3-faraday .fx-apparatus .fx-switch-blade { stroke:#d2b16c;stroke-width:7; }
+:root .c3-faraday .fx-apparatus .fx-cause-case { fill:#132832;stroke:#607987; }
+:root .c3-faraday .fx-apparatus .fx-face-ring { fill:#20323a;stroke:url(#fx-copper);stroke-width:5; }
+:root .c3-faraday .fx-apparatus text.fx-face-letter { fill:#ffd39a;font-size:23px; }
+:root .c3-faraday .fx-apparatus text.fx-face-view-title,:root .c3-faraday .fx-apparatus text.fx-face-state { fill:#dce5e8;font-size:13px; }
+:root .c3-faraday .fx-apparatus text.fx-cause-external { fill:#83c9ed;font-size:15px; }
+:root .c3-faraday .fx-apparatus text.fx-cause-change,:root .c3-faraday .fx-apparatus text.fx-cause-result { fill:#e1e8dc;font-size:14px; }
+:root .c3-faraday .fx-apparatus .fx-event-sign rect { fill:#142933;stroke:#718a92; }
+:root .c3-faraday .fx-apparatus text.fx-event-label { fill:#e9ead9;font-size:14px; }
+:root .c3-faraday .fx-apparatus text.fx-foot-label { fill:#c5d4d8;font-size:12px; }
+:root .c3-faraday .fx-apparatus text.fx-force-caption { fill:#ffca8e;font-size:13px; }
+:root .c3-faraday .fx-apparatus .fx-source-field { stroke-width:1.6;opacity:.55; }
+:root .c3-faraday .fx-apparatus .fx-motion-arrow { stroke:#cce7cf; }
+.c3-faraday .fx-settings { margin-block:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft);padding:0 12px 12px; }
+.c3-faraday .fx-settings>summary { padding:12px 0;font-weight:700;cursor:pointer;min-height:44px; }
+.c3-faraday .fx-settings:not([open]) { padding-block-end:0; }
+.c3-faraday .fx-settings .fx-measure-title { display:none; }
+.c3-faraday .fx-lab-console { margin-top:0;padding:8px; }
+.c3-faraday .fx-live-bar>div { padding:8px; }
+.c3-faraday .fx-live-bar strong { font-size:18px; }
+.c3-faraday .fx-view-actions { display:flex;flex-wrap:wrap; }
+.c3-faraday .fx-view-actions button { flex:1 1 130px;font-size:13px; }
+@media(max-width:600px){
+ :root .c3-faraday .fx-apparatus text.fx-heading { font-size:19px; }
+ :root .c3-faraday .fx-apparatus text.fx-component { font-size:16px; }
+ .c3-faraday .fx-zoomed svg { width:600px;min-width:600px; }
+ .c3-faraday .fx-view-actions button { flex:1 1 42%; }
+ .c3-faraday .fx-view-actions button:last-child { grid-column:auto; }
+ :root .c3-faraday .fx-apparatus text.fx-foot-label { font-size:12px; }
+}
+
+:root .c3-faraday .fx-apparatus .fx-source-field { stroke-width:2.2;opacity:.8; }
+:root .c3-faraday .fx-apparatus text.fx-meter-name { font:14px Tajawal,Arial,sans-serif; }
+:root .c3-faraday .fx-apparatus text.fx-meter-range { fill:#e7d5ae;stroke:none;font:12px Arial,Tajawal,sans-serif; }
+.c3-faraday .fx-analysis-details>summary { padding:10px 4px;font-size:13px;font-weight:700;cursor:pointer;min-height:44px; }
+.c3-faraday .fx-analysis-details .fx-analysis { display:block;width:100%;height:auto; }
+@media(max-width:600px){:root .c3-faraday {padding-inline:0}.c3-faraday .fx-lab-console {padding:4px;border-radius:12px}.c3-faraday .fx-live-bar{gap:5px}.c3-faraday .fx-live-bar strong {font-size:16px}.c3-faraday .fx-live-bar span{font-size:11px}.c3-faraday .fx-drag-instruction{padding-inline:5px}}

@@ -1,0 +1,52 @@
+.kirchhoff-lab .ka-stage { overflow:auto; max-width:100%; direction:ltr; touch-action:pan-x pan-y; background:#162a2d; }
+.kirchhoff-lab .ka-apparatus { display:block; width:100%; min-width:720px; height:auto; font-family:inherit; }
+.kirchhoff-lab .ka-apparatus .ka-text { fill:#e7f5ef; dominant-baseline:middle; font-size:16px; font-weight:650; pointer-events:none; }
+.kirchhoff-lab .ka-apparatus .ka-heading { font-size:22px; }
+.kirchhoff-lab .ka-apparatus .ka-small { font-size:13px; }
+.kirchhoff-lab .ka-apparatus .ka-device-title { font-size:17px; }
+.kirchhoff-lab .ka-apparatus .ka-digits { font:700 26px Consolas,monospace; fill:#d4ffad; }
+.kirchhoff-lab .ka-apparatus .ka-internal { font-size:12px; fill:#e8dfc7; }
+.kirchhoff-lab .ka-apparatus .ka-scale { fill:#3c4438; font:600 10px Arial,sans-serif; }
+.kirchhoff-lab .ka-apparatus .ka-meter-unit { fill:#3c4438; font:700 15px Arial,sans-serif; }
+.kirchhoff-lab .ka-apparatus .ka-meter-reading { fill:#e9e6c8; font:700 16px Consolas,monospace; }
+.kirchhoff-lab .ka-apparatus .ka-current-reading { fill:#ffdc86; font:700 17px Consolas,monospace; }
+.kirchhoff-lab .ka-apparatus .ka-caption { font-size:14px; fill:#bbd5d0; }
+.kirchhoff-lab .ka-shadow { fill:#061315; opacity:.48; }
+.kirchhoff-lab .ka-top { fill:#6a8285; stroke:#9db1b1; stroke-width:1; }
+.kirchhoff-lab .ka-case-side { fill:#14272d; stroke:#4e6b72; }
+.kirchhoff-lab .ka-screen { fill:#10201e; stroke:#9aa7a0; stroke-width:1.5; }
+.kirchhoff-lab .ka-support { fill:none; stroke:#b0babb; stroke-width:9; }
+.kirchhoff-lab .ka-load-lead { fill:none; stroke:#bfbbb0; stroke-width:6; }
+.kirchhoff-lab .ka-end { fill:#b6a886; stroke:#e1d1ab; }
+.kirchhoff-lab .ka-winding { fill:none; stroke:#a76030; stroke-width:3; }
+.kirchhoff-lab .ka-bezel { fill:#102123; stroke:#8fa09b; stroke-width:1.5; }
+.kirchhoff-lab .ka-ticks { fill:none; stroke:#596354; stroke-width:1.2; }
+.kirchhoff-lab .ka-needle { stroke:#aa4637; stroke-width:3; stroke-linecap:round; }
+.kirchhoff-lab .ka-hub { fill:#8e5f38; stroke:#d8b778; }
+.kirchhoff-lab .ka-feet { fill:#0b1719; stroke:#436267; }
+.kirchhoff-lab .ka-wire-shadow { fill:none; stroke:#061619; stroke-width:8; opacity:.5; stroke-linejoin:round; stroke-linecap:round; transform:translate(0,3px); }
+.kirchhoff-lab .ka-wire { fill:none; stroke-width:5.5; stroke-linejoin:round; stroke-linecap:round; }
+.kirchhoff-lab .ka-current { fill:none; stroke:#ffe28b; stroke-width:2.2; stroke-linecap:round; stroke-dasharray:3 15; animation:ka-flow 1.9s linear infinite; pointer-events:none; }
+.kirchhoff-lab .ka-current.ka-reverse { animation-direction:reverse; }
+.kirchhoff-lab.circuit-paused .ka-current { animation-play-state:paused; }
+.kirchhoff-lab .ka-terminal ellipse { fill:#071516; opacity:.65; }
+.kirchhoff-lab .ka-terminal circle { fill:#b6a899; stroke-width:3.5; }
+.kirchhoff-lab .ka-terminal .ka-terminal-hole { fill:#15272a; stroke:none; }
+.kirchhoff-lab .ka-hit { fill:transparent; stroke:transparent; }
+.kirchhoff-lab .ka-knob { fill:#233b42; stroke:#b7c7bf; stroke-width:2; }
+.kirchhoff-lab .ka-knob-line { fill:none; stroke:#f5edd5; stroke-width:3; stroke-linecap:round; }
+.kirchhoff-lab .ka-polarity-hit,.kirchhoff-lab .ka-reference-hit { fill:#213d42; stroke:#829c9a; stroke-width:1; }
+.kirchhoff-lab .ka-polarity { font-size:17px; }
+.kirchhoff-lab .ka-assumed { fill:none; stroke:#dae8e2; stroke-width:2.5; stroke-dasharray:4 3; }
+.kirchhoff-lab .ka-real { fill:#ffdc83; }
+.kirchhoff-lab .ka-loop,.kirchhoff-lab .ka-loop-arrow { fill:none; stroke:#80b2e7; stroke-width:2.5; stroke-linecap:round; }
+.kirchhoff-lab .ka-loop { stroke-dasharray:7 8; opacity:.65; }
+.kirchhoff-lab [data-ka-control] { cursor:ew-resize; touch-action:none; }
+.kirchhoff-lab [data-ka-action] { cursor:pointer; touch-action:manipulation; }
+.kirchhoff-lab [data-ka-control]:focus,.kirchhoff-lab [data-ka-action]:focus { outline:none; }
+.kirchhoff-lab [data-ka-control]:focus-visible .ka-hit,.kirchhoff-lab [data-ka-action]:focus-visible rect { stroke:#ffe39a; stroke-width:3; }
+.kirchhoff-lab .ka-navigation { display:flex; gap:6px; flex-wrap:wrap; padding:.5rem .65rem; border-top:1px solid #486463; }
+.kirchhoff-lab .ka-help { margin:.45rem .65rem .7rem; color:#cee0d9; font-size:.87rem; line-height:1.7; }
+@keyframes ka-flow { to { stroke-dashoffset:-36; } }
+@media(max-width:600px) { .kirchhoff-lab .ka-stage { max-height:650px; } .kirchhoff-lab .ka-apparatus { min-width:850px; } .kirchhoff-lab .ka-navigation button { min-height:44px; } }
+@media(prefers-reduced-motion:reduce) { .kirchhoff-lab .ka-current { animation:none; } }

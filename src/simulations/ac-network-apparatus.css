@@ -1,0 +1,43 @@
+.acn{--ana-board:#eeeade;--ana-wire:#466063;--ana-paper:#fcf8ee;--ana-edge:#526b65;--ana-metal:#aebeb2;--ana-screen:#dfedd5;--ana-digits:#254c3f;--ana-copper:#c08539;--ana-red:#ba524c;--ana-blue:#437a9b}
+[data-theme=dark] .acn{--ana-board:#1b2e30;--ana-wire:#b7c9bf;--ana-paper:#263d3e;--ana-edge:#9ab7ac;--ana-metal:#546f6e;--ana-screen:#1c372f;--ana-digits:#b0dcb4;--ana-copper:#e5aa53;--ana-red:#eb9a8c;--ana-blue:#86bfdc}
+.acn-stage.is-acna{overflow:hidden;background:var(--ana-board);touch-action:pan-y}.acn-stage.is-acna .acna-apparatus{display:block;width:100%;min-width:0;height:auto;max-height:none;color:var(--ink);direction:ltr}.acna-apparatus text{font-family:inherit;fill:var(--ink);dominant-baseline:middle;direction:ltr}.ana-label{font-size:16px;font-weight:700}.ana-small{font-size:13px}.ana-digits{font-size:17px;font-weight:750;fill:var(--ana-digits)!important}.ana-board{fill:var(--ana-board)}.ana-case{fill:var(--ana-paper);stroke:var(--ana-edge);stroke-width:1.5}.ana-side{fill:var(--ana-metal);stroke:var(--ana-edge);stroke-width:1.5}.ana-screen{fill:var(--ana-screen);stroke:var(--ana-edge);stroke-width:1}.ana-wire{fill:none;stroke:var(--ana-wire);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ana-terminal{fill:var(--ana-paper);stroke:var(--ana-wire);stroke-width:2}.ana-knob{fill:var(--ana-metal);stroke:var(--ana-edge);stroke-width:2}.ana-hit{fill:transparent;stroke:none;cursor:ns-resize;touch-action:none}.ana-mark{stroke:var(--ink);stroke-width:3;fill:none}.ana-unit-hit{fill:var(--ana-paper);stroke:var(--ana-edge);stroke-width:1;cursor:pointer}.ana-selected{stroke:var(--accent);stroke-width:3}.ana-base{fill:var(--ana-metal);stroke:var(--ana-edge)}.ana-plate{fill:#bec8c1;stroke:var(--ana-edge);stroke-width:1}.ana-plate-side{fill:#748b89;stroke:var(--ana-edge);stroke-width:1}.ana-dielectric{fill:#bca777;opacity:.6}.ana-form{fill:var(--ana-metal);stroke:var(--ana-edge);stroke-width:1}.ana-copper{fill:none;stroke:var(--ana-copper);stroke-width:4;stroke-linecap:round}.ana-probe-red,.ana-probe-blue{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;paint-order:stroke;stroke:var(--ana-red)}.ana-probe-blue{stroke:var(--ana-blue);stroke-dasharray:6 3}.ana-tip-red{fill:var(--ana-red);stroke:var(--ana-paper);stroke-width:1}.ana-tip-blue{fill:var(--ana-blue);stroke:var(--ana-paper);stroke-width:1}.acna-apparatus [role=button],.acna-apparatus [role=slider]{cursor:pointer;outline:none}.acna-apparatus [role=button]:focus-visible .ana-unit-hit,.acna-apparatus [role=slider]:focus-visible .ana-hit{stroke:var(--accent);stroke-width:3}.acna-actions{display:flex;flex-wrap:wrap;gap:7px}.acna-actions button{flex:1;min-width:min(100%,100px)}.acna-probe-readout{padding:10px 12px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;font-size:13px;line-height:1.8}.acna-probe-readout bdi{font-weight:750;color:var(--accent)}.acn-stage.is-acna .acna-detail{max-height:720px}@media(min-width:1000px){.lab-focus-dialog .acn-stage.is-acna svg{max-height:70dvh}}
+
+.acna-apparatus .ana-digits.ana-long{font-size:13px}
+.acna-apparatus [data-acna-knob],.acna-apparatus [data-acna-knob] *{touch-action:none}
+.acna-apparatus .ana-live-charge{fill:#96509d;font:bold 14px Arial,sans-serif;pointer-events:none}
+.ana-live-electric{fill:none;stroke:#24769e;stroke-width:1.4;pointer-events:none}
+.ana-live-magnetic{fill:none;stroke:#a46a16;stroke-width:1.5;pointer-events:none}
+[data-theme=dark] .acna-apparatus .ana-live-charge{fill:#e0aae8}
+[data-theme=dark] .ana-live-electric{stroke:#83caee}
+[data-theme=dark] .ana-live-magnetic{stroke:#e5bc77}
+
+/* Keep the experiment on a lit laboratory bench in both page themes. */
+.acn-stage.is-acna .ana-board{fill:url(#ana-table)}
+.acn-stage.is-acna .acna-apparatus text{fill:#eff5e9}
+.acn-stage.is-acna .ana-case{fill:url(#ana-case);stroke:#99afac;filter:url(#ana-shadow)}
+.acn-stage.is-acna .ana-side{fill:#293e40;stroke:#a7b9af}
+.acn-stage.is-acna .ana-case-seam{fill:none;stroke:#8ea6a5;stroke-width:1}
+.acn-stage.is-acna .ana-screen{fill:#102422;stroke:#7f9f94}
+.acn-stage.is-acna .ana-digits{fill:#c2f1ae!important;font-family:Consolas,monospace}
+.acn-stage.is-acna .ana-meter-unit{font:bold 16px Arial,sans-serif;fill:#c9d8ce}
+.acn-stage.is-acna .ana-wire{stroke:#dc9878;stroke-width:4.5;filter:url(#ana-cable)}
+.acn-stage.is-acna .ana-terminal{fill:#0c191b;stroke:#cfb58b;stroke-width:3}
+.acn-stage.is-acna .ana-knob{fill:#1d2d30;stroke:#b3c3b9;stroke-width:2}
+.acn-stage.is-acna .ana-mark{stroke:#f1ebcf;stroke-width:3}
+.acn-stage.is-acna .ana-unit-hit{fill:#244043;fill-opacity:.25;stroke:#89a6a1;stroke-opacity:.35}
+.acn-stage.is-acna .ana-selected{stroke:#f7dc8c;stroke-opacity:1}
+.acn-stage.is-acna .ana-base{fill:#58472f;stroke:#c0ac7d;filter:url(#ana-shadow)}
+.acn-stage.is-acna .ana-plate{fill:url(#ana-plate);stroke:#d7e9de;stroke-width:1}
+.acn-stage.is-acna .ana-plate-side{fill:#789eaa;stroke:#d2e5df}
+.acn-stage.is-acna .ana-dielectric{fill:#aad5d5;stroke:#d2ebe6;stroke-width:.7;opacity:.35}
+.acn-stage.is-acna .ana-form{fill:#b7d1c2;fill-opacity:.15;stroke:#93aaa2;stroke-width:1}
+.acn-stage.is-acna .ana-copper{stroke:url(#ana-copper);stroke-width:5}
+.acn-stage.is-acna .ana-copper-back{fill:none;stroke:#96652c;stroke-width:4;stroke-linecap:round}
+.acn-stage.is-acna .ana-live-charge{fill:#6d277e;paint-order:stroke;stroke:#e9f3e7;stroke-width:.7px}
+.acn-stage.is-acna .ana-live-electric{stroke:#8cdbf5;stroke-width:1.6}
+.acn-stage.is-acna .ana-live-magnetic{stroke:#f1ce7d;stroke-width:1.4}
+.acn-stage.is-acna .ana-live-current{fill:none;stroke:#ffe591;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.acn-stage.is-acna .ana-probe-red,.acn-stage.is-acna .ana-probe-blue{stroke-width:2.5;filter:url(#ana-cable)}
+.acn-stage.is-acna .ana-probe-red{stroke:#ff8979}
+.acn-stage.is-acna .ana-probe-blue{stroke:#8fd3f2}
+.acn-stage.is-acna [role=button]:focus-visible .ana-unit-hit,.acn-stage.is-acna [role=slider]:focus-visible .ana-hit{stroke:#fff1a8;stroke-width:3;stroke-opacity:1}

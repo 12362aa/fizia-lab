@@ -1,5 +1,6 @@
 .review-chapter-card.has-detailed-revision { grid-column: 1 / -1; }
 .inline-physics { font-variant-numeric: tabular-nums; }
+.revision-topic .inline-physics { overflow-wrap: anywhere; }
 .review-topics { margin-block: 1rem; display: grid; gap: .5rem; }
 .review-topics h3 { margin-block: .15rem; }
 .revision-topic { min-width: 0; margin-block: .25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }

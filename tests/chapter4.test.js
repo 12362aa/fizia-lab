@@ -16,3 +16,12 @@ test('tuning capacitance matches 980 kHz book exercise within rounding',()=>{nea
 test('LC quadrants reverse charge and current and conserve total normalized energy',()=>{const a=p.lcCycle(0),b=p.lcCycle(90),c=p.lcCycle(180),d=p.lcCycle(270);near(a.chargeFraction,1);near(a.dischargeCurrentFraction,0);near(b.chargeFraction,0);near(b.dischargeCurrentFraction,1);near(c.chargeFraction,-1);near(d.dischargeCurrentFraction,-1);for(let angle=0;angle<360;angle+=7){const s=p.lcCycle(angle);near(s.electricEnergyFraction+s.magneticEnergyFraction,1);}assert.throws(()=>p.lcCycle(NaN),TypeError);});
 test('solenoid geometry p.101 gives henries and quadratic turns dependence',()=>{const mu=4*Math.PI*1e-7,a=.01,n=1000,l=.5,base=p.solenoidInductance(mu,a,n,l);near(base,.025132741228718346);near(p.solenoidInductance(mu,a,2*n,l),4*base);near(p.solenoidInductance(mu,2*a,n,l),2*base);near(p.solenoidInductance(mu,a,n,2*l),base/2);near(p.solenoidInductance(2*mu,a,n,l),2*base);near(p.resonantFrequency(4*base,100e-6),p.resonantFrequency(base,100e-6)/2);for(const args of [[0,a,n,l],[mu,0,n,l],[mu,a,0,l],[mu,a,n,0]])assert.throws(()=>p.solenoidInductance(...args),RangeError);assert.throws(()=>p.solenoidInductance(Infinity,a,n,l),TypeError);});
 test('all models reject nonfinite inputs',()=>{for(const run of [()=>p.sinusoid(1,Infinity),()=>p.rmsFromPeak(NaN),()=>p.inductiveReactance(Infinity,1),()=>p.capacitiveReactance(1,NaN),()=>p.equivalentInductiveReactance([Infinity],'series'),()=>p.acSeries({voltageRmsV:Infinity,resistanceOhm:1}),()=>p.averageAcPower(1,1,NaN)])assert.throws(run,TypeError);});
+
+
+test('sinusoid zeros depend on phase and preserve a physically small amplitude',()=>{
+ for(const peak of [1e-6,1e-12,1e-15]){
+  assert.equal(p.sinusoid(peak,90),peak);assert.equal(p.sinusoid(peak,270),-peak);
+  for(const phase of [0,180,360])assert.equal(p.sinusoid(peak,phase),0);
+  near(p.sinusoid(peak,30)/peak,.5,1e-12);
+ }
+});

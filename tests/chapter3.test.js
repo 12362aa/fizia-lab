@@ -104,6 +104,24 @@ test('Lenz near-face poles oppose approach and support retreat, including revers
   assert.deepEqual(p.lenzFace('N',0),{pole:null,clockwise:null,interaction:'none'});
   assert.throws(() => p.lenzFace('X',1),TypeError);
 });
+test('a moving N/S pole changes signed flux so Faraday current matches the Lenz face', () => {
+  for (const pole of ['N','S']) for (const motion of [-1,1]) {
+    const deltaFlux=p.magnetFluxChange(pole,motion,0.002);
+    const emf=p.faradayEmf(100,deltaFlux,0.2);
+    const face=p.lenzFace(pole,motion);
+    assert.equal(Math.sign(emf),face.clockwise?-1:1);
+  }
+  assert.equal(p.magnetFluxChange('N',0,0.002),0);
+  assert.throws(() => p.magnetFluxChange('X',1,1),TypeError);
+  assert.throws(() => p.magnetFluxChange('N',2,1),RangeError);
+});
+test('galvanometer deflection is proportional, zero-centred and clipped to its range', () => {
+  assert.deepEqual(p.galvanometerDeflection(0,0.02),{angleDeg:0,overRange:false});
+  assert.deepEqual(p.galvanometerDeflection(0.01,0.02),{angleDeg:30,overRange:false});
+  assert.deepEqual(p.galvanometerDeflection(-0.04,0.02),{angleDeg:-60,overRange:true});
+  assert.throws(() => p.galvanometerDeflection(1,0),RangeError);
+  assert.throws(() => p.galvanometerDeflection(1,1,90),RangeError);
+});
 test('motor commutator reverses coil current each half-cycle while torque retains the same rotation sense', () => {
   assert.equal(p.motorPhase(0).relativeTorque,1);
   assert.equal(p.motorPhase(90).relativeTorque,0);

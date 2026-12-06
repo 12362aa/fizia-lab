@@ -1,0 +1,34 @@
+.transformer-bench{--ta-wire:#42585c;--ta-core:#78928c;--ta-edge:#3b5654;--ta-copper:#bd722e;--ta-back:#80542c;--ta-paper:#f7f2e6;--ta-board:#f0ede3;--ta-screen:#e7f1d7;--ta-digits:#214c3f;--ta-metal:#c4c6b9;--ta-face:#f6f2e8}
+[data-theme=dark] .transformer-bench{--ta-wire:#b1c3ba;--ta-core:#607c79;--ta-edge:#a3b8ad;--ta-copper:#efad5a;--ta-back:#9a774a;--ta-paper:#293a3e;--ta-board:#1b2b30;--ta-screen:#203b34;--ta-digits:#b2e2b5;--ta-metal:#465d60;--ta-face:#2c4045}
+.tb-stage.is-ta-apparatus,.tr-stage.is-ta-apparatus{overflow:hidden;direction:ltr;background:var(--ta-board);touch-action:pan-y}.ta-apparatus{display:block;width:100%;max-width:100%;height:auto;direction:ltr}.ta-apparatus text{font-family:inherit;dominant-baseline:middle;fill:var(--ink)}.ta-label{font-size:14px;font-weight:650}.ta-small{font-size:12px}.ta-digits{font-size:15px;font-weight:750;fill:var(--ta-digits)!important}.ta-network-name{font-size:29px;font-weight:700}.ta-board{fill:var(--ta-board)}.ta-bench-top{fill:var(--ta-metal);opacity:.5}.ta-wire{fill:none;stroke:var(--ta-wire);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.ta-copper{fill:none;stroke:var(--ta-copper);stroke-width:5;stroke-linecap:round}.ta-copper-back{stroke:var(--ta-back);stroke-width:4}.ta-core-side{fill:var(--ta-edge);stroke:var(--ta-edge);stroke-width:2}.ta-core-plate{fill:var(--ta-core);stroke:var(--ta-edge);stroke-width:1}.ta-core-face{fill:var(--ta-core);stroke:var(--ta-edge);stroke-width:2}.ta-insulation{stroke:var(--ta-paper);stroke-width:1;fill:none}.ta-flux{stroke:#218ca0;stroke-width:4}.ta-flux-arrow{fill:none;stroke:#218ca0;stroke-width:3;stroke-linejoin:round}.ta-case{fill:var(--ta-face);stroke:var(--ta-edge);stroke-width:1.5}.ta-case-side{fill:var(--ta-metal);stroke:var(--ta-edge)}.ta-screen{fill:var(--ta-screen);stroke:var(--ta-edge);stroke-width:1}.ta-terminal{fill:var(--ta-paper);stroke:var(--ta-wire);stroke-width:2}.ta-foot{fill:var(--ta-metal);stroke:var(--ta-edge);stroke-width:1.5}.ta-bolt{fill:var(--ta-edge)}.ta-resistor{fill:#bca581;stroke:var(--ta-edge);stroke-width:1.5}.ta-ridges{stroke:#6c593d;stroke-width:1.2;fill:none}.ta-knob-hit,.ta-switch-hit{fill:transparent;stroke:none;cursor:ns-resize;touch-action:none}.ta-knob{fill:var(--ta-metal);stroke:var(--ta-edge);stroke-width:2}.ta-knob-mark{fill:none;stroke:var(--ink);stroke-width:3}.ta-switch-hit{cursor:pointer;touch-action:manipulation}.ta-switch{fill:none;stroke:var(--ta-copper);stroke-width:5;stroke-linecap:round}.ta-apparatus [role=slider]:focus-visible,.ta-apparatus [role=button]:focus-visible{outline:none}.ta-apparatus [role=slider]:focus-visible .ta-knob-hit,.ta-apparatus [role=button]:focus-visible .ta-switch-hit{stroke:var(--accent);stroke-width:3}.ta-apparatus [role=slider],.ta-apparatus [role=button]{cursor:pointer}.ta-tower{fill:none;stroke:var(--ta-edge);stroke-width:2}.ta-insulator{fill:none;stroke:var(--ta-copper);stroke-width:4}.ta-generator-face{fill:var(--ta-screen);stroke:var(--ta-edge);stroke-width:2}.ta-energy{fill:none;stroke:#33966f;stroke-width:4;stroke-dasharray:8 9}.ta-energy-tip{fill:none;stroke:#33966f;stroke-width:3}.ta-energy-on .ta-energy{animation:ta-energy 1.5s linear infinite}.ta-apparatus.ta-detail{max-height:650px}.ta-view-actions{margin:10px 0;display:flex;flex-wrap:wrap;gap:6px}.ta-view-actions button{flex:1;min-width:min(100%,100px)}.ta-direct-help{font-size:13px;line-height:1.8;color:var(--ink-soft);margin:8px 0}.ta-instant{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:13px;line-height:1.7}.ta-instant bdi{font-weight:750;color:var(--accent)}
+@keyframes ta-energy{to{stroke-dashoffset:-34}}@media(prefers-reduced-motion:reduce){.ta-energy-on .ta-energy{animation:none}}@media(min-width:1000px){.lab-focus-dialog .ta-apparatus{max-height:70dvh}}
+
+.transformer-bench .tb-pan{display:block}
+.ta-apparatus [data-ta-knob],.ta-apparatus [data-ta-knob] *{touch-action:none}
+
+/* Actual instrument bodies and separately insulated leads. */
+:root .transformer-bench .ta-apparatus{--ta-edge:#7f969d;--ta-paper:#e4e0ce;--ta-digits:#e4efc4;--ta-screen:#102a31;--ta-face:#324c58;--ta-metal:#647d86;--ta-wire:#8facae}
+:root .transformer-bench .ta-apparatus text{fill:#e7ece7;stroke:none}
+:root .transformer-bench .ta-board{fill:url(#ta-board-real)}
+:root .transformer-bench .ta-core-face{fill:url(#ta-steel);stroke:#9aafb2;stroke-width:1.7}
+:root .transformer-bench .ta-core-side{fill:#273c45;stroke:#637e87}
+:root .transformer-bench .ta-core-plate{fill:#5a7079;stroke:#adc1c0;stroke-width:.6}
+:root .transformer-bench .ta-insulation{stroke:#c5d1c5;opacity:.7}
+:root .transformer-bench .ta-copper{stroke:url(#ta-copper-real);stroke-width:5}
+:root .transformer-bench .ta-copper-back{stroke:#89582f;stroke-width:4}
+:root .transformer-bench .ta-case{fill:url(#ta-case-real);stroke:#9caeb0;stroke-width:1.8}
+:root .transformer-bench .ta-case-side{fill:#203640;stroke:#7b949e}
+:root .transformer-bench .ta-bobbin{fill:#614e34;stroke:#cfb282;stroke-width:2}
+:root .transformer-bench .ta-bobbin-flange{fill:#be9e68;stroke:#5b4d33;stroke-width:1.6}
+:root .transformer-bench .ta-foot{fill:#493d2d;stroke:#ab9266}
+:root .transformer-bench .ta-wire{stroke-width:4.8}
+:root .transformer-bench .ta-primary-lead{stroke:#d07a5f}
+:root .transformer-bench .ta-secondary-lead{stroke:#789db5}
+:root .transformer-bench .ta-wire-shadow{fill:none;stroke:#0c1a20;stroke-width:9;opacity:.65;transform:translateY(4px)}
+:root .transformer-bench .ta-knob{fill:#263a44;stroke:#afbcaf;stroke-width:2.3}
+:root .transformer-bench .ta-knob-mark{stroke:#f1db9f;stroke-width:2}
+:root .transformer-bench .ta-terminal{fill:#956d43;stroke:#202f33;stroke-width:1.5}
+:root .transformer-bench .ta-flux,:root .transformer-bench .ta-flux-arrow{stroke:#82d3dd}
+:root .transformer-bench .ta-switch{stroke:#e2bf7d;stroke-width:6}
+:root .transformer-bench .ta-resistor{fill:#d4c6a1;stroke:#8a7854}
+@media(max-width:600px){:root .transformer-bench{padding-inline:4px}}

@@ -1,0 +1,116 @@
+.torque-lab { --tq-field:#7e74b9; --tq-force:#e1a758; --tq-normal:#58ba94; --tq-current:#ffe5a6; }
+.torque-bench-head { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem .1rem 1rem; }
+.torque-bench-head h3 { margin:.15rem 0 0;font-size:1.4rem; }
+.torque-eyebrow { color:var(--muted);font-size:.85rem; }
+.torque-live-readout { display:grid;gap:.2rem;text-align:center;padding:.6rem 1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface); }
+.torque-live-readout span { font-size:.8rem;color:var(--muted); }
+.torque-live-readout strong { font-size:1.35rem;white-space:nowrap; }
+.torque-console { overflow:hidden; }
+.torque-scene-scroll { overflow-x:auto;overscroll-behavior-x:contain;border-radius:1rem;scrollbar-width:thin; }
+.torque-apparatus { min-width:0; }
+.torque-zoomed .torque-apparatus { min-width:540px; }
+.torque-apparatus svg { display:block;width:100%;height:auto; }
+.torque-console .torque-stage-caption { margin:.7rem .3rem;color:#b8cdc4;font-size:.91rem;line-height:1.8; }
+.torque-plan { max-width:620px;margin:auto; }
+.torque-plan svg { display:block;width:100%;height:auto; }
+.torque-operations { padding-top:.6rem;border-top:1px solid var(--line); }
+.torque-operations label { display:flex;align-items:center;gap:.4rem; }
+.tq-scene-back { fill:#e5e8db;stroke:#c4c9b8;stroke-width:2; }
+.tq-label { font:15px Tajawal,sans-serif;fill:#233a36;paint-order:stroke;stroke:#e5e8db;stroke-width:3px;stroke-linejoin:round; }
+.tq-label.tq-pole-letter { font:700 65px Tajawal,sans-serif;fill:white;stroke:none; }
+.tq-label.tq-on-board { fill:#e5ece0;stroke:#263e37;font-size:15px; }
+.tq-label.tq-source-digits { fill:#b5e9ba;stroke:none;font:700 23px monospace; }
+.tq-label.tq-small-label { font-size:13px; }
+.tq-label.tq-polarity { font-size:21px;font-weight:700; }
+.tq-label.tq-corner { font:700 17px Tajawal,sans-serif; }
+.tq-label.tq-top-heading { font-weight:700;font-size:18px; }
+.tq-base-shadow { fill:#142a25;opacity:.35; }
+.tq-board-edge { fill:none;stroke:#779081;stroke-width:2; }
+.tq-metal-highlight { fill:none;stroke:#fff;stroke-opacity:.38;stroke-width:2; }
+.tq-shaft-shadow { fill:none;stroke:#415650;stroke-width:15;opacity:.15; }
+.tq-shaft { fill:none;stroke:url(#tq-metal);stroke-width:9; }
+.tq-support { fill:none;stroke:#7f9288;stroke-width:9;stroke-linejoin:round; }
+.tq-bearing { fill:#efdcaa;stroke:#52655b;stroke-width:3; }
+.tq-lead { fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round; }
+.tq-red-lead { stroke:#b94238; }
+.tq-blue-lead { stroke:#3b7893; }
+.tq-return-lead { stroke:#3c6783; }
+.tq-coil-shadow { fill:none;stroke:#6d3d21;stroke-opacity:.16;stroke-width:17;stroke-linejoin:round; }
+.tq-coil-wire { fill:none;stroke:url(#tq-copper);stroke-width:3.5;stroke-linejoin:round; }
+.tq-current-stream { fill:none;stroke:#ffeab7;stroke-width:2.5;stroke-dasharray:6 23;animation:tq-flow 1.5s linear infinite; }
+.tq-current-stream.tq-reversed { animation-direction:reverse; }
+.tq-vector { fill:none;stroke-width:3;stroke-linecap:round; }
+.tq-vector.field { stroke:var(--tq-field);opacity:.78;stroke-width:2.5; }
+.tq-vector.force { stroke:var(--tq-force);stroke-width:4; }
+.tq-vector.normal { stroke:var(--tq-normal);stroke-width:4; }
+.tq-vector.current { stroke:var(--tq-current);stroke-width:3.5; }
+.tq-label.field { fill:#5d4d9b; }
+.tq-label.force { fill:#8d591b; }
+.tq-label.normal { fill:#1c805d; }
+.tq-fill-field { fill:var(--tq-field); }.tq-fill-force { fill:var(--tq-force); }.tq-fill-normal { fill:var(--tq-normal); }.tq-fill-current { fill:var(--tq-current); }
+.tq-action-line { fill:none;stroke:#aa711e;stroke-width:1.7;stroke-dasharray:5 6;opacity:.8; }
+.tq-source-case { fill:#d0d7c9;stroke:#7b9186;stroke-width:2; }
+.tq-source-screen { fill:#1b322a;stroke:#718778;stroke-width:3; }
+.tq-knob-notch { fill:none;stroke:#425b50;stroke-width:3; }
+.tq-red-terminal { fill:#ce5741;stroke:#743c2e;stroke-width:2; }
+.tq-blue-terminal { fill:#426c8c;stroke:#2c4a62;stroke-width:2; }
+.tq-switch-blade { fill:none;stroke:#d49e53;stroke-width:7;stroke-linecap:round; }
+.tq-plan-back { fill:#e5e8db;stroke:#c4c9b8;stroke-width:2; }
+.tq-plan-heading { font-weight:700;font-size:18px; }
+.tq-plan-coil { fill:none;stroke:#b8753e;stroke-width:10;stroke-linecap:round; }
+.tq-cross-wire { fill:#edc990;stroke:#7e542e;stroke-width:2; }
+.tq-cross-ink { fill:#644125; }.tq-cross-cross { fill:none;stroke:#644125;stroke-width:2.5; }
+.tq-dimension { fill:none;stroke:#8b5c1d;stroke-width:2; }
+.tq-dimension-label { fill:#704c1f; }
+.tq-angle-arc { fill:none;stroke:#398f70;stroke-width:2.5; }
+.tq-theta-leader { fill:none;stroke:#398f70;stroke-width:1.3;stroke-dasharray:3 4; }
+.tq-theta-panel { fill:var(--surface);stroke:#398f70;stroke-width:1.3; }
+.torque-position-control { display:grid;grid-template-columns:minmax(160px,260px) 1fr;gap:1.2rem;align-items:center;padding:1rem;margin:1rem 0;border:1px solid var(--line);border-radius:1rem;background:var(--surface); }
+.torque-handwheel { touch-action:none;cursor:grab;border-radius:.7rem; }
+.torque-handwheel:active { cursor:grabbing; }
+.torque-handwheel:focus-visible,.torque-scene-scroll:focus-visible { outline:3px solid var(--accent);outline-offset:3px; }
+.torque-handwheel svg { display:block;width:100%;overflow:visible; }
+.tq-dial-rim { fill:none;stroke:#b0beaf;stroke-width:22; }
+.tq-dial-tick { fill:none;stroke:#4c6559;stroke-width:2; }
+.tq-dial-label { font:13px Tajawal,sans-serif;fill:var(--ink); }
+.tq-dial-pointer { fill:none;stroke:#bb8550;stroke-width:8;stroke-linecap:round; }
+.tq-dial-grip { fill:#e3c08c;stroke:#6e5538;stroke-width:3; }
+.tq-dial-hub { fill:#aab7a7;stroke:#536a58;stroke-width:3; }
+.torque-position-copy h4 { margin:0 0 .4rem;font-size:1.1rem; }
+.torque-position-copy p { font-size:.9rem;line-height:1.8;margin:.3rem 0 .7rem; }
+.torque-angle-presets { display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem; }
+.torque-angle-presets .small-button { font-size:.82rem; }
+.torque-release { font-size:.9rem; }
+.torque-release-status:empty,.torque-record-status:empty { display:none; }
+.torque-explain-grid { display:grid;grid-template-columns:1.3fr 1fr;gap:1rem;margin:1rem 0; }
+.torque-explain-grid section { border:1px solid var(--line);background:var(--surface);padding:1rem;border-radius:1rem; }
+.torque-explain-grid h3 { margin:0 0 .7rem; }
+.torque-derivation ol { padding-inline-start:1.3rem;margin:0; }
+.torque-derivation li { margin:.6rem 0;line-height:1.9; }
+.torque-derivation bdi { white-space:nowrap; }
+.torque-angle-card [data-torque-angles]>div { display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin:.6rem 0;padding-bottom:.6rem;border-bottom:1px solid var(--line); }
+.torque-angle-card [data-torque-angles] strong { font-size:1.4rem; }
+.torque-angle-card p { line-height:1.9;font-size:.9rem; }
+.torque-notebook { margin-top:1.4rem; }
+.torque-chart { max-width:650px;margin:1rem auto .2rem; }
+.torque-chart svg { display:block;width:100%;height:auto;overflow:visible; }
+.tq-chart-axis { fill:none;stroke:var(--muted);stroke-width:1.7; }
+.tq-chart-label { font:13px Tajawal,sans-serif;fill:var(--ink);stroke:none; }
+.tq-chart-curve { fill:none;stroke:var(--accent);stroke-width:3; }
+.tq-chart-sample { fill:var(--surface);stroke:var(--accent);stroke-width:2.5; }
+.tq-chart-live { fill:var(--accent);stroke:var(--surface);stroke-width:1; }
+.torque-chart-key { text-align:center;color:var(--muted);font-size:.85rem; }
+.torque-table-scroll { overflow-x:auto; }
+.torque-table-scroll table { min-width:450px; }
+.circuit-paused .tq-current-stream { animation-play-state:paused; }
+@keyframes tq-flow { to { stroke-dashoffset:-29; } }
+[data-theme="dark"] .tq-scene-back,[data-theme="dark"] .tq-plan-back { fill:#273b37;stroke:#4b6255; }
+[data-theme="dark"] .tq-label { fill:#e5ecd9;stroke:#273b37; }
+[data-theme="dark"] .tq-label.field { fill:#bbb1e7; }[data-theme="dark"] .tq-label.force { fill:#ffd18a; }[data-theme="dark"] .tq-label.normal { fill:#8ee0b9; }
+[data-theme="dark"] .tq-label.tq-pole-letter { fill:white;stroke:none; }
+[data-theme="dark"] .tq-label.tq-source-digits { fill:#b5e9ba;stroke:none; }
+[data-theme="dark"] .tq-label.tq-small-label,[data-theme="dark"] .tq-label.tq-polarity { fill:#243c32;stroke:#d4ddd0; }
+[data-theme="dark"] .tq-label.tq-on-board { fill:#e5ece0;stroke:#263e37; }
+[data-theme="dark"] .tq-label.tq-dimension-label { fill:#ffd18a; }
+@media(max-width:600px){.torque-bench-head{align-items:flex-start}.torque-bench-head h3{font-size:1.2rem}.torque-live-readout{padding:.45rem .65rem}.torque-live-readout strong{font-size:1.05rem}.torque-position-control{grid-template-columns:1fr;padding:.9rem}.torque-handwheel{max-width:260px;width:100%;margin:auto}.torque-explain-grid{grid-template-columns:1fr}.torque-derivation bdi{white-space:normal}.torque-release{width:100%}.torque-operations .small-button{flex:1 1 auto}.torque-stage-caption{font-size:.85rem}.torque-plan .tq-label{font-size:16px}.torque-plan .tq-small-label{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tq-current-stream{animation:none}}

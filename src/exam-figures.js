@@ -1,7 +1,28 @@
+import { CHAPTER7_EXAM_FIGURES } from './data/chapter7-exam-figures.js';
 const resistor = 'l8 -8 10 16 10 -16 10 16 10 -16 10 16 8 -8';
 const text = (x, y, value) => `<text x="${x}" y="${y}" text-anchor="middle">${value}</text>`;
+const generatorCurve = Array.from({ length: 181 }, (_, i) => {
+  const angle = i * 2;
+  return `${48 + angle / 360 * 320},${110 - 65 * Math.sin(angle * Math.PI / 180)}`;
+}).join(' ');
 
 export const examFigures = {
+  ...CHAPTER7_EXAM_FIGURES,
+  acResonanceData: `<div class="paper-table"><table>
+    <caption>مسح التردد عند ثبات Veff=20 V وR=10 Ω وL=0.1 H وC=100 μF؛ f₀≈50.329 Hz</caption>
+    <thead><tr><th scope="col">f</th><th scope="col"><bdi>XL (Ω)</bdi></th><th scope="col"><bdi>XC (Ω)</bdi></th><th scope="col"><bdi>Ieff (A)</bdi></th></tr></thead>
+    <tbody><tr><td><bdi>0.5f₀</bdi></td><td>15.811</td><td>63.246</td><td>0.41257</td></tr><tr><td><bdi>f₀</bdi></td><td>31.623</td><td>31.623</td><td>2.00000</td></tr><tr><td><bdi>2f₀</bdi></td><td>63.246</td><td>15.811</td><td>0.41257</td></tr></tbody>
+  </table></div>`,
+  inductionGenerator: `<figure class="paper-figure">
+    <svg viewBox="0 0 400 235" role="img" aria-label="منحنى قوة دافعة جيبية مقابل زاوية الدوران: صفر عند 0 و180 و360 درجة، و30 فولت عند90 درجة، وسالب30 فولت عند270 درجة.">
+      <path class="paper-figure-grid" d="M48 45H128V110M48 175H288V110M208 40V180M368 40V180"/>
+      <path d="M48 27V184M48 110H382"/>
+      <polyline points="${generatorCurve}" fill="none" stroke="var(--accent-strong)" stroke-width="3"/>
+      <circle cx="128" cy="45" r="4"/><circle cx="288" cy="175" r="4"/>
+      ${text(54, 18, 'emf (V)')}${text(26, 49, '+30')}${text(26, 115, '0')}${text(26, 180, '−30')}
+      ${[0, 90, 180, 270, 360].map(angle => text(48 + angle / 360 * 320, 204, angle)).join('')}
+      ${text(344, 228, 'θ (°)')}
+    </svg><figcaption>دورة مولد متردد. عند البداية يكون مستوى الملف عموديًا على المجال.</figcaption></figure>`,
   parallelWires: `<figure class="paper-figure">
     <svg viewBox="0 0 400 167" role="img" aria-label="مقطع السلك الأول يحمل تيارًا نحو المشاهد، والثاني مجهول الاتجاه. المسافة بين المحورين 4 سنتيمترات.">
       <path d="M116 58a22 22 0 1 0 0 44a22 22 0 1 0 0 -44M284 58a22 22 0 1 0 0 44a22 22 0 1 0 0 -44"/>

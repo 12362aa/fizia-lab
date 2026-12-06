@@ -2,6 +2,24 @@ import { nodeCurrentResidual, solveNodeCurrent, solveSharedNodeCircuit } from '.
 import { bindLabMotion, circuitRange, circuitToolbar, renderRangeReadings } from './circuit-controls.js';
 import { readingNumber as num } from './circuit-visuals.js';
 import { drawKirchhoff } from './kirchhoff-drawing.js';
+import { drawKirchhoffApparatus } from './kirchhoff-apparatus.js';
+
+const styleUrl = new URL('./kirchhoff-apparatus.css', import.meta.url).href;
+if (typeof document !== 'undefined' && !document.querySelector('link[data-kirchhoff-style]')) {
+  const style = document.createElement('link');
+  style.rel = 'stylesheet'; style.href = styleUrl; style.dataset.kirchhoffStyle = '';
+  document.head.append(style);
+}
+
+function patchScene(before, after) {
+  if (before.nodeType !== after.nodeType || before.nodeName !== after.nodeName) { before.replaceWith(after.cloneNode(true)); return; }
+  if (before.nodeType === Node.TEXT_NODE) { if (before.textContent !== after.textContent) before.textContent = after.textContent; return; }
+  if (before.nodeType !== Node.ELEMENT_NODE) return;
+  for (const attr of [...before.attributes]) if (!after.hasAttribute(attr.name)) before.removeAttribute(attr.name);
+  for (const attr of after.attributes) if (before.getAttribute(attr.name) !== attr.value) before.setAttribute(attr.name, attr.value);
+  if (before.childNodes.length !== after.childNodes.length) { before.replaceChildren(...[...after.childNodes].map(node => node.cloneNode(true))); return; }
+  [...before.childNodes].forEach((node, index) => patchScene(node, after.childNodes[index]));
+}
 
 const subs = ['₁', '₂', '₃'];
 const cases = {
@@ -38,15 +56,20 @@ export function mountKirchhoffBench(container, modes) {
     </div>
     <div class="circuit-console">
       <div class="circuit-view-options kirchhoff-legend">
+        <button class="small-button" type="button" data-ka-view="apparatus" aria-pressed="true">أجهزة المنضدة</button>
+        <button class="small-button" type="button" data-ka-view="diagram" aria-pressed="false">مخطط التحليل</button>
         <span><i></i> الاتجاه المفترض</span><span><i></i> التيار الحقيقي</span>
         <button class="small-button" type="button" data-kirchhoff-action="reverse" aria-pressed="false">اعكس سير الحلقة</button>
       </div>
-      <div class="circuit-stage" dir="ltr"></div>
+      <div class="circuit-stage ka-stage" dir="ltr" tabindex="0" role="region" aria-label="منضدة كيرتشوف؛ مرّر أفقيًا لرؤية الفروع أو استخدم أزرار التقريب"></div>
+      <div class="ka-navigation"><button class="small-button" data-ka-pan="0">الفرع الأول</button><button class="small-button" data-ka-pan="1">الفرع الثاني</button><button class="small-button" data-ka-pan="2">الفرع الثالث</button><button class="small-button" data-ka-pan="meter">الفولتميتر</button></div>
+      <p class="ka-help">اسحب مقابض المصادر والمقاومات أفقيًا أو استخدم السهمين. اضغط «عكس» على المصدر لتبديل قطبيته، والسهم المتقطع لتغيير الاتجاه المفترض. المصدر المثالي عند صفر فولت يكافئ وصلة. المؤشر يتبع القراءة مباشرة؛ حركة العلامات توضيحية.</p>
     </div>
     <div class="circuit-selectors">
       <label class="circuit-field">موضع الأميتر <select id="kirchhoff-ammeter">
         ${subs.map((sub, index) => option(index, `الفرع ${sub}`)).join('')}
       </select></label>
+      <label class="circuit-field">مدى مؤشر الأميتر <select id="kirchhoff-range">${[1, 5, 10, 50, 100, 500].map(value => `<option value="${value}"${value === 5 ? ' selected' : ''}>±${value} A</option>`).join('')}</select></label>
       <label class="circuit-field">موضع الفولتميتر <select id="kirchhoff-voltmeter">
         ${option('junction', 'بين العقدتين')}${subs.map((sub, index) => option(`cell${index}`, `قطبا المصدر ${sub}`)).join('')}
         ${option('off', 'فصل الفولتميتر')}
@@ -87,6 +110,7 @@ export function mountKirchhoffBench(container, modes) {
   const selection = find('#kirchhoff-case');
   const loop = find('#kirchhoff-loop');
   const amp = find('#kirchhoff-ammeter');
+  const ampRange = find('#kirchhoff-range');
   const volt = find('#kirchhoff-voltmeter');
   const reverseButton = find('[data-kirchhoff-action="reverse"]');
   const resetMotion = bindLabMotion(lab, signal);
@@ -95,8 +119,10 @@ export function mountKirchhoffBench(container, modes) {
     internal: find(`#k-internal-${index}`), polarity: find(`#k-polarity-${index}`), reference: find(`#k-reference-${index}`),
   }));
   let reverseLoop = false;
+  let diagram = false, drag = null, lastDiagram = null;
 
   function loadCase(key) {
+    ampRange.value = key === 'three' ? '10' : '5';
     for (const [index, [emf, load, internal, polarity, reference]] of cases[key].entries()) {
       const fields = forms[index];
       fields.load.min = '0';
@@ -129,10 +155,20 @@ export function mountKirchhoffBench(container, modes) {
       if (option.disabled && option.selected) volt.value = 'junction';
     }
     const keptVoltage = volt.value === 'junction' ? solution.junctionV : voltmeterValue;
-    stage.innerHTML = drawKirchhoff({
-      solution, references, loop: [a, b], reverseLoop, voltmeter: volt.value, voltmeterValue: keptVoltage,
+    const markup = (diagram ? drawKirchhoff : drawKirchhoffApparatus)({
+      solution, references, polarities: forms.map(form => Number(form.polarity.value)), loop: [a, b], reverseLoop, voltmeter: volt.value, voltmeterValue: keptVoltage,
       ammeterIndex: Number(amp.value),
+      ammeterRange: Number(ampRange.value),
     });
+    const template = document.createElement('template'); template.innerHTML = markup;
+    const active = document.activeElement;
+    const focusedKey = active?.matches('[data-ka-control], [data-ka-action]') ? { key: active.dataset.kaControl, action: active.dataset.kaAction, index: active.dataset.kaIndex } : null;
+    if (stage.firstElementChild && lastDiagram === diagram) patchScene(stage.firstElementChild, template.content.firstElementChild);
+    else stage.replaceChildren(template.content);
+    lastDiagram = diagram;
+    if (focusedKey && !active.isConnected) stage.querySelector(`[data-ka-${focusedKey.key ? 'control' : 'action'}="${focusedKey.key || focusedKey.action}"][data-ka-index="${focusedKey.index}"]`)?.focus({ preventScroll: true });
+    stage.classList.toggle('ka-stage', !diagram);
+    lab.querySelectorAll('[data-ka-view]').forEach(button => button.setAttribute('aria-pressed', String((button.dataset.kaView === 'diagram') === diagram)));
     renderRangeReadings(lab);
     find('[data-kirchhoff="ammeter"]').textContent = `${num(readings[Number(amp.value)])} A`;
     find('[data-kirchhoff="junction"]').textContent = `${num(solution.junctionV)} V`;
@@ -160,6 +196,21 @@ export function mountKirchhoffBench(container, modes) {
     else if (event.target.matches('select:not(.lab-mode)')) render();
   }, { signal });
   lab.addEventListener('click', event => {
+    const view = event.target.closest('[data-ka-view]');
+    if (view) { diagram = view.dataset.kaView === 'diagram'; render(); }
+    const pan = event.target.closest('[data-ka-pan]');
+    if (pan) {
+      const svg = stage.firstElementChild, scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      stage.scrollLeft = (pan.dataset.kaPan === 'meter' ? 500 : [185, 495, 805][Number(pan.dataset.kaPan)]) * scale - stage.clientWidth / 2;
+      if (pan.dataset.kaPan === 'meter') stage.scrollTop = stage.scrollHeight;
+      else stage.scrollTop = 60 * scale;
+    }
+    const onDevice = event.target.closest('[data-ka-action]');
+    if (onDevice) {
+      const form = forms[Number(onDevice.dataset.kaIndex)], key = onDevice.dataset.kaAction;
+      const input = key === 'polarity' ? form.polarity : form.reference;
+      input.value = String(-Number(input.value)); render();
+    }
     if (event.target.closest('[data-kirchhoff-action="reverse"]')) {
       reverseLoop = !reverseLoop;
       render();
@@ -171,9 +222,33 @@ export function mountKirchhoffBench(container, modes) {
       volt.value = 'junction';
       find('#k-drill').value = '8';
       reverseLoop = false;
+      diagram = false;
       resetMotion();
       loadCase('dual');
     }
+  }, { signal });
+  function updateKnob(target, value) {
+    const input = forms[Number(target.dataset.kaIndex)][target.dataset.kaControl];
+    const min = Number(input.min), max = Number(input.max), step = Number(input.step);
+    input.value = String(Math.max(min, Math.min(max, Math.round(value / step) * step))); render();
+  }
+  lab.addEventListener('pointerdown', event => {
+    const target = event.target.closest('[data-ka-control]'); if (!target || !event.isPrimary || event.button !== 0) return;
+    event.preventDefault(); target.focus({ preventScroll: true });
+    const input = forms[Number(target.dataset.kaIndex)][target.dataset.kaControl];
+    drag = { id: event.pointerId, target, startX: event.clientX, value: input.valueAsNumber, range: Number(input.max) - Number(input.min) };
+    lab.setPointerCapture(event.pointerId);
+  }, { signal });
+  lab.addEventListener('pointermove', event => { if (drag?.id === event.pointerId) updateKnob(drag.target, drag.value + (event.clientX - drag.startX) * drag.range / 220); }, { signal });
+  const release = event => { if (drag?.id === event.pointerId) { if (lab.hasPointerCapture(event.pointerId)) lab.releasePointerCapture(event.pointerId); drag = null; } };
+  lab.addEventListener('pointerup', release, { signal }); lab.addEventListener('pointercancel', release, { signal });
+  lab.addEventListener('touchstart', event => { if (event.target.closest('[data-ka-control]')) event.preventDefault(); }, { signal, passive: false });
+  lab.addEventListener('keydown', event => {
+    const action = event.target.closest('[data-ka-action]');
+    if (action && ['Enter', ' '].includes(event.key)) { event.preventDefault(); action.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+    const target = event.target.closest('[data-ka-control]'); if (!target || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault(); const input = forms[Number(target.dataset.kaIndex)][target.dataset.kaControl];
+    updateKnob(target, event.key === 'Home' ? Number(input.min) : event.key === 'End' ? Number(input.max) : input.valueAsNumber + (['ArrowRight', 'ArrowUp'].includes(event.key) ? 1 : -1) * Number(input.step));
   }, { signal });
   loadCase('dual');
   return () => controller.abort();
