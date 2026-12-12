@@ -3,6 +3,8 @@ import { access, readdir, readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import katex from 'katex';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { LAB_AUDIO_RECORDINGS } from '../src/lab-audio.js';
 import { CURRICULUM } from '../src/data/curriculum.js';
 import { EXAM_PAPERS } from '../src/data/exam-papers.js';
 import { detailedRevision } from '../src/chapter-revision.js';
@@ -91,5 +93,19 @@ for(const file of ['index.html','styles.css','src/review.css','src/study.css','s
     try{await access(asset);localAssets.add(asset.href);}catch{errors.push(`Missing asset in ${file}: ${relative}`);}
   }
 }
-console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,paperQuestions,formulas,localAssets:localAssets.size,errors},null,2));
+let audioAssets=0;
+try{
+  const manifest=JSON.parse(await readFile(new URL('../src/audio/manifest.json',import.meta.url),'utf8'));
+  for(const item of manifest.assets){
+    assert.ok(/^[a-z0-9-]+\.(mp3|wav)$/.test(item.file),'Invalid audio asset name');
+    const bytes=await readFile(new URL(`../src/audio/${item.file}`,import.meta.url));
+    assert.equal(bytes.length,item.bytes,`${item.file}: audio size`);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,`${item.file}: audio fingerprint`);
+    audioAssets++;
+  }
+  for(const [id,url] of Object.entries(LAB_AUDIO_RECORDINGS)){
+    assert.ok(manifest.assets.some(item=>item.id===id&&url.endsWith(`/audio/${item.file}`)),`${id}: missing audio provenance`);
+  }
+}catch(error){errors.push(error.message);}
+console.log(JSON.stringify({chapters:CURRICULUM.length,lessons,questions,paperQuestions,formulas,localAssets:localAssets.size,audioAssets,errors},null,2));
 if(errors.length)process.exitCode=1;

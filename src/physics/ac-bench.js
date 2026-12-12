@@ -54,7 +54,10 @@ export function acFrequencyScan(state, lowHz, highHz, intervals=80) {
   // Include the exact resonance and nearby points so a narrow peak is not lost
   // between uniform samples. The extra sampling does not alter the circuit.
   if(first.resonantHz&&first.resonantHz>=lowHz&&first.resonantHz<=highHz){
-    const span=first.resistanceOhm/(2*Math.PI*state.inductanceH);
+    // Use the inductance actually resolved by acBenchReading. Callers may
+    // legitimately omit it and rely on that function's 0.2 H default.
+    const resolvedInductanceH=first.inductiveOhm/(2*Math.PI*lowHz);
+    const span=first.resistanceOhm/(2*Math.PI*resolvedInductanceH);
     for(const offset of [-2,-1,-.5,-.1,0,.1,.5,1,2]){
       const f=first.resonantHz+offset*span;
       if(f>=lowHz&&f<=highHz&&!frequencies.some(n=>Math.abs(n-f)<1e-10*Math.max(1,f)))frequencies.push(f);

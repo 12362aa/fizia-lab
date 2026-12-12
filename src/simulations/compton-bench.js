@@ -1,6 +1,7 @@
 import { modernId,modernStyle,mt,mp,ma,mk,mf,mr,patchModern,bindModernKnobs,syncModernControls } from './modern-bench-kit.js';
+import { comptonPlaybackState } from '../physics/compton-bench.js';
 
-const phaseOf=p=>p<.43?'before':p<.5?'collision':'after';
+const phaseOf=p=>comptonPlaybackState(p*100).phase;
 const names={before:'الفوتون يقترب · الإلكترون حر ساكن',collision:'التصادم · انتقال طاقة وكمية حركة',after:'الفوتون تشتت · الإلكترون يرتد'};
 const lerp=(a,b,t)=>a+(b-a)*t;
 function photon(x,y,angle,after){
@@ -12,14 +13,14 @@ function detector(x,y,label,angle,hit){
 }
 function apparatus(state,compact,view){
  const w=compact?360:980,h=compact?575:550,sx=compact?61:137,sy=compact?227:247,cx=compact?175:480,cy=sy,dx=compact?286:822,dy=compact?95:115,ex=compact?282:825,ey=compact?365:390;
- const p=state.progress/100,phase=phaseOf(p),u=Math.max(0,Math.min(1,(p-.45)/.55)),isAfter=p>.45;
+ const p=state.progress/100,playback=comptonPlaybackState(state.progress),phase=playback.phase,u=playback.outgoingFraction,isAfter=playback.after;
  let b=`<defs><radialGradient id="co-electron"><stop stop-color="#d5faff"/><stop offset=".35" stop-color="#3dacc0"/><stop offset="1" stop-color="#155b76"/></radialGradient></defs><rect x="7" y="7" width="${w-14}" height="${h-14}" rx="20" fill="var(--surface-soft)"/><path d="M15 ${h-46}H${w-15}v24H15Z" class="mb-side"/>`;
  b+=`<path d="M${sx-47} ${sy-53}h89l12 12v100H${sx-47}Z" class="mb-case"/><path d="M${sx+42} ${sy-53}l12 12v100l-12-10Z" class="mb-side"/><rect x="${sx-36}" y="${sy-37}" width="62" height="27" rx="4" class="mb-screen"/><path d="M${sx+54} ${sy-16}h16v33h-16Z" class="mb-side"/>`;
  b+=mt(sx-3,sy-19,'X / γ','mb-number',16)+mt(sx,sy+78,'مصدر فوتونات','',compact?13:18);
  b+=`<circle cx="${cx}" cy="${cy}" r="43" fill="var(--mb-blue)" fill-opacity=".08" stroke="var(--mb-edge)" stroke-width="2"/><path d="M${cx-30} ${cy+33}v40h60v-40" class="mb-wire"/>`;
  b+=mp(`M${sx+72} ${sy}H${cx-20}`,'mb-ray','stroke-dasharray="5 6" opacity=".35"')+mp(`M${cx+18} ${cy-12}L${dx-51} ${dy+20}`,'mb-ray','stroke-dasharray="5 6" opacity=".35"')+mp(`M${cx+18} ${cy+12}L${ex-40} ${ey-20}`,'mb-blue','stroke-dasharray="5 6" opacity=".35"');
  b+=detector(dx,dy,'رصد الفوتون المتشتت',-24,p>.94)+detector(ex,ey,'رصد الإلكترون المرتد',24,p>.94);
- if(p<.45)b+=photon(lerp(sx+74,cx,p/.45),cy,0,false);
+ if(!isAfter)b+=photon(lerp(sx+74,cx,playback.incomingFraction),cy,0,false);
  else b+=photon(lerp(cx,dx-48,u),lerp(cy,dy+20,u),-24,true);
  const electronX=isAfter?lerp(cx,ex-40,u):cx,electronY=isAfter?lerp(cy,ey-20,u):cy;
  b+=`<circle data-co-electron cx="${electronX}" cy="${electronY}" r="10" fill="url(#co-electron)" stroke="var(--mb-edge)"/>`+mt(electronX,electronY+5,'−','',14);
@@ -37,9 +38,9 @@ export function mountComptonBench(container){
  container.innerHTML=modernStyle+`<section class="mb-lab compton-bench" dir="rtl"><h3>منضدة كومبتون: تتبع التصادم</h3><p>أطلق فوتونًا نحو إلكترون حر، أو حرّك الحدث بيدك. راقب ما يحمله الفوتون بعد التصادم وما يكتسبه الإلكترون.</p><div class="mb-actions"><button data-co-action="fire">أطلق فوتونًا</button><button data-co-action="pause" aria-pressed="false">ثبّت الحدث</button><button data-co-action="reset">إعادة التجربة</button></div><div class="mb-controls">${mf(uid,'progress','موضع المشاهدة التعليمية',0,100,1,0,'%')}</div><div class="mb-actions"><button data-co-stage="before">قبل التصادم</button><button data-co-stage="collision">أثناء التصادم</button><button data-co-stage="after">بعد التصادم</button><button data-co-view="whole">المنضدة كاملة</button><button data-co-view="collision">قرّب التصادم</button></div><figure class="mb-panel"><div class="mb-stage" data-co-stage-host></div><figcaption>الحدث مبطأ، ولا تمثل سرعة العلامات سرعة الفوتون أو الإلكترون. الأجهزة تمثيل وظيفي للرصد، والاتجاهات تخطيطية وليست حلًا عدديًا للتصادم.</figcaption></figure><p class="mb-note" data-co-status aria-live="polite"></p><div class="mb-readings" data-co-readings></div><section class="mb-panel"><header><h4>ماذا انتقل إلى الإلكترون؟</h4></header><div class="mb-scroll mb-chart" data-co-balance tabindex="0"></div><figcaption>تمثيل نوعي لتوزيع الطاقة فقط؛ أطوال الشرائط لا تعطي نسبة مقاسة. كمية الحركة محفوظة متجهًا للمنظومة، ولا نستخرج مركباتها من أطوال الأسهم التخطيطية.</figcaption></section><div class="mb-actions"><button data-co-action="record">سجّل الملاحظة</button><button data-co-action="clear">امسح الدفتر</button></div><div class="mb-ledger" data-co-ledger tabindex="0"></div><p class="mb-source">المرجع ص114/PDF120. يبين الكتاب انخفاض تردد الفوتون وزيادة طوله الموجي وتغير الاتجاه مع ارتداد الإلكترون وحفظ طاقة المنظومة وكمية حركتها. لا يعرض قانون إزاحة كومبتون الزاوي؛ لا نحسب هنا زاوية أو ترددًا نهائيًا من شكل الجهاز. في الفراغ تبقى سرعة الفوتون c قبل التصادم وبعده.</p></section>`;
  const root=container.querySelector('.compton-bench'),q=s=>root.querySelector(s),host=q('[data-co-stage-host]');
  function stop(){running=false;last=null;cancelAnimationFrame(frame);frame=0;}
- function ledger(){q('[data-co-ledger]').innerHTML=records.length?`<table><thead><tr><th>الحالة</th><th>الفوتون</th><th>الإلكترون</th></tr></thead><tbody>${records.map(p=>`<tr><td>${names[phaseOf(p)]}</td><td>${p<.45?'ساقط: E=hν وP_L=E/c':'متشتت: ν′<ν وλ′>λ وE′<E'}</td><td>${p<.45?'ساكن أولًا':'اكتسب طاقة حركة وكمية حركة'}</td></tr>`).join('')}</tbody></table>`:'<p class="mb-source">سجّل قبل التصادم وبعده للمقارنة.</p>';}
+ function ledger(){q('[data-co-ledger]').innerHTML=records.length?`<table><thead><tr><th>الحالة</th><th>الفوتون</th><th>الإلكترون</th></tr></thead><tbody>${records.map(p=>`<tr><td>${names[phaseOf(p)]}</td><td>${!comptonPlaybackState(p*100).after?'ساقط: E=hν وP_L=E/c':'متشتت: ν′<ν وλ′>λ وE′<E'}</td><td>${!comptonPlaybackState(p*100).after?'ساكن أولًا':'اكتسب طاقة حركة وكمية حركة'}</td></tr>`).join('')}</tbody></table>`:'<p class="mb-source">سجّل قبل التصادم وبعده للمقارنة.</p>';}
  function draw(){
-  if(disposed)return;const phase=phaseOf(state.progress/100),after=state.progress>=50;
+  if(disposed)return;const {phase,after}=comptonPlaybackState(state.progress);
   syncModernControls(root,state,{progress:'%'});patchModern(host,apparatus(state,host.clientWidth<520,view));
   q('[data-co-status]').textContent=names[phase]+(reduced.matches?' · تقليل الحركة: استخدم الأزرار أو المنزلق.':'');
   root.dataset.phase=phase;root.dataset.progress=state.progress;q('[data-co-action="pause"]').setAttribute('aria-pressed',String(!running));q('[data-co-action="pause"]').textContent=running?'ثبّت الحدث':'تابع الحدث';

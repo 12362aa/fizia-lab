@@ -265,6 +265,11 @@ export function mountInductionBench(container, options = {}) {
         || (action === 'open' && !state.primaryClosed)
         || (action === 'steady' && !state.primaryClosed && !ongoing);
     });
+    const secondarySwitch=container.querySelector('[data-action="secondary"]');
+    if(secondarySwitch){
+      secondarySwitch.textContent=`الثانوي: ${state.secondaryClosed?'مغلق':'مفتوح'}`;
+      secondarySwitch.setAttribute('aria-pressed',String(state.secondaryClosed));
+    }
     const table = container.querySelector('[data-ledger]');
     table.innerHTML = samples.length ? `<table><thead><tr><th>الحدث</th><th>التيار قبل ← بعد (A)</th><th>Δt (s)</th><th>ΔI/Δt (A/s)</th><th>emf (V)</th>${mode === 'mutual' ? '<th>I₂ (mA)</th><th>زاوية G</th><th>حالة الثانوي</th>' : '<th>النيون</th>'}</tr></thead><tbody>${samples.map(s => `<tr><td>${esc(s.event)}</td><td>${number(s.from)} ← ${number(s.to)}</td><td>${number(s.interval)}</td><td>${number(s.rate)}</td><td>${signed(s.emf)}</td>${mode === 'mutual' ? `<td>${number(s.secondaryCurrent * 1000)}</td><td>${number(s.needleAngle)}°</td><td>${s.secondaryClosed ? 'مغلق' : 'مفتوح'}</td>` : `<td>${s.cutEvent ? (s.neon ? 'بلغ العتبة' : 'أقل من العتبة') : '—'}</td>`}</tr>`).join('')}</tbody></table>` : '<p class="ib-empty">لا توجد قراءات بعد. سجّل حالة مستقرة أو سجّل حدث غلق/ضبط/فتح بعد اكتماله.</p>';
     container.querySelector('[data-chart]').innerHTML = chartMarkup();

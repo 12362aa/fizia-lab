@@ -13,6 +13,8 @@ const mime = new Map([
   ['.png', 'image/png'],
   ['.jpg', 'image/jpeg'],
   ['.webp', 'image/webp'],
+  ['.mp3', 'audio/mpeg'],
+  ['.wav', 'audio/wav'],
   ['.woff2', 'font/woff2'],
 ]);
 

@@ -1,6 +1,8 @@
 import { installReview } from './review.js';
 import { detailedRevision, renderRevisionTopic } from './chapter-revision.js';
 import { bindLabFocus } from './lab-focus.js';
+import { installHomeExperience } from './home-experience.js';
+import { bindLabAudio } from './lab-audio.js';
 
 const DEFAULT_CHAPTERS = [
   { id: 'chapter-1', title: 'التيار الكهربي وقانون أوم وقانونا كيرتشوف', unit: 1, status: 'under-review' },
@@ -32,10 +34,16 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const escId = (value) => String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '-');
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
-let chapterData = DEFAULT_CHAPTERS;
+let chapterData = DEFAULT_CHAPTERS.map(normalizeChapter);
 let currentChapterId = null;
 let searchTerm = '';
 let disposeSimulation = null;
+let simulationGeneration = 0;
+function clearSimulation() {
+  simulationGeneration += 1;
+  disposeSimulation?.();
+  disposeSimulation = null;
+}
 let reviewUI = null;
 const storage = {
   read(key, fallback) {
@@ -76,6 +84,11 @@ async function loadCurriculum() {
       chapterData = window.FIZIA_DATA.chapters.map(normalizeChapter).filter(Boolean);
     } else {
       console.info('Curriculum details are not installed yet; verified chapter index remains visible.', error);
+      const notice = $('#source-status');
+      if (notice) {
+        notice.textContent = 'تعذّر تحميل الدروس. أعد تحميل الصفحة للمحاولة.';
+        notice.setAttribute('role', 'status');
+      }
     }
   }
 }
@@ -155,15 +168,17 @@ function renderSimulation(chapter) {
   const number = Number(chapter.number || chapter.id.replace('chapter-', ''));
   if (chapter.simulation && number >= 1 && number <= 8) {
     const targetId = mountId || `simulation-chapter-${number}`;
+    const generation = simulationGeneration;
     queueMicrotask(async () => {
       const mount = document.getElementById(targetId);
-      if (!mount?.isConnected) return;
+      if (!mount?.isConnected || generation !== simulationGeneration) return;
       try {
         const module = await import(`./simulations/chapter${number}.js`);
-        if (mount.isConnected) {
+        if (mount.isConnected && generation === simulationGeneration) {
           const disposeLab = module[`mountChapter${number}Simulation`](mount, { mode: sim?.mode, lesson: chapter });
           const disposeFocus = bindLabFocus(mount, chapter.title);
-          disposeSimulation = () => { disposeFocus(); disposeLab?.(); };
+          const disposeAudio = bindLabAudio(mount, { chapterNumber: number, mode: sim?.mode, title: chapter.title });
+          disposeSimulation = () => { disposeAudio(); disposeFocus(); disposeLab?.(); };
           mount.addEventListener('change', (event) => {
             if (!event.target.matches('select[data-mode], select.lab-mode, #c3-mode, #c6-mode')) return;
             const index = chapter.lessons.findIndex((entry) => entry.simulation?.mode === event.target.value);
@@ -171,6 +186,7 @@ function renderSimulation(chapter) {
           });
         }
       } catch (error) {
+        if (generation !== simulationGeneration) return;
         console.error(`Chapter ${number} simulation could not be mounted.`, error);
         if (mount.isConnected) mount.innerHTML = '<div class="sim-placeholder"><strong>المحاكاة غير متاحة حاليًا</strong><p>جرّب تحديث الصفحة بعد اكتمال ملف المحاكاة.</p></div>';
       }
@@ -220,8 +236,7 @@ function renderSources(sources) {
 
 function renderChapter(chapter, lesson = null) {
   reviewUI?.hide();
-  disposeSimulation?.();
-  disposeSimulation = null;
+  clearSimulation();
   currentChapterId = chapter.id;
   const chapterIndex = chapterData.findIndex((item) => item.id === chapter.id);
   const content = lesson ? { ...chapter, ...lesson, lessons: chapter.lessons, title: lesson.title || chapter.title, unit: chapter.unit } : chapter;
@@ -312,7 +327,7 @@ function getSearchItems() {
 
 function renderSearch(query) {
   reviewUI?.hide();
-  disposeSimulation?.(); disposeSimulation = null;
+  clearSimulation();
   searchTerm = query.trim();
   if (searchTerm && window.location.hash !== '#search') history.replaceState(null, '', '#search');
   $('#home-view').hidden = true;
@@ -344,7 +359,7 @@ function route() {
   const hash = decodeURIComponent(window.location.hash.slice(1));
   reviewUI?.hide();
   if (hash === 'review' || hash === 'exam') {
-    disposeSimulation?.(); disposeSimulation = null;
+    clearSimulation();
     currentChapterId = null;
     $('#site-search').value = '';
     reviewUI?.show(hash);
@@ -352,7 +367,7 @@ function route() {
     return;
   }
   if (!hash || hash === 'home') {
-    disposeSimulation?.(); disposeSimulation = null;
+    clearSimulation();
     currentChapterId = null;
     $('#home-view').hidden = false;
     $('#chapter-view').hidden = true;
@@ -384,7 +399,7 @@ function bindControls() {
     themeButton.setAttribute('aria-label', dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن');
     $('.theme-label', themeButton).textContent = dark ? 'الوضع الفاتح' : 'الوضع الداكن';
     $('.theme-icon', themeButton).textContent = dark ? '☼' : '◐';
-    $('meta[name="theme-color"]').content = dark ? '#111a18' : '#f4f7f3';
+    $('meta[name="theme-color"]').content = dark ? '#0c1221' : '#f1f4fa';
   };
   updateThemeButton();
   themeButton.addEventListener('click', () => {
@@ -434,6 +449,7 @@ function bindControls() {
 
 await loadCurriculum();
 renderNavigation();
+installHomeExperience(chapterData, storage);
 reviewUI = installReview(chapterData);
 bindControls();
 route();

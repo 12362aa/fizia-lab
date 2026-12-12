@@ -3,14 +3,16 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4f7f3">
+    <meta name="theme-color" content="#f1f4fa">
     <meta name="description" content="فيزيا لاب: مساحة تفاعلية لفهم فيزياء الصف الثالث الثانوي. تعلّم من التجربة، خطوة خطوة.">
     <title>فيزيا لاب | الفيزياء كما تراها</title>
     <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./src/interface.css">
     <link rel="stylesheet" href="./src/simulations/ohm-bench.css">
     <link rel="stylesheet" href="./src/simulations/circuit-board.css">
     <link rel="stylesheet" href="./src/study.css">
     <link rel="stylesheet" href="./src/lab-focus.css">
+    <link rel="stylesheet" href="./src/lab-audio.css">
     <link rel="stylesheet" href="./src/simulations/meters-apparatus.css">
     <link rel="stylesheet" href="./src/simulations/torque-bench.css">
     <link rel="stylesheet" href="./src/simulations/rms-apparatus.css">
@@ -36,6 +38,8 @@
           <input id="site-search" type="search" placeholder="ابحث في الفصول والدروس" autocomplete="off" aria-label="ابحث في الفصول والدروس">
           <kbd aria-hidden="true">/</kbd>
         </label>
+        <button id="reading-toggle" class="icon-button" type="button" aria-pressed="false" aria-label="تكبير نص الدروس"><span aria-hidden="true">ع+</span><span class="tool-label">قراءة أكبر</span></button>
+        <button id="motion-toggle" class="icon-button" type="button" aria-pressed="false"><span aria-hidden="true">Ⅱ</span><span class="tool-label">إيقاف الحركة</span></button>
         <button id="theme-toggle" class="icon-button theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" aria-pressed="false">
           <span aria-hidden="true" class="theme-icon">◐</span><span class="theme-label">الوضع الداكن</span>
         </button>
@@ -65,29 +69,33 @@
         <section id="home-view" class="home-view" aria-labelledby="hero-title">
           <div class="hero">
             <div class="hero-copy">
-              <p class="eyebrow hero-eyebrow"><span class="pulse-dot"></span> الصف الثالث الثانوي · ٢٠٢٦ / ٢٠٢٧</p>
-              <h1 id="hero-title">الفيزياء مش<br><span>حفظ معادلات.</span></h1>
-              <p class="hero-lede">خلّي الفكرة تتحرك قدامك. جرّب، لاحظ، وبعدها اربط اللي شفته بالقانون.</p>
-              <a class="primary-button" id="start-learning" href="#chapter-1">ابدأ من الفصل الأول <span aria-hidden="true">←</span></a>
-              <p class="hero-note"><span aria-hidden="true">✳</span> كل درس يبني فهمه على تجربة ومصدر موثوق.</p>
+              <p class="eyebrow hero-eyebrow"><span class="pulse-dot"></span> معملك مفتوح · ثالثة ثانوي ٢٠٢٧</p>
+              <h1 id="hero-title">من أول شرارة<br> لحدّ <span>لحظة الفهم.</span></h1>
+              <p class="hero-lede">وصّل الدائرة. حرّك المغناطيس. راقب القراءة.<br>هنا القانون بيبدأ بتجربة إيدك، مش بس بمعادلة.</p>
+              <div class="hero-actions"><a class="primary-button" id="start-learning" href="#chapter-1">ادخل المعمل <span aria-hidden="true">←</span></a><a class="secondary-button" href="#review">ابدأ المراجعة</a></div>
+              <a class="resume-link" id="resume-learning" href="#chapter-1" hidden>كمّل من آخر درس <span id="resume-title"></span> ←</a>
+              <div class="hero-metrics"><span><strong>٨</strong> فصول مترابطة</span><span><strong id="lesson-total">٦٧</strong> درسًا للاستكشاف</span><span><strong>بإيدك</strong> جرّب وغيّر وقارن</span></div>
             </div>
-            <div class="hero-visual" aria-label="رسم موجة فيزيائية متحركة" role="img">
-              <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
-              <div class="visual-core"><span>ف</span></div>
-              <svg class="wave-art" viewBox="0 0 560 220" aria-hidden="true" focusable="false">
-                <defs><linearGradient id="waveGradient" x1="0" x2="1"><stop offset="0" stop-color="#a6d866"/><stop offset=".5" stop-color="#45c6aa"/><stop offset="1" stop-color="#60c5db"/></linearGradient></defs>
-                <path d="M0 110 C45 110 48 43 94 43 S142 177 190 177 238 65 282 65s49 90 94 90 48-67 94-67h90" fill="none" stroke="url(#waveGradient)" stroke-width="4" stroke-linecap="round"/>
-                <path d="M0 110 C45 110 48 43 94 43 S142 177 190 177 238 65 282 65s49 90 94 90 48-67 94-67h90" fill="none" stroke="#6bd0bd" stroke-width="14" stroke-linecap="round" opacity=".09"/>
-                <circle cx="94" cy="43" r="6" fill="#c5ef7d"/><circle cx="282" cy="65" r="6" fill="#53d0b5"/><circle cx="470" cy="83" r="6" fill="#67c7df"/>
-              </svg>
-              <span class="visual-label label-a">طاقة</span><span class="visual-label label-b">حركة</span><span class="visual-label label-c">تغيّر</span>
-              <div class="visual-caption"><span class="caption-line"></span><span>شوف الفكرة وهي بتحصل</span></div>
-            </div>
-            <span class="hero-coordinate" aria-hidden="true">V = ΔE / q</span>
+            <section class="signal-console" aria-labelledby="signal-title">
+              <div class="console-heading"><span class="console-status" aria-hidden="true"></span><h2 id="signal-title">اضبط الإشارة</h2><span class="console-code" dir="ltr">SIGNAL / 01</span></div>
+              <p class="console-lede">حرّك المقبضين وشوف الموجة بتتغير إزاي.</p>
+              <div class="scope-display"><svg id="signal-scope" viewBox="0 0 480 220" role="img" aria-label="مقارنة موجتك بالهدف: المحور الأفقي زمن، والرأسي جهد">
+                <defs><pattern id="scope-grid" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M40 0H0V22" fill="none" stroke="#7797bc" stroke-opacity=".19"/></pattern></defs>
+                <rect width="480" height="220" rx="12" fill="#0b1528"/><rect x="40" y="0" width="400" height="220" fill="url(#scope-grid)"/>
+                <path d="M40 110H440M40 22V198" stroke="#7797bc" stroke-opacity=".55"/>
+                <text x="12" y="22" fill="#bdcce2" font-size="12">V</text><text x="446" y="116" fill="#bdcce2" font-size="12">t (s)</text><text x="25" y="114" fill="#bdcce2" font-size="10">0</text><text x="432" y="214" fill="#bdcce2" font-size="10">8</text>
+                <path id="signal-target" fill="none" stroke="#d8aa73" stroke-width="2" stroke-dasharray="7 6" hidden/><path id="signal-path" fill="none" stroke="#80d8ff" stroke-width="3"/><path class="scope-point" d="M40 22V198" stroke="#d2eaff" stroke-opacity=".3"/>
+              </svg><div class="scope-readout"><span>القيمة العظمى <b id="signal-peak" dir="ltr">3 V</b></span><span>الزمن الدوري <b id="signal-period-value" dir="ltr">4 s</b></span></div></div>
+              <div class="signal-controls"><label for="signal-amplitude">القيمة العظمى<input id="signal-amplitude" type="range" min="1" max="5" step="1" value="3"></label><label for="signal-period">الزمن الدوري<input id="signal-period" type="range" min="2" max="8" step="1" value="4"></label></div>
+              <div class="signal-challenge"><button id="signal-challenge" type="button">تحدّي: طابق الموجة</button><button id="signal-check" type="button" hidden>تحقّق</button><p id="signal-feedback" aria-live="polite">نموذج استكشافي للجهد المتردد؛ حركة المؤشر للتوضيح.</p></div>
+              <a class="console-lesson" href="#lesson-chapter-4-1">افهم القيم والزمن الدوري في الفصل الرابع ←</a>
+            </section>
           </div>
 
           <div class="home-bottom">
-            <div class="section-intro"><div><p class="eyebrow">ابدأ رحلتك</p><h2>اختار فصلًا واستكشفه</h2></div><span class="chapter-count" id="chapter-count">٨ فصول</span></div>
+            <nav class="study-shortcuts" aria-label="أدوات الدراسة"><a href="#review"><span aria-hidden="true">↗</span><strong>وصّل أفكار الفصل</strong><small>مراجعة وقوانين ومسائل مشروحة</small></a><a href="#exam"><span aria-hidden="true">⌁</span><strong>اختبر طريقة تفكيرك</strong><small>أوراق مستقلة وخطوات تصحيح</small></a><button id="discover-lesson" type="button"><span aria-hidden="true">✦</span><strong>فكرة جديدة كل مرة</strong><small>اختَر لي معملًا أستكشفه</small></button></nav>
+            <div class="section-intro"><div><p class="eyebrow">خريطة الفيزياء</p><h2>كل فصل، باب لفكرة أكبر.</h2></div><span class="chapter-count" id="chapter-count">٨ فصول</span></div>
+            <div class="chapter-filters" role="group" aria-label="تصفية الفصول"><button type="button" data-unit-filter="all" aria-pressed="true">المنهج كله</button><button type="button" data-unit-filter="1" aria-pressed="false">الكهربية والمغناطيسية</button><button type="button" data-unit-filter="2" aria-pressed="false">الفيزياء الحديثة</button></div>
             <div id="home-chapters" class="chapter-grid" aria-live="polite"></div>
             <div class="source-notice" role="note"><span class="notice-symbol" aria-hidden="true">i</span><p><strong>الدقة قبل السرعة.</strong> تظهر حالة التوثيق بوضوح، ولا يُعرض محتوى درسي قبل مطابقته للمراجع المحددة.</p></div>
           </div>

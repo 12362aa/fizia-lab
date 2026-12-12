@@ -29,6 +29,15 @@ test('frequency scan changes reactances together, finds resonance and holds phys
  const f0=resonantFrequency(base.inductanceH,base.capacitanceF);const rows=acFrequencyScan(base,.5*f0,1.5*f0,20);const at=rows.find(r=>Math.abs(r.frequencyHz-f0)<1e-9);near(at.phaseDegrees,0);near(at.impedanceOhm,20);near(at.currentRmsA,2.5);assert.ok(rows[0].phaseDegrees<0&&rows.at(-1).phaseDegrees>0);near(rows.at(-1).inductiveOhm,3*rows[0].inductiveOhm);near(rows.at(-1).capacitiveOhm,rows[0].capacitiveOhm/3);assert.ok(rows.every(x=>x.currentRmsA<=at.currentRmsA+1e-9));
 });
 test('a sharp resonance at low R is resolved even between coarse uniform frequency samples',()=>{const s={...base,resistanceOhm:1,inductanceH:1,capacitanceF:1e-6,voltageRmsV:200},f0=resonantFrequency(s.inductanceH,s.capacitanceF),rows=acFrequencyScan(s,.2*f0,2*f0,80),peak=rows.reduce((a,b)=>a.currentRmsA>b.currentRmsA?a:b);near(peak.frequencyHz,f0);near(peak.currentRmsA,200);assert.ok(rows.some(r=>r.frequencyHz<f0&&r.currentRmsA>190)&&rows.some(r=>r.frequencyHz>f0&&r.currentRmsA>190));});
+
+test('frequency scan resolves narrow resonance when inductance uses the reading model default',()=>{
+ const s={mode:'rlc',voltageRmsV:20,resistanceOhm:1,capacitanceF:1e-6};
+ const f0=resonantFrequency(.2,s.capacitanceF),rows=acFrequencyScan(s,.31*f0,1.79*f0,7);
+ const peak=rows.reduce((a,b)=>a.currentRmsA>b.currentRmsA?a:b);
+ near(peak.frequencyHz,f0);near(peak.currentRmsA,20);
+ assert.ok(rows.some(r=>r.frequencyHz<f0&&r.currentRmsA>19));
+ assert.ok(rows.some(r=>r.frequencyHz>f0&&r.currentRmsA>19));
+});
 test('zero source has no charge, current, instantaneous power or artificial normalized signal',()=>{
  for(const mode of ['resistor','inductor','capacitor','rl','rc','rlc','power','resonance']){const a=acBenchReading({...base,mode,voltageRmsV:0,phaseDegrees:130});for(const key of ['sourceV','currentA','capacitorChargeC','sourcePowerW','averagePowerW'])near(a[key],0);}
 });

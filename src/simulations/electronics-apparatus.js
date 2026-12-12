@@ -93,8 +93,14 @@ export function electronicsApparatus(mode,s,r,compact,uid,view='whole'){
 export function electronicsGraph(mode,s,r){
  let b=mp('M65 30V240H560','eb-axis'),label='',path='';
  if(mode==='rectifier'){
-  let inp='',out='';for(let i=0;i<=360;i++){const x=65+i*1.35;inp+=`${i?'L':'M'}${x} ${135-85*Math.sin(i*Math.PI/180)}`;out+=`${i?'L':'M'}${x} ${135-85*Math.max(0,Math.sin(i*Math.PI/180))}`;}
-  b+=mp(inp,'eb-input')+mp(out,'eb-output')+mp(`M${65+s.phase*486} 35V240`,'eb-axis')+text(295,280,'الطور: 0°              180°              360°',16);label='الدخل متقطع والخرج متصل؛ القيم الرأسية نسبة إلى القمة';
+  const energized=s.on&&s.peak>0;
+  let inp='',out='';for(let i=0;i<=360;i++){const x=65+i*1.35,value=energized?Math.sin(i*Math.PI/180):0;inp+=`${i?'L':'M'}${x} ${135-85*value}`;out+=`${i?'L':'M'}${x} ${135-85*Math.max(0,value)}`;}
+  b+=mp(inp,'eb-input')+mp(out,'eb-output')+mp(`M${65+s.phase*486} 35V240`,'eb-axis')+text(295,280,'الطور: 0°              180°              360°',16);label=energized?'الدخل متقطع والخرج متصل؛ القيم الرأسية نسبة إلى القمة':'المصدر مفصول أو قمته صفر: الدخل والخرج صفريان خلال الدورة كلها';
+ }else if(mode==='junction'){
+  // The junction uses the declared finite 100-ohm forward model, not a transistor symbol.
+  const xx=v=>65+(v+5)*49,yy=i=>235-i*3.5;
+  b=mp(`M65 235H555M${xx(0)} 35V240`,'eb-axis')+mp(`M${xx(-5)} ${yy(0)}H${xx(0)}L${xx(5)} ${yy(50)}`,'eb-output')+`<circle data-eb-junction-operating-point cx="${xx(r.voltage)}" cy="${yy(r.current*1000)}" r="6" fill="#e4b777"/>`+text(305,280,'جهد p بالنسبة إلى n (V): −5       0       +5',16)+text(142,26,'I (mA)',16);
+  label='منحنى الوصلة في النموذج المقاومي: أمامي 100 Ω، وعكسي يحجب التيار؛ النقطة حالة الجهاز الحالية';
  }else if(mode==='switch'){
   for(let k=0;k<=200;k++){const a=s.on?k*1e-6:0,v=6-Math.min(.0058,a*s.beta)*1000;path+=`${k?'L':'M'}${65+k*2.4} ${240-v/6*190}`;}
   b+=mp(path,'eb-output')+`<circle cx="${65+s.base*2.4}" cy="${240-r.collectorVoltageV/6*190}" r="6" fill="#e4b777"/>`+text(305,280,'I_B (µA): 0                          200',17)+text(130,26,'V_CE (V)',16);label='منحنى من معادلة دائرة المجمع؛ يحد التشبع من التيار';
