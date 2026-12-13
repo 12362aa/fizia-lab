@@ -43,6 +43,9 @@ function clearSimulation() {
   simulationGeneration += 1;
   disposeSimulation?.();
   disposeSimulation = null;
+  $('#film-view').hidden = true;
+  $('#film-view').replaceChildren();
+  $('.film-entry').removeAttribute('aria-current');
 }
 let reviewUI = null;
 const storage = {
@@ -266,6 +269,7 @@ function renderChapter(chapter, lesson = null) {
       <p class="breadcrumb"><a href="#home">الرئيسية</a><span aria-hidden="true">/</span><span>الوحدة ${chapter.unit === 1 ? 'الأولى' : 'الثانية'}</span></p>
       <p class="eyebrow">الفصل ${new Intl.NumberFormat('ar-EG').format(chapterIndex + 1)}</p>
       <h1 class="chapter-heading">${escapeHtml(content.title)}</h1>
+      <a class="film-entry in-chapter" href="#film-${chapterIndex + 1}${lesson ? '-' + (chapter.lessons.indexOf(lesson)+1) : ''}"><span aria-hidden="true">▶</span> ${lesson ? 'شاهد الدرس في الفيلم' : 'شاهد فيلم الفصل'}</a>
       ${content.intro && content.hook ? `<p class="chapter-intro">${escapeHtml(content.intro)}</p>` : ''}
       <span class="chapter-status"><span class="status-dot" aria-hidden="true"></span>${escapeHtml(status)}</span>
     </header>
@@ -358,6 +362,28 @@ function openMenu() {
 function route() {
   const hash = decodeURIComponent(window.location.hash.slice(1));
   reviewUI?.hide();
+  const film = hash.match(/^film(?:s|-([1-8])(?:-(\d+))?)$/);
+  if (film) {
+    clearSimulation();
+    const generation = simulationGeneration;
+    currentChapterId = null;
+    $('#site-search').value = '';
+    for (const id of ['home','chapter','search']) $('#'+id+'-view').hidden = true;
+    $$('.chapter-link').forEach(link => link.removeAttribute('aria-current'));
+    $('.film-entry').setAttribute('aria-current','page');
+    closeMenu();
+    const root = $('#film-view');
+    root.hidden = false;
+    root.textContent = 'تجهيز العرض…';
+    root.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+    import('./cinema/player.js').then(({openCinema}) => {
+      if (generation === simulationGeneration) disposeSimulation = openCinema(root, +film[1], +film[2], storage);
+    }).catch(() => {
+      if (generation === simulationGeneration) root.innerHTML = '<p>تعذّر تحميل قاعة الأفلام. راجع اتصالك ثم أعد تحميل الصفحة.</p><a href="#home">الرئيسية</a>';
+    });
+    return;
+  }
   if (hash === 'review' || hash === 'exam') {
     clearSimulation();
     currentChapterId = null;
@@ -425,7 +451,7 @@ function bindControls() {
     searchTimer = setTimeout(() => {
       if (search.value.trim()) renderSearch(search.value);
       else if (window.location.hash.startsWith('#search')) window.location.hash = '#home';
-      else if (['#review', '#exam'].includes(window.location.hash)) route();
+      else if (['#review', '#exam'].includes(window.location.hash) || window.location.hash.startsWith('#film')) route();
       else if (currentChapterId) {
         const activeChapter = chapterData.find((chapter) => chapter.id === currentChapterId);
         if (activeChapter) renderChapter(activeChapter);

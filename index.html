@@ -8,6 +8,7 @@
     <title>فيزيا لاب | الفيزياء كما تراها</title>
     <link rel="stylesheet" href="./styles.css">
     <link rel="stylesheet" href="./src/interface.css">
+    <link rel="stylesheet" href="./src/cinema/screen.css">
     <link rel="stylesheet" href="./src/simulations/ohm-bench.css">
     <link rel="stylesheet" href="./src/simulations/circuit-board.css">
     <link rel="stylesheet" href="./src/study.css">
@@ -60,6 +61,7 @@
             <p>فصول علّمتها كمراجَعة</p>
           </div>
         </div>
+        <a class="film-entry" href="#films"><span aria-hidden="true">▶</span> قاعة أفلام الفيزياء</a>
         <nav id="chapter-nav" class="chapter-nav" aria-label="فصول المقرر"></nav>
         <div class="sidebar-foot"><span class="status-dot"></span><span id="source-status">نراجع المحتوى على مصادره</span></div>
       </aside>
@@ -72,7 +74,7 @@
               <p class="eyebrow hero-eyebrow"><span class="pulse-dot"></span> معملك مفتوح · ثالثة ثانوي ٢٠٢٧</p>
               <h1 id="hero-title">من أول شرارة<br> لحدّ <span>لحظة الفهم.</span></h1>
               <p class="hero-lede">وصّل الدائرة. حرّك المغناطيس. راقب القراءة.<br>هنا القانون بيبدأ بتجربة إيدك، مش بس بمعادلة.</p>
-              <div class="hero-actions"><a class="primary-button" id="start-learning" href="#chapter-1">ادخل المعمل <span aria-hidden="true">←</span></a><a class="secondary-button" href="#review">ابدأ المراجعة</a></div>
+              <div class="hero-actions"><a class="primary-button" id="start-learning" href="#chapter-1">ادخل المعمل <span aria-hidden="true">←</span></a><a class="secondary-button" href="#films"><span aria-hidden="true">▶</span> أفلام الفيزياء</a><a class="secondary-button" href="#review">ابدأ المراجعة</a></div>
               <a class="resume-link" id="resume-learning" href="#chapter-1" hidden>كمّل من آخر درس <span id="resume-title"></span> ←</a>
               <div class="hero-metrics"><span><strong>٨</strong> فصول مترابطة</span><span><strong id="lesson-total">٦٧</strong> درسًا للاستكشاف</span><span><strong>بإيدك</strong> جرّب وغيّر وقارن</span></div>
             </div>
@@ -102,6 +104,7 @@
         </section>
 
         <section id="chapter-view" class="chapter-view" aria-live="polite" hidden></section>
+        <section id="film-view" tabindex="-1" aria-label="قاعة أفلام الفيزياء" hidden></section>
         <section id="search-view" class="search-view" aria-live="polite" hidden></section>
       </main>
     </div>

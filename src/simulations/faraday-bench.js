@@ -167,7 +167,7 @@ export function mountFaradayBench(container,options={}) {
       if(LESSONS[next]){location.hash='#lesson-chapter-3-'+LESSONS[next];return;}
       if(next==='faraday'||next==='lenz'){stop();mode=next;position=0;values={...DEFAULTS};update();}
     }else if(event.target.dataset?.key){
-      if(playing)stop();const key=event.target.dataset.key;values[key]=key==='motion'?Number(event.target.value):event.target.value;update();
+      if(playing)stop();const key=event.target.dataset.key;values[key]=(key==='motion'||event.target.type==='range')?Number(event.target.value):event.target.value;update();
     }
   },{signal});
   container.addEventListener('click',event=>{
