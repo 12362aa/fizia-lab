@@ -9,33 +9,35 @@ const CHAPTER_MODES = [
   ['interactions','properties','elements','inversion','cavity','hene','holography','applications'],
   ['intrinsic','doping','junction','rectifier','transistor','switch','digital','logic'],
 ];
+const SILENT_MODELS=new Set(['5:compton','6:bohr','6:transition','7:interactions','7:properties','7:inversion','7:applications','8:intrinsic','8:doping']);
 const surface = (chapter,mode) => chapter===1?'bench':chapter===2?(mode==='ohmmeter'?'meter':'coil'):chapter===3?(['generator','motor'].includes(mode)?'machine':'induction'):chapter===4?'instrument':chapter===8?'electronics':'optics';
 export const LAB_AUDIO_PROFILES = Object.freeze(Object.fromEntries(CHAPTER_MODES.flatMap((modes,i)=>modes.map(mode=>[`${i+1}:${mode}`,Object.freeze({chapter:i+1,mode,surface:surface(i+1,mode),continuous:i===2&&['motor','generator','transformer'].includes(mode)?mode:null})]))));
 export function getLabAudioProfile(chapter,mode){return LAB_AUDIO_PROFILES[`${chapter}:${mode}`]||null;}
 const SILENT_ACTIONS = new Set(['record','clear','clear-records','record-quarters','reset','pause','play','play-secondary','quarter','quarter-secondary','step','next','previous','zoom','whole','rotor','circuit','centre','center','hold','keep','settle','match','example','radio-example','book','scan','scan-frequency','scan-intensity','scan-capacitance','tune','tune-capacitance','event','transition','pair-add','pair-remove','emit','absorb','fire','pump','seed','stimulate','bounce']);
 const ACTION_ATTRIBUTES=['data-ohm','data-ohm-hotspot','data-board-action','data-action','data-meter-action','data-coil-action','data-torque-action','data-motor-action','data-ac-action','data-acw-action','data-ta-action','data-tb-action','data-lc-action','data-pe-action','data-pe-device','data-bb-action','data-crt-action','data-crt-device','data-ph-action','data-mw-action','data-mw-device','data-c6-action','data-c6-device','data-eb-action','data-c7-act','data-ka-action'];
-const DIRECT_SWITCH='[data-circuit-switch],[data-faraday-switch],[data-iba-switch],[data-gqa-switch],[data-ta-switch],[data-wt-switch],[data-lca-switch],[data-meter-source],[data-meter-part-switch]';
-const DIRECT_KNOB='[data-aca-knob],[data-acna-knob],[data-ta-knob],[data-wt-knob],[data-mb-knob],[data-crt-knob],[data-mw-knob],[data-pe-knob],[data-meter-adjust-knob],[data-ka-control],[data-c7-act="path"]';
-const DIRECT_SLIDE='[data-circuit-slide],[data-faraday-grip],[data-rap="grip"],[data-magnetic-grip],[data-coil-track],[data-motor-crank],[data-gqa-crank]';
+const DIRECT_SWITCH='[data-circuit-switch],[data-faraday-switch],[data-iba-switch],[data-gqa-switch],[data-ta-switch],[data-wt-switch],[data-lca-switch],[data-meter-source],[data-meter-part-switch],[data-aca-switch],[data-ac-bypass],[data-eddy-source],[id="wire-power"],[id="network-bridge-switch"]';
+const DIRECT_KNOB='[data-aca-knob],[data-acna-knob],[data-ta-knob],[data-wt-knob],[data-mb-knob],[data-crt-knob],[data-mw-knob],[data-pe-knob],[data-meter-adjust-knob],[data-ka-control],[data-c7-act="path"],[data-rms-knob]';
+const DIRECT_SLIDE='[data-circuit-slide],[data-faraday-grip],[data-rap="grip"],[data-rap="bar"],[data-magnetic-grip],[data-coil-track],[data-motor-crank],[data-gqa-crank],[data-iba-wiper]';
+const AUXILIARY='[data-oe-action],[data-mc-action],[data-magnetic-reverse],[data-eddy-sample-switch],[data-material],[data-mirror],[id="charge-run"]';
 const PROBES='[data-cell-probe],[data-circuit-load],[data-aca-probe],[data-acna-unit],[data-acna-probe]';
 const ACTION_SELECTOR=ACTION_ATTRIBUTES.map(a=>`[${a}]`).join(',');
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number.isFinite(Number(v))?Number(v):min));
 const pressed=(mount,selector)=>mount.querySelector(selector)?.getAttribute('aria-pressed')==='true';
 const value=(mount,selector,fallback=0)=>{const raw=mount.querySelector(selector)?.value;return raw==null?fallback:Number(raw);};
 function physicalControl(element,profile){
-  const attributes=['data-aca-knob','data-acna-knob','data-ta-knob','data-wt-knob','data-mb-knob','data-crt-knob','data-mw-knob','data-pe-knob','data-ka-control','data-key','data-mb-key','data-ac-key','data-acn-key','data-acw-key','data-ta-key','data-tb-control','data-crt-key','data-mw-key','data-pe-input','data-pe-key','data-bb-key'];
+  const attributes=['data-aca-knob','data-acna-knob','data-ta-knob','data-wt-knob','data-mb-knob','data-crt-knob','data-mw-knob','data-pe-knob','data-ka-control','data-key','data-mb-key','data-ac-key','data-acn-key','data-acw-key','data-ta-key','data-tb-control','data-crt-key','data-mw-key','data-pe-input','data-pe-key','data-bb-key','data-control','data-rms-knob','data-lc-key','data-c6-key'];
   const key=attributes.map(a=>element.getAttribute(a)).find(v=>v!==null&&v!=='')||element.id||'';
   if(element.matches('[data-meter-adjust-knob],[data-acna-knob]'))return true;
   if(element.matches('[data-c7-act="path"]'))return profile.mode==='holography';
-  if(profile.chapter===1)return /^(ohm-(voltage|resistance)|wire-voltage|network-(voltage|rheostat|r[123])|cell-(emf|load)|[a-z-]*(voltage|rheostat)|emf|resistance)$/i.test(key);
-  if(profile.chapter===2)return /current|input|adjustment|^load$|^battery$/i.test(key);
-  if(profile.chapter===3)return /^(voltage|current|frequency|resistance|load|inputPower|outputPercent)$/.test(key)||/rod-(resistance|speed)/.test(key);
-  if(profile.chapter===4)return /^(voltageV|voltageRmsV|frequencyHz|frequency|resistanceOhm|inductanceH|capacitanceF|magnitudeA|peak|v\d+)$/.test(key);
+  if(profile.chapter===1)return /^(ohm-(voltage|resistance)|wire-voltage|network-(voltage|rheostat|r[123])|cell-(emf|load)|[a-z-]*(voltage|rheostat)|emf|resistance|k-(emf|load)-\d+|load)$/i.test(key);
+  if(profile.chapter===2)return /current|input|adjustment|^load(Ohm)?$|^battery$|^sourceV$/i.test(key);
+  if(profile.chapter===3)return /^(voltage|current|frequency|resistance|load|inputPower|outputPercent|secondaryResistance)$/.test(key)||/rod-(resistance|speed)/.test(key)||(profile.mode==='rms'&&['peak','dc'].includes(key));
+  if(profile.chapter===4)return /^(voltageV|voltageRmsV|frequencyHz|frequency|resistanceOhm|inductanceH|capacitanceF|inductanceMH|capacitanceUF|magnitudeA|peak|v\d+)$/.test(key);
   if(profile.chapter===5){
     const controls={thermal:['temperature','scan'],crt:['voltage','grid','x','y'],photoelectric:['intensity','frequency'],photon:['power','wavelength'],matter:['voltage'],compton:[]};
     return controls[profile.mode]?.includes(key)||false;
   }
-  if(profile.chapter===6)return ['series','spectrometer'].includes(profile.mode)&&['scan','line'].includes(key);
+  if(profile.chapter===6)return (['series','spectrometer'].includes(profile.mode)&&['scan','line'].includes(key))||(profile.mode==='xray'&&key==='voltage');
   if(profile.chapter===7)return profile.mode==='holography'&&element.hasAttribute('data-path-input');
   if(profile.chapter===8)return !['intrinsic','doping','digital'].includes(profile.mode)&&['voltage','peak','base'].includes(key);
   return false;
@@ -60,6 +62,29 @@ export function readLabAudioState(mount,profile){
 /** Return a physical action only. Changing the camera, notebook or abstract event is silent. */
 export function classifyLabAudioAction(element,profile,eventType='click'){
   if(!element||!profile||element.disabled||element.getAttribute?.('aria-disabled')==='true')return null;
+  if(element.matches('select')&&eventType!=='change')return null;
+  if(element.matches('input[type="checkbox"]')&&eventType!=='click')return null;
+  const mechanical=kind=>({kind,surface:profile.surface});
+  if(profile.mode==='charge'&&element.id==='charge-run')return mechanical('toggle');
+  if(profile.mode==='eddy'){
+    if(element.matches('[data-material]'))return element.getAttribute('aria-pressed')==='true'?null:mechanical('place');
+    if(element.hasAttribute('data-eddy-sample-switch'))return mechanical('place');
+    if(element.matches('[data-action="change"],[data-action="steady"]'))return element.getAttribute('aria-pressed')==='true'?null:mechanical('knife');
+  }
+  if(profile.chapter===2){
+    if(element.hasAttribute('data-meter-part-switch'))return mechanical('probe');
+    if(element.matches('[data-mc-action="switch"]')&&element.closest?.('section')?.querySelector?.('button[data-mc-action="switch"]')?.disabled)return null;
+    if(element.matches('[data-oe-action="switch"],[data-oe-action="reverse"],[data-mc-action="switch"]'))return mechanical('toggle');
+    if(element.matches('[data-magnetic-reverse]'))return mechanical(element.getAttribute('data-magnetic-reverse')==='field'?'place':'toggle');
+    if(element.matches('[data-oe-action="side"]'))return mechanical('place');
+    if(element.matches('[data-mc-action="contact"],[data-mc-action="reverse"]'))return mechanical('probe');
+  }
+  if(profile.mode==='cavity'&&element.matches('[data-c7-act="mirror"],[data-mirror]'))return mechanical('place');
+  if(element.matches('input[type="range"][data-control="rheostat"],input[type="range"][id="network-rheostat"]'))return eventType==='input'?mechanical('slide'):null;
+  if(profile.mode==='matter'&&element.matches('[data-mw-action="lenses"]'))return mechanical('toggle');
+  if(profile.mode==='motor'&&element.matches('[data-motor-action="solid"],[data-motor-action="laminated"]'))return element.getAttribute('aria-pressed')==='true'?null:mechanical('place');
+  if(profile.mode==='rms'&&element.matches('[data-action="measure"]'))return mechanical('toggle');
+  if(['mutual','self'].includes(profile.mode)&&element.matches('[data-action="adjust"]'))return mechanical('slide');
   if(element.matches(DIRECT_SWITCH))return {kind:profile.surface==='bench'||profile.surface==='induction'?'knife':'toggle',surface:profile.surface};
   if(element.matches(PROBES))return {kind:'probe',surface:profile.surface};
   if(element.matches(DIRECT_KNOB))return eventType==='input'&&physicalControl(element,profile)?{kind:'knob',surface:profile.surface}:null;
@@ -94,6 +119,11 @@ export function classifyLabAudioAction(element,profile,eventType='click'){
     return null;
   }
   if(element.matches('select')){
+    if(profile.mode==='xray'&&element.matches('[data-c6-key="voltage"]'))return mechanical('knob');
+    if(element.matches('[data-ac-probe]')||/^(ohm-probe|cell-probe|(network|kirchhoff)-(ammeter|voltmeter))$/.test(element.id))return mechanical('probe');
+    if(element.matches('[data-mc-range]')||element.id==='kirchhoff-range')return mechanical('knob');
+    if(element.matches('[data-ta-source],[data-acn="source"]')||/^k-polarity-\d+$/.test(element.id))return mechanical('toggle');
+    if(element.matches('[data-acn="connection"]')||element.id==='network-topology')return mechanical('probe');
     if(element.matches('.lab-mode,[data-mode],#c3-mode,#c6-mode,[data-c6-mode-select],[data-c5-mode],[data-eb-mode]'))return null;
     const key=element.getAttribute('data-key')||element.getAttribute('data-c6-key')||element.getAttribute('data-eb-key')||element.id;
     if(['c3-circuit','tb-source','connection'].includes(key)||(profile.chapter===3&&['faraday','lenz'].includes(profile.mode)&&key==='circuit'))return {kind:'toggle',surface:profile.surface};
@@ -116,29 +146,79 @@ export const FOLEY_RECIPES=Object.freeze({
   place:{duration:.18,bursts:[[0,.025,430,1,.3],[.025,.09,220,2,.15]]},
 });
 const SURFACE_PITCH={bench:.8,coil:.92,meter:1.13,induction:.86,machine:.72,instrument:1,electronics:1.3,optics:1.12};
+// Independent takes, all at the recorded playback rate. The numbers count
+// excerpts, not synthesized pitch or speed variants of the same sound.
+const takes={
+  'brass-on':2,'brass-off':2,'steel-on':2,'steel-off':2,'coil-on':2,'coil-off':2,
+  selector:3,'meter-on':2,'meter-off':2,'ac-on':1,'ac-off':1,'mains-on':2,'mains-off':2,
+  'optic-on':1,'optic-off':1,'laser-on':1,'laser-off':1,'bit-on':3,'bit-off':3,
+  contact:3,plug:3,lead:3,'bench-dial':3,'field-dial':3,'meter-dial':3,tuner:3,trim:3,
+  focus:4,rheostat:3,'magnet-track':3,rail:3,rotor:3,shutter:2,exposure:2,
+  'lid-close':1,'lid-open':1,magnet:3,sample:3,core:3,
+};
+export const LAB_AUDIO_TAKES=Object.freeze(Object.fromEntries(Object.entries(takes).map(([key,count])=>
+  [key,Object.freeze(Array.from({length:count},(_,i)=>key+'-'+(i+1)))])));
+const mechanismForSwitch=['','brass','coil','steel','ac','optic','mains','laser','bit'];
+const mechanismForKnob=['','bench-dial','field-dial','bench-dial','tuner','trim','focus','focus','trim'];
+
+/** An action is already known to operate a physical control at this point.
+ * Use the same recording bank for the drawing and its companion controls. */
+export function labMechanism(el,{chapter,mode},action){
+  const is=selector=>el.matches(selector);
+  const meter=chapter===2&&['galvanometer','ammeter','voltmeter','ohmmeter'].includes(mode);
+  switch(action.kind){
+    case 'lid':return el.getAttribute('aria-pressed')==='true'?'lid-open':'lid-close';
+    case 'shutter':return chapter===5?'shutter':'exposure';
+    case 'slide':return mode==='rod'?'rail':['faraday','lenz','solenoid','force','parallel'].includes(mode)?'magnet-track':'rheostat';
+    case 'crank':return 'rotor';
+    case 'place':
+      if(['eddy','motor'].includes(mode)&&!is('[data-motor-action="reverse-field"]'))return 'core';
+      if(chapter>=5||is('[data-oe-action="side"]'))return 'sample';
+      return 'magnet';
+    case 'probe':return meter?'contact':chapter===4?'plug':'lead';
+    case 'knob':
+      if(meter||el.id==='kirchhoff-range')return 'meter-dial';
+      if(mode==='motor'&&is('[data-motor-action]'))return 'contact';
+      if(mode==='generator'||mode==='rms')return 'tuner';
+      if(chapter===5&&is('[data-mb-key="scan"],[data-mb-knob="scan"],[data-mb-key="wavelength"],[data-mb-knob="wavelength"]'))return 'focus';
+      if(chapter===6&&mode==='xray')return 'trim';
+      if(chapter===4&&is('[data-ac-key="resistanceOhm"],[data-aca-knob="resistanceOhm"]'))return 'bench-dial';
+      return mechanismForKnob[chapter];
+    case 'knife':case 'toggle':
+      if(is('[data-ka-action="polarity"],[data-magnetic-reverse],[data-oe-action="reverse"],[data-mc-action="reverse"],[data-acw-action="reverse"],[data-ta-action="reverse"],[data-motor-action="reverse-source"],[data-coil-action="reverse"],[data-torque-action="reverse-current"],[data-meter-action="reverse"],[data-ta-source]')||/^k-polarity-/.test(el.id)||el.id==='tb-source')return 'selector';
+      if(meter||mode==='rms'||mode==='charge')return 'meter';
+      if(['motor','generator','transformer'].includes(mode))return 'mains';
+      if(mode==='lc')return 'brass';
+      if(chapter===8&&!['logic','digital'].includes(mode))return 'optic';
+      return mechanismForSwitch[chapter];
+    default:return null;
+  }
+}
+const loopId={motor:'motor-dc-loop',generator:'generator-loop',transformer:'transformer-loop'};
 export const LAB_AUDIO_RECORDINGS=Object.freeze(Object.fromEntries([
-  'switch-on.mp3','switch-off.mp3','knob-metal.mp3','metal-place.mp3','slide-tripod.mp3','motor-dc-loop.wav','transformer-loop.wav',
+  'switch-on.mp3','switch-off.mp3','knob-metal.mp3','metal-place.mp3','slide-tripod.mp3',
+  ...Object.values(loopId).map(id=>id+'.wav'),...Object.values(LAB_AUDIO_TAKES).flat().map(id=>id+'.mp3'),
 ].map(file=>[file.replace(/\.(mp3|wav)$/,''),new URL(`./audio/${file}`,import.meta.url).href])));
-const recordingBytes=new Map(),decodedRecordings=new Map();
+const decodedRecordings=new Map();
 
 /** Shared across mounted lessons: navigation does not download recordings again. */
 export function loadLabAudioRecording(url,context){
   const key=String(url);
-  if(!recordingBytes.has(key)){
-    const pending=Promise.resolve().then(()=>fetch(key)).then(response=>{if(!response.ok)throw new Error('Audio recording unavailable');return response.arrayBuffer();});
-    recordingBytes.set(key,pending);void pending.catch(()=>{if(recordingBytes.get(key)===pending)recordingBytes.delete(key);});
-  }
   if(!decodedRecordings.has(key)){
-    const pending=recordingBytes.get(key).then(bytes=>context.decodeAudioData(bytes.slice(0)));
+    const pending=Promise.resolve().then(()=>fetch(key)).then(response=>{if(!response.ok)throw new Error('Audio recording unavailable');return response.arrayBuffer();}).then(bytes=>context.decodeAudioData(bytes));
+    if(decodedRecordings.size>=24)decodedRecordings.delete(decodedRecordings.keys().next().value);
     decodedRecordings.set(key,pending);void pending.catch(()=>{if(decodedRecordings.get(key)===pending)decodedRecordings.delete(key);});
+  }else{
+    const cached=decodedRecordings.get(key);decodedRecordings.delete(key);decodedRecordings.set(key,cached);
   }
   return decodedRecordings.get(key);
 }
 const RECORDING_BY_ACTION={probe:'metal-place',knob:'knob-metal',slide:'slide-tripod',crank:'knob-metal',shutter:'slide-tripod',lid:'metal-place',place:'metal-place'};
 function switchRecording(element){
+  if(element.matches?.('input[type="checkbox"]'))return element.checked?'switch-on':'switch-off';
   const command=ACTION_ATTRIBUTES.map(attr=>element?.getAttribute?.(attr)).find(Boolean);
-  if(['open','off','isolate'].includes(command))return 'switch-off';
-  if(['close','on','charge','connect'].includes(command))return 'switch-on';
+  if(['open','off','isolate','steady'].includes(command))return 'switch-off';
+  if(['close','on','charge','connect','change'].includes(command))return 'switch-on';
   const state=element?.getAttribute?.('aria-pressed');
   if(state==='true'||state==='false')return state==='true'?'switch-off':'switch-on';
   if(element?.matches?.('select')){
@@ -149,9 +229,10 @@ function switchRecording(element){
 }
 
 /** Owns all audio nodes and stops them on mute/hide/disposal. Injectable factory supports tests. */
-export function createLabAudioEngine({contextFactory,recordingLoader=loadLabAudioRecording,random=Math.random,onError=()=>{}}={}){
-  let context=null,master=null,enabled=false,volume=.35,dead=false,transition=null,revision=0,appliedRevision=0,continuous=null,lastState='',soundEpoch=0,continuousRevision=0,continuousState=null,switchOn=false;
+export function createLabAudioEngine({contextFactory,recordingLoader=loadLabAudioRecording,random=Math.random,onError=()=>{},profile=null}={}){
+  let context=null,master=null,enabled=false,volume=.35,dead=false,transition=null,revision=0,appliedRevision=0,continuous=null,lastState='',soundEpoch=0,continuousRevision=0,continuousState=null;
   const live=new Set(),buffers=new Map(),recordings=new Map(),loading=new Map(),pendingActions=new Map(),sampledActions=new Map();
+  const lastTake=new Map(),switchStates=new Map();
   const fail=()=>{enabled=false;stopAll();try{onError();}catch{ /* A UI error must not reject a browser audio transition. */ }};
   function noise(seconds){const length=Math.ceil(context.sampleRate*seconds),key=length;if(buffers.has(key))return buffers.get(key);const b=context.createBuffer(1,length,context.sampleRate),d=b.getChannelData(0);let brown=0;for(let i=0;i<length;i++){brown=(brown+.08*(random()*2-1))/1.08;d[i]=brown*3.4;}buffers.set(key,b);return b;}
   function own(nodes,sources){const item={nodes,sources,stopped:false};live.add(item);let remaining=sources.length;for(const s of sources)s.onended=()=>{if(--remaining<=0)remove(item);};return item;}
@@ -164,7 +245,26 @@ export function createLabAudioEngine({contextFactory,recordingLoader=loadLabAudi
     }
     return loading.get(id);
   }
-  function primeRecordings(){if(recordingLoader)for(const id of Object.keys(LAB_AUDIO_RECORDINGS))void loadRecording(id);}
+  function primeRecordings(){
+    if(!recordingLoader)return;
+    // Only a first take of the controls on this bench. No machine loop is
+    // fetched until its actual operating state calls for one.
+    if(profile){
+      const ids=new Set();
+      for(const el of profile.controls?.()||[]){
+        const type=el.matches('select')?'change':el.matches('input[type="range"],[role="slider"]')?'input':'click';
+        const a=classifyLabAudioAction(el,profile,type);if(!a)continue;
+        const group=labMechanism(el,profile,a);
+        const first=LAB_AUDIO_TAKES[group]?.[0];
+        if(first)ids.add(first);
+        else if(LAB_AUDIO_TAKES[group+'-on'])ids.add(LAB_AUDIO_TAKES[group+'-on'][0]).add(LAB_AUDIO_TAKES[group+'-off'][0]);
+        if(ids.size>=5)break;
+      }
+      for(const id of ids)void loadRecording(id);
+      return;
+    }
+    for(const id of ['switch-on','switch-off','knob-metal','metal-place','slide-tripod'])void loadRecording(id);
+  }
   const audible=()=>!dead&&enabled&&volume>0&&context?.state==='running'&&master;
   async function closeContext(){if(context&&context.state!=='closed')try{await context.close();}catch{}}
   async function reconcile(){
@@ -217,26 +317,45 @@ export function createLabAudioEngine({contextFactory,recordingLoader=loadLabAudi
     for(const [delay,duration,hz,q,level]of recipe.bursts){const s=context.createBufferSource(),filter=context.createBiquadFilter(),env=context.createGain(),start=now+delay;s.buffer=noise(duration+.03);filter.type='bandpass';filter.frequency.value=hz*pitch;filter.Q.value=q;env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime(level,start+.002);env.gain.exponentialRampToValueAtTime(.0001,start+duration);s.connect(filter);filter.connect(env);env.connect(gain);nodes.push(s,filter,env);sources.push(s);s.start(start);s.stop(start+duration+.015);}
     own(nodes,sources);return true;
   }
-  function playRecording(buffer,id){
+  function playRecording(buffer,channel){
     if(!audible())return false;
     // A dragged knob can emit dozens of inputs per second. Let its recorded
     // movement finish instead of stacking identical samples into a loud burst.
-    if(sampledActions.get(id)&&!sampledActions.get(id).stopped)return false;
-    const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.playbackRate.value=1;gain.gain.value=1;source.connect(gain);gain.connect(master);sampledActions.set(id,own([source,gain],[source]));source.start();source.stop(context.currentTime+buffer.duration);return true;
+    if(sampledActions.get(channel)&&!sampledActions.get(channel).stopped)return false;
+    const source=context.createBufferSource(),gain=context.createGain();source.buffer=buffer;source.playbackRate.value=1;gain.gain.value=1;source.connect(gain);gain.connect(master);sampledActions.set(channel,own([source,gain],[source]));source.start();source.stop(context.currentTime+buffer.duration);return true;
   }
   function play(action){
     if(!audible()||!action||!FOLEY_RECIPES[action.kind])return false;
+    if(!recordingLoader)return playFoley(action);
     let id=RECORDING_BY_ACTION[action.kind];
-    if(action.kind==='knife'||action.kind==='toggle'){switchOn=!switchOn;id=Object.hasOwn(LAB_AUDIO_RECORDINGS,action.recording)?action.recording:`switch-${switchOn?'on':'off'}`;}
-    if(!recordingLoader||!id)return playFoley(action);
-    if(recordings.has(id))return recordings.get(id)?playRecording(recordings.get(id),id):playFoley(action);
-    const token={},epoch=soundEpoch,requestedAt=context.currentTime;pendingActions.set(id,token);
+    let group=action.mechanism;
+    if(action.kind==='knife'||action.kind==='toggle'){
+      const key=group||'switch';
+      const switchOn=action.recording? action.recording==='switch-on':!switchStates.get(key);
+      switchStates.set(key,switchOn);
+      const state=switchOn?'on':'off';
+      id='switch-'+state;
+      // An earlier request may still be loading when the user flips back.
+      pendingActions.delete(key+(switchOn?'-off':'-on'));
+      if(group&&LAB_AUDIO_TAKES[group+'-'+state])group+='-'+state;
+    }
+    const choices=LAB_AUDIO_TAKES[group],channel=choices?group:id;
+    if(!channel)return playFoley(action);
+    if(sampledActions.has(channel)&&!sampledActions.get(channel).stopped)return false;
+    if(pendingActions.has(channel))return true;
+    if(choices){
+      const last=lastTake.get(group);
+      const index=last==null||choices.length===1?0:(last+1+Math.floor(random()*(choices.length-1)))%choices.length;
+      lastTake.set(group,index);id=choices[index];
+    }
+    if(recordings.has(id))return recordings.get(id)?playRecording(recordings.get(id),channel):playFoley(action);
+    const token={},epoch=soundEpoch,requestedAt=context.currentTime;pendingActions.set(channel,token);
     void loadRecording(id).then(buffer=>{
-      if(pendingActions.get(id)!==token)return;pendingActions.delete(id);
+      if(pendingActions.get(channel)!==token)return;pendingActions.delete(channel);
       // Loading must never replay a stale gesture after mute, navigation or a
       // slow first download. Repeated pending turns of one knob collapse to one.
       if(epoch!==soundEpoch||!audible()||context.currentTime-requestedAt>.35)return;
-      if(buffer)playRecording(buffer,id);else playFoley(action);
+      if(buffer)playRecording(buffer,channel);else playFoley(action);
     });
     return true;
   }
@@ -246,7 +365,7 @@ export function createLabAudioEngine({contextFactory,recordingLoader=loadLabAudi
     continuousState=state;const key=state?.kind||'';
     if(key===lastState){if(continuous?.envelope)continuous.envelope.gain.setTargetAtTime(continuousGain(state),context.currentTime,.05);return;}
     continuousRevision++;if(continuous)remove(continuous);continuous=null;lastState=key;if(!state||!recordingLoader)return;
-    const token=continuousRevision,id=state.kind==='transformer'?'transformer-loop':'motor-dc-loop';
+    const token=continuousRevision,id=loopId[state.kind];
     const start=buffer=>{
       if(!buffer||token!==continuousRevision||!audible()||lastState!==key||!continuousState)return;
       // Prepared recordings already contain a circular crossfade. Keep their
@@ -267,7 +386,9 @@ export function bindLabAudio(mount,{chapterNumber,mode,title='',engineFactory=cr
   if(!mount?.ownerDocument)return ()=>{};
   const doc=mount.ownerDocument,win=doc.defaultView||globalThis;let profile=getLabAudioProfile(chapterNumber,mode)||getLabAudioProfile(chapterNumber,CHAPTER_MODES[chapterNumber-1]?.[0]);
   const abort=new AbortController();let dead=false,wanted=false,hidden=doc.hidden,observer=null,timer=0,lastActionAt=-Infinity,drag=null,toolbar=null,statusOverride='',lastUI='';
-  const engine=engineFactory({onError:()=>{wanted=false;statusOverride='تعذر تشغيل الصوت في هذا المتصفح. تظل التجربة متاحة كاملة.';updateToolbar();}});
+  const engine=engineFactory({
+    profile:{get chapter(){return profile?.chapter;},get mode(){return profile?.mode;},get surface(){return profile?.surface;},controls:()=>mount.querySelectorAll?.('button,select,input,[role="slider"],[role="button"]')||[]},
+    onError:()=>{wanted=false;statusOverride='تعذر تشغيل الصوت في هذا المتصفح. تظل التجربة متاحة كاملة.';updateToolbar();}});
   const add=(target,type,fn,options={})=>target.addEventListener(type,fn,{...options,signal:abort.signal});
   const now=()=>win.performance?.now?.()??Date.now();
   function currentProfile(){
@@ -277,18 +398,19 @@ export function bindLabAudio(mount,{chapterNumber,mode,title='',engineFactory=cr
   function updateToolbar(){
     if(dead||!toolbar)return;
     const active=wanted&&engine.enabled&&!hidden,continuous=readLabAudioState(mount,profile);
-    const message=statusOverride||(!wanted?'الصوت مغلق. فعّله لسماع الأدوات.':hidden?'الصوت متوقف أثناء إخفاء الصفحة.':continuous?.kind==='transformer'?'تسجيل لمحول حقيقي؛ مستوى الصوت وصفي ولا يمثل قراءة مقاسة.':continuous?'تسجيل محرك صغير يقرّب صوت الآلية؛ ليس تسجيل الجهاز المعروض ولا قراءة لسرعته.':'تسمع حركة الأداة عند لمسها. التيار والضوء وحركة الذرات بلا صوت مضاف.');
+    const silent=SILENT_MODELS.has(`${profile?.chapter}:${profile?.mode}`);
+    const message=statusOverride||(silent?'هذا النموذج صامت. لا نضيف صوتًا لظواهر الضوء وحركة الجسيمات.':!wanted?'الصوت مغلق. فعّله لسماع الأدوات.':hidden?'الصوت متوقف أثناء إخفاء الصفحة.':continuous?.kind==='transformer'?'تسجيل لمحول حقيقي. مستوى الصوت وصفي ولا يمثل قراءة مقاسة.':continuous?.kind==='generator'?'تسجيل مولد يدوي أثناء الدوران. الصوت لا يقيس سرعة المولد.':continuous?'تسجيل محرك صغير أثناء الدوران. الصوت لا يقيس سرعة المحرك.':'تسمع حركة الأداة عند لمسها. التيار والضوء وحركة الذرات بلا صوت مضاف.');
     const key=`${active}|${wanted}|${message}`;if(key===lastUI)return;lastUI=key;
     const toggle=toolbar.querySelector('[data-lab-audio-toggle]');toggle.setAttribute('aria-pressed',String(wanted));toggle.textContent=wanted?'اكتم الأدوات':'فعّل أصوات الأدوات';toolbar.querySelector('[data-lab-audio-status]').textContent=message;toolbar.dataset.active=String(active);
   }
   function ensureToolbar(){
-    if(dead)return;if(!toolbar){toolbar=doc.createElement('section');toolbar.className='lab-audio';toolbar.setAttribute('aria-label',`صوت أدوات المعمل${title?' — '+title:''}`);toolbar.dir='rtl';toolbar.innerHTML='<div class="lab-audio-controls"><button type="button" data-lab-audio-toggle aria-pressed="false">فعّل أصوات الأدوات</button><label>المستوى <input data-lab-audio-volume type="range" min="0" max="100" step="1" value="35" aria-label="مستوى أصوات أدوات المعمل"><output data-lab-audio-level>35٪</output></label></div><p data-lab-audio-status role="status">الصوت مغلق. فعّله لسماع الأدوات.</p><details><summary>عن أصوات المعمل</summary><p>تسجيلات مرخّصة لمفاتيح ومقبض معدني واحتكاك قطع ومحرك صغير ومحول. تقرّب أصوات الآليات ولا تمثل تسجيل الأجهزة المعروضة؛ صوت المحرك يُستعمل للمولد أيضًا دون معايرة سرعته. عند تعذر تحميل مقطع حركة اليد يُستعمل مؤثر ميكانيكي قصير. لا نضيف صوتًا للتيار أو المجال أو الضوء أو الانتقالات الذرية. يمكنك متابعة المعمل كاملًا دون صوت.</p><a href="./src/audio/CREDITS.md" target="_blank" rel="noopener">مصادر التسجيلات وتراخيصها</a></details>';}
+    if(dead)return;if(!toolbar){toolbar=doc.createElement('section');toolbar.className='lab-audio';toolbar.setAttribute('aria-label',`صوت أدوات المعمل${title?' — '+title:''}`);toolbar.dir='rtl';toolbar.innerHTML='<div class="lab-audio-controls"><button type="button" data-lab-audio-toggle aria-pressed="false">فعّل أصوات الأدوات</button><label>المستوى <input data-lab-audio-volume type="range" min="0" max="100" step="1" value="35" aria-label="مستوى أصوات أدوات المعمل"><output data-lab-audio-level>35٪</output></label></div><p data-lab-audio-status role="status">الصوت مغلق. فعّله لسماع الأدوات.</p><details><summary>عن أصوات المعمل</summary><p>تسجيلات مرخّصة لمفاتيح ومقابض ومجسّات وحركة قطع وآليات. للمحرك والمولد اليدوي والمحول تسجيلات مستقلة. نقرّب صوت كل أداة بتسجيل آلية مشابهة دون معايرة السرعة أو الشدة. عند تعذر تحميل مقطع حركة اليد يُستعمل مؤثر ميكانيكي قصير. لا نضيف صوتًا للتيار أو المجال أو الضوء أو الانتقالات الذرية. يمكنك متابعة المعمل كاملًا دون صوت.</p><a href="./src/audio/CREDITS.md" target="_blank" rel="noopener">مصادر التسجيلات وتراخيصها</a></details>';}
     if(toolbar.parentNode!==mount)mount.prepend(toolbar);updateToolbar();
   }
   function sync(){if(dead)return;ensureToolbar();const next=currentProfile();if(next!==profile){profile=next;engine.stopAll();}engine.setContinuous(wanted&&!hidden&&engine.volume>0?readLabAudioState(mount,profile):null);updateToolbar();}
   async function toggle(){statusOverride='';wanted=!wanted;await engine.setEnabled(wanted&&!hidden);if(!dead)sync();}
-  function emit(element,type){if(!wanted||hidden||!engine.enabled||engine.volume===0)return;const action=classifyLabAudioAction(element,profile,type);if(!action)return;const time=now();if(time-lastActionAt<42)return;lastActionAt=time;const recording=action.kind==='knife'||action.kind==='toggle'?switchRecording(element):null;engine.play(recording?{...action,recording}:action);}
-  const closest=(target)=>target?.closest?.(`${DIRECT_SWITCH},${DIRECT_KNOB},${DIRECT_SLIDE},${PROBES},${ACTION_SELECTOR},[data-meter-probe],[data-power],[data-reconstruction],input[type="range"],select`);
+  function emit(element,type){if(!wanted||hidden||!engine.enabled||engine.volume===0)return;const action=classifyLabAudioAction(element,profile,type);if(!action)return;const time=now();if(time-lastActionAt<42)return;lastActionAt=time;const recording=action.kind==='knife'||action.kind==='toggle'?switchRecording(element):null;engine.play({...action,recording,mechanism:labMechanism(element,profile,action)});}
+  const closest=(target)=>target?.closest?.(`${DIRECT_SWITCH},${DIRECT_KNOB},${DIRECT_SLIDE},${PROBES},${AUXILIARY},${ACTION_SELECTOR},[data-meter-probe],[data-power],[data-reconstruction],input[type="range"],select`);
   // Capture eligibility before an accepted action disables/replaces its own
   // button. State synchronization waits until the apparatus handler has run.
   add(mount,'click',event=>{if(event.target.closest?.('[data-lab-audio-toggle]')){void toggle();return;}if(toolbar.contains(event.target))return;const el=closest(event.target);emit(el,'click');queueMicrotask(sync);},{capture:true});
@@ -305,6 +427,6 @@ export function bindLabAudio(mount,{chapterNumber,mode,title='',engineFactory=cr
   // Observe only mount replacement. Animated SVG attribute updates are intentionally ignored.
   if(win.MutationObserver){observer=new win.MutationObserver(()=>{if(dead)return;if(toolbar.parentNode!==mount)ensureToolbar();});observer.observe(mount,{childList:true});}
   // Fixed low-rate state polling catches automatic stop and rebuilt controls without observing animation.
-  timer=win.setInterval(sync,180);sync();
+  timer=win.setInterval(()=>{if(wanted&&!hidden&&profile?.continuous)sync();},180);sync();
   return ()=>{if(dead)return;dead=true;abort.abort();observer?.disconnect();win.clearInterval(timer);drag=null;engine.dispose();toolbar?.remove();};
 }

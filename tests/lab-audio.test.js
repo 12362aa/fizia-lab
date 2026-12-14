@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CURRICULUM } from '../src/data/curriculum.js';
-import { LAB_AUDIO_PROFILES, FOLEY_RECIPES, LAB_AUDIO_RECORDINGS, loadLabAudioRecording, getLabAudioProfile, readLabAudioState, classifyLabAudioAction, createLabAudioEngine, bindLabAudio } from '../src/lab-audio.js';
+import { LAB_AUDIO_PROFILES, LAB_AUDIO_TAKES, labMechanism, FOLEY_RECIPES, LAB_AUDIO_RECORDINGS, loadLabAudioRecording, getLabAudioProfile, readLabAudioState, classifyLabAudioAction, createLabAudioEngine, bindLabAudio } from '../src/lab-audio.js';
 const offlineAudioEngine=options=>createLabAudioEngine({recordingLoader:null,...options});
 const flushAudio=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
 const readyRecording=async url=>({duration:2,recording:String(url)});
@@ -69,7 +69,7 @@ test('Engine is lazy and silent by default; muting stops every scheduled and loo
   const audio=fakeAudio();let created=0;const engine=createLabAudioEngine({contextFactory:()=>{created++;return audio.context;},recordingLoader:readyRecording,random:()=>.25});
   assert.equal(created,0);assert.equal(engine.play({kind:'knife',surface:'bench'}),false);
   await engine.setEnabled(true);await flushAudio();assert.equal(created,1);assert.equal(engine.play({kind:'knife',surface:'bench'}),true);
-  engine.setContinuous({kind:'motor',speed:1,level:.1});assert.equal(engine.activeSources,2);
+  engine.setContinuous({kind:'motor',speed:1,level:.1});await flushAudio();assert.equal(engine.activeSources,2);
   await engine.setEnabled(false);assert.equal(engine.activeSources,0);assert.ok(audio.sources.every(s=>s.stopped));assert.equal(audio.suspends,1);
   await engine.setEnabled(true);assert.equal(audio.resumes,2);engine.dispose();assert.equal(audio.closes,1);assert.ok(audio.nodes.every(n=>n.disconnected));
 });
@@ -154,7 +154,7 @@ test('Recordings load only after opt-in and replace synthesized impulses with fi
   const audio=fakeAudio(),loaded=[];
   const engine=createLabAudioEngine({contextFactory:()=>audio.context,recordingLoader:async url=>{loaded.push(url);return readyRecording(url);}});
   assert.equal(loaded.length,0);assert.equal(engine.play({kind:'knob',surface:'optics'}),false);
-  await engine.setEnabled(true);await flushAudio();assert.equal(loaded.length,7);assert.equal(new Set(loaded).size,7);
+  await engine.setEnabled(true);await flushAudio();assert.equal(loaded.length,5);assert.equal(new Set(loaded).size,5);
   assert.ok(loaded.every(url=>url.includes('/src/audio/')));assert.ok(!loaded.some(url=>url.includes('generator-hydro')));
   for(const [action,name]of [[{kind:'toggle',recording:'switch-off'},'switch-off'],[{kind:'knob'},'knob-metal'],[{kind:'probe'},'metal-place'],[{kind:'slide'},'slide-tripod']]){
     assert.equal(engine.play(action),true);assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS[name]);assert.equal(audio.sources.at(-1).playbackRate.value,1);
@@ -162,7 +162,7 @@ test('Recordings load only after opt-in and replace synthesized impulses with fi
   const count=audio.sources.length;assert.equal(engine.play({kind:'knob'}),false);assert.equal(audio.sources.length,count,'a moving knob does not stack the same recorded movement');
   const knob=audio.sources.find(source=>source.buffer.recording===LAB_AUDIO_RECORDINGS['knob-metal']);knob.onended();assert.equal(engine.play({kind:'knob'}),true,'a later movement can play after its prior sample ends');
   assert.equal(audio.nodes.some(n=>n.type==='filter'),false,'successful sample playback does not add a synthesized tone or filter');
-  await engine.setEnabled(false);await engine.setEnabled(true);await flushAudio();assert.equal(loaded.length,7,'mute/show reuses the decoded recordings');engine.dispose();
+  await engine.setEnabled(false);await engine.setEnabled(true);await flushAudio();assert.equal(loaded.length,5,'mute/show reuses the decoded recordings');engine.dispose();
 });
 test('An unavailable recording falls back only to a short mechanical impulse and never to a continuous tone',async()=>{
   const audio=fakeAudio(),engine=createLabAudioEngine({contextFactory:()=>audio.context,recordingLoader:async()=>{throw Error('offline');}});
@@ -193,10 +193,10 @@ test('Loading collapses repeated pending knob gestures and drops stale impulses'
 });
 test('Prepared crossfaded loops retain their recorded pitch and update level without restarting',async()=>{
   const audio=fakeAudio(),engine=createLabAudioEngine({contextFactory:()=>audio.context,recordingLoader:readyRecording});await engine.setEnabled(true);await flushAudio();
-  engine.setContinuous({kind:'motor',speed:.1,level:.1});const motor=audio.sources.at(-1);assert.equal(motor.buffer.recording,LAB_AUDIO_RECORDINGS['motor-dc-loop']);assert.equal(motor.loop,true);assert.equal(motor.loopStart,0);assert.equal(motor.loopEnd,2);assert.equal(motor.playbackRate.value,1);
+  engine.setContinuous({kind:'motor',speed:.1,level:.1});await flushAudio();const motor=audio.sources.at(-1);assert.equal(motor.buffer.recording,LAB_AUDIO_RECORDINGS['motor-dc-loop']);assert.equal(motor.loop,true);assert.equal(motor.loopStart,0);assert.equal(motor.loopEnd,2);assert.equal(motor.playbackRate.value,1);
   const count=audio.sources.length;engine.setContinuous({kind:'motor',speed:2,level:.2});assert.equal(audio.sources.length,count,'changing apparatus speed does not pitch-shift or restart the recording');
-  engine.setContinuous({kind:'generator',speed:2,level:.1});assert.equal(motor.stopped,true);assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS['motor-dc-loop']);
-  engine.setContinuous({kind:'transformer',speed:1,level:.035});assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS['transformer-loop']);
+  engine.setContinuous({kind:'generator',speed:2,level:.1});assert.equal(motor.stopped,true);await flushAudio();assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS['generator-loop']);
+  engine.setContinuous({kind:'transformer',speed:1,level:.035});await flushAudio();assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS['transformer-loop']);
   engine.setContinuous(null);assert.equal(engine.activeSources,0);engine.dispose();assert.ok(audio.nodes.every(n=>n.disconnected));
 });
 test('The module loader caches network bytes and decoded samples across lesson contexts',async()=>{
@@ -307,4 +307,86 @@ test('Visibility and page lifecycle preserve opt-in, mute immediately and never 
   f.doc.hidden=false;f.doc.dispatch('visibilitychange');await Promise.resolve();assert.equal(f.engine.enabled,true);
   f.win.dispatch('pagehide');assert.equal(f.engine.enabled,false);f.win.dispatch('pageshow');await Promise.resolve();assert.equal(f.engine.enabled,true);
   dispose();f.doc.dispatch('visibilitychange');f.win.dispatch('pageshow');assert.equal(f.engine.enabled,false);assert.equal(f.disposeCount,1);
+});
+
+test('Physical adapters across eight chapters pick a device, never the silent phenomenon',()=>{
+  const cases=[
+    [1,'wire',{id:'wire-power'},'brass'],[1,'ohm',{id:'ohm-probe'},'lead','select'],
+    [2,'straight',{'data-oe-action':'switch'},'coil'],[2,'force',{'data-magnetic-reverse':'field'},'magnet'],
+    [2,'ammeter',{'data-meter-part-switch':''},'contact'],[2,'ohmmeter',{'data-mc-action':'contact'},'contact'],
+    [3,'eddy',{'data-eddy-sample-switch':''},'core'],[3,'eddy',{'data-eddy-source':''},'steel'],
+    [3,'rod',{'data-rap':'bar'},'rail','g'],[3,'faraday',{'data-action':'move'},'magnet-track'],
+    [3,'self',{'data-iba-wiper':''},'rheostat','g'],[3,'generator',{'data-gqa-crank':''},'rotor','g'],
+    [3,'rms',{'data-rms-knob':'peak'},'tuner','g'],[4,'thermal',{'data-ta-action':'cover','aria-pressed':'true'},'lid-open'],
+    [4,'thermal',{'data-ta-action':'cover','aria-pressed':'false'},'lid-close'],[4,'rlc',{'data-aca-switch':''},'ac'],
+    [4,'rlc',{'data-ac-probe':''},'plug','select'],[5,'photoelectric',{'data-pe-device':'light'},'shutter'],
+    [5,'matter',{'data-mw-action':'lenses'},'optic'],[6,'xray',{'data-c6-key':'voltage'},'trim','select'],
+    [6,'applications',{'data-c6-action':'expose'},'exposure'],[7,'cavity',{'data-c7-act':'mirror'},'sample'],
+    [7,'hene',{'data-power':''},'laser'],[8,'logic',{'data-eb-action':'a'},'bit'],
+  ];
+  for(const [c,mode,attrs,expected,tag='button'] of cases){
+    const control=element(attrs,tag),p=getLabAudioProfile(c,mode);
+    const a=classifyLabAudioAction(control,p,tag==='select'?'change':tag==='g'?'input':'click');
+    assert.ok(a,mode);const key=labMechanism(control,p,a);assert.equal(key,expected,mode);
+    assert.ok(LAB_AUDIO_TAKES[key]||(LAB_AUDIO_TAKES[key+'-on']&&LAB_AUDIO_TAKES[key+'-off']),key);
+    if(tag==='select')assert.equal(classifyLabAudioAction(control,p,'click'),null);
+  }
+  assert.equal(classifyLabAudioAction(element({'data-material':'solid','aria-pressed':'true'}),getLabAudioProfile(3,'eddy')),null);
+  assert.equal(classifyLabAudioAction(element({'data-iba-wiper':'','aria-disabled':'true'}),getLabAudioProfile(3,'mutual'),'input'),null);
+  assert.equal(classifyLabAudioAction(element({'data-c7-act':'mirror'}),getLabAudioProfile(7,'elements')),null);
+});
+
+test('The local recording manifest identifies different takes and three separate machine recordings',async()=>{
+  const {readFile}=await import('node:fs/promises');
+  const {createHash}=await import('node:crypto');
+  const manifest=JSON.parse(await readFile(new URL('../src/audio/manifest.json',import.meta.url)));
+  const files=new Map(manifest.assets.map(a=>[a.id,a]));
+  const names=Object.values(LAB_AUDIO_TAKES).flat();
+  assert.equal(new Set(names).size,names.length);
+  assert.ok(names.length>=90);
+  const hashes=new Set(),sources=new Set();
+  for(const id of [...names,'generator-loop']){
+    const asset=files.get(id),source=manifest.sources[asset.source];
+    assert.equal(source.license,'CC0-1.0');assert.match(source.page,/^https:\/\/freesound\.org\/people\//);
+    assert.match(source.sha256,/^[0-9a-f]{64}$/);assert.ok(asset.durationSeconds>.05&&asset.durationSeconds<=2);
+    assert.ok(asset.peakDbfs< -4&&asset.rmsDbfs> -51);assert.equal(asset.channels,1);
+    const bytes=await readFile(new URL(LAB_AUDIO_RECORDINGS[id]));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.sha256);
+    hashes.add(asset.sha256);sources.add(asset.source);
+  }
+  assert.equal(hashes.size,names.length+1);assert.ok(sources.size>=32);
+  assert.equal(new Set(['motor-dc-loop','generator-loop','transformer-loop'].map(k=>files.get(k).source)).size,3);
+  const generator=files.get('generator-loop');
+  assert.ok(generator.seamDbfs<generator.seamP99Dbfs);
+});
+
+test('A gesture uses independent takes, with one source per moving dial and bounded priming',async()=>{
+  const audio=fakeAudio(),loaded=[];
+  const controls=[element({'data-aca-switch':''}),element({'data-ac-key':'frequencyHz',type:'range'},'input')];
+  const profile={...getLabAudioProfile(4,'rlc'),controls:()=>controls};
+  const engine=createLabAudioEngine({profile,contextFactory:()=>audio.context,random:()=>.1,recordingLoader:async url=>{loaded.push(url);return readyRecording(url);}});
+  await engine.setEnabled(true);await flushAudio();
+  assert.deepEqual(loaded.map(u=>u.split('/').pop()),['ac-on-1.mp3','ac-off-1.mp3','tuner-1.mp3']);
+  const a={kind:'knob',surface:'instrument',mechanism:'tuner'};
+  for(let n=0;n<6;n++){
+    engine.play(a);await flushAudio();
+    for(let i=0;i<25;i++)assert.equal(engine.play(a),false);
+    assert.equal(engine.activeSources,1);
+    assert.equal(audio.sources.at(-1).buffer.recording,LAB_AUDIO_RECORDINGS['tuner-'+(n%3+1)]);
+    assert.equal(audio.sources.at(-1).playbackRate.value,1);
+    audio.sources.at(-1).onended();
+  }
+  assert.equal(loaded.length,5);
+  engine.dispose();
+});
+
+test('A late switch-on download cannot play after switch-off',async()=>{
+  const audio=fakeAudio();let release;
+  const blocked=new Promise(resolve=>release=resolve);
+  const engine=createLabAudioEngine({contextFactory:()=>audio.context,profile:getLabAudioProfile(8,'logic'),recordingLoader:url=>url.includes('bit-on')?blocked:readyRecording(url)});
+  await engine.setEnabled(true);
+  for(const recording of ['switch-on','switch-off'])engine.play({kind:'toggle',mechanism:'bit',recording});
+  await flushAudio();release({duration:.2});await flushAudio();
+  assert.equal(audio.sources.length,1);assert.equal(audio.sources[0].buffer.recording,LAB_AUDIO_RECORDINGS['bit-off-1']);
+  engine.dispose();
 });

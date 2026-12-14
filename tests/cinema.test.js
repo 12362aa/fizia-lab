@@ -183,9 +183,9 @@ test('All rendered equations have valid KaTeX and distinct local PNGs, including
 });
 
 test('Audio starts and ends inside the intended scene and follows its action without quiz sounds', () => {
-  assert.equal(cues.length, 230);
+  assert.equal(cues.length, 963);
   assert.equal(manifest.events.length, cues.length);
-  assert.equal(cues.filter(c => c.real).length, 64);
+  assert.equal(cues.filter(c => c.real).length, 247);
   const lessons = new Set();
   for (const [i, cue] of cues.entries()) {
     const { film, scene, start, end, real, file, label } = cue;
@@ -208,6 +208,11 @@ test('Audio starts and ends inside the intended scene and follows its action wit
     if (film === 6) assert.equal(real, false);
   }
   assert.equal(lessons.size, 67);
+  assert.deepEqual(films.map(f=>cues.filter(c=>c.film===f.number).length),[58,125,239,158,94,74,103,112]);
+  for(const [i,c] of cues.entries()){
+    const previous=cues[i-1];
+    if(previous?.film===c.film)assert.ok(c.start-previous.end>=.2,c.file+' insufficient quiet gap');
+  }
   const pumping = scenes.filter(s => s.key === '7-inversion' && s.live);
   assert.deepEqual(pumping.map(s => cues.filter(c => c.film === 7 && c.scene === s.id).length), [5, 7, 1]);
 });
@@ -233,8 +238,8 @@ test('Every MP3 has its own fingerprint, a traceable source and a sample-accurat
   const audio = list('sfx/').filter(f => f.endsWith('.mp3'));
   assert.deepEqual(audio, cues.map(c => c.file).sort());
   const fingerprints = new Set(), raw = Object.keys(manifest.rawSHA256).sort(), used = new Set();
-  assert.equal(raw.length, 7);
-  assert.equal(digest(JSON.stringify(manifest.rawSHA256)), '2e4d0e8383acbc910e199dd654da764d3978ab14552305d03f823aafc978bd77');
+  assert.equal(raw.length, 62);
+  assert.equal(digest(JSON.stringify(manifest.rawSHA256)), 'fa654ff65e55287d507f87a824afe45d97a0f942e43d9bb8eebac8431bc46522');
   for (const key of raw) {
     assert.match(manifest.rawSHA256[key], /^[a-f0-9]{64}$/);
     const row = docs.split('\n').find(line => line.startsWith('| `' + key + '` |'));
@@ -272,9 +277,15 @@ test('Induction and AC cutaways keep the scheduled apparatus, cues and solutions
     const film=films[number-1];
     const cutaways=film.scenes.filter(s=>showDetail(brush,s,.45));
     assert.equal(cutaways.length,expected);
+    const sounds=cues.filter(c=>c.film===number&&cutaways.some(s=>s.id===c.scene));
+    assert.deepEqual([sounds.length,new Set(sounds.map(c=>c.scene)).size,sounds.filter(c=>c.real).length],
+      number===3?[154,128,76]:[62,51,0]);
     for(const s of cutaways){
       assert.ok(!s.intro&&!s.quiz&&!s.example&&!s.live&&!s.prior);
-      assert.ok(!cues.some(c=>c.film===number&&c.scene===s.id));
+      for(const c of sounds.filter(c=>c.scene===s.id)){
+        assert.ok(c.start>=s.start&&c.end<=s.start+s.d,c.label);
+        assert.ok(showDetail(brush,s,(c.start-s.start)/s.d),c.label);
+      }
       for(const t of [0,.5,1])assert.ok(showDetail(brush,s,t));
     }
   }

@@ -63,6 +63,8 @@
 .reel-warning{color:#ffdbab}
 .reel-strip{padding:18px 0}
 .reel-strip label{display:flex;gap:7px;align-items:center;cursor:pointer}
+#film-view #reel-volume{width:104px;min-width:0;cursor:pointer}
+.reel-strip output{min-width:2.6em;font-variant-numeric:tabular-nums}
 .reel-strip input{accent-color:var(--accent);width:18px;height:18px}
 .reel-current{color:var(--muted);padding:3px 0 12px}
 .reel-current strong{color:var(--ink)}
